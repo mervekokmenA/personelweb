@@ -68,6 +68,40 @@ navigator.geolocation.getCurrentPosition(
 ~~~
 **Gizlilik**: Kullanıcıdan izin ister, yalnızca **HTTPS**'te çalışır; reddedilme durumunu mutlaka ele al.
 
+## Kendini sına
+
+~~~quiz
+Geolocation API'nin çalışması için hangisi gerekir?
+- Sunucuda özel bir çerez
+- Flash eklentisi
++ Kullanıcı izni ve güvenli bağlam (HTTPS)
+- Hiçbir şey, her zaman çalışır
+~~~
+
+~~~quiz
+Çok sayıda hareketli nesnenin çizildiği bir oyun/animasyon için hangisi daha uygundur?
+- SVG
+- Tablo (table)
+- iframe
++ Canvas
+~~~
+
+~~~quiz
+Video için erişilebilirlik adına eklenmesi gereken öğe hangisidir?
+- poster özniteliği
+- autoplay
+- controls
++ Altyazı (track kind=captions)
+~~~
+
+~~~quiz
+SVG'nin Canvas'a göre başlıca avantajı nedir?
+- Daha çok nesne çizmede her zaman hızlıdır
+- Piksel verisine doğrudan erişim sağlar
++ Vektördür: ölçeklenince bozulmaz ve öğeleri CSS/JS ile ayrı ayrı biçimlendirilebilir
+- JavaScript gerektirmez ve her zaman daha küçüktür
+~~~
+
 ## Alıştırma
 Canvas'ta hareket eden bir top animasyonu (¦requestAnimationFrame¦), aynı topun SVG sürümü ve Geolocation ile "yakınımdaki" butonu yap; izin reddedildiğinde alternatif (şehir seçimi) sun.`,
     `**Kaynaklar:** MDN: [video](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/video), [audio](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/audio), [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG), [Canvas](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API), [Geolocation](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API). Otomatik oynatma ve izin davranışları tarayıcıya göre değişir.`
@@ -166,6 +200,40 @@ Kural: **içerik akışı → flex**, **sayfa/ızgara yerleşimi → grid**.
 ## "Kenar çubuğu" (sidebar) örneği
 Grid ile iki sütunlu düzen: ¦grid-template-columns: 240px 1fr¦; mobilde tek sütun.
 
+## Kendini sına
+
+~~~quiz
+Aşağıdakilerden hangisi genellikle yalnızca composite aşamasını etkileyen ucuz animasyon özelliğidir?
+- width
++ transform
+- left
+- margin
+~~~
+
+~~~quiz
+Flexbox ile Grid arasındaki temel fark nedir?
+- Grid yalnızca mobilde çalışır
++ Flexbox tek eksende, Grid iki boyutta yerleşim kurar
+- Flexbox tablolar içindir
+- Aynıdırlar
+~~~
+
+~~~quiz
+Mobile-first yaklaşımda medya sorguları nasıl yazılır?
+- Yalnızca max-width kullanılır
+- Medya sorgusu kullanılmaz
+- Masaüstü stili yazılıp mobil için silinir
++ Küçük ekran varsayılan; büyük ekranlar için min-width sorgusu eklenir
+~~~
+
+~~~quiz
+prefers-reduced-motion neden önemlidir?
+- Sayfayı hızlandırır
+- Renkleri değiştirir
++ Hareket hassasiyeti olan kullanıcılar için animasyonları azaltmayı sağlar
+- Yazı tipini büyütür
+~~~
+
 ## Alıştırma
 Bir ürün kartı galerisi yap: 3 kırılımda (1, 2, 4 sütun), kart üzerine gelince yükselme animasyonu, ¦prefers-reduced-motion¦ desteği.`,
     `**Kaynaklar:** MDN: [Flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout), [Grid](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout), [Animasyonlar](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animations), [Dönüşümler](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transforms), [Medya sorguları](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries).`
@@ -197,6 +265,32 @@ Tarih seçici, sürükle-bırak, sekme gibi bileşenler sağlar; bugün bunları
 
 ## Framework'lerle birlikte kullanım
 React/Vue/Angular DOM'u **kendileri yönetir**; aynı elemanı jQuery ile değiştirmek durumu bozar. Gerekirse jQuery eklentisini yalnızca bileşen **içindeki bir ref** ile ve temizleyerek kullan; mümkünse modern bir alternatif seç.
+
+## Kendini sına
+
+~~~quiz
+jQuery'nin ¦$(".kart")¦ seçicisinin modern JavaScript karşılığı hangisidir?
++ document.querySelectorAll(".kart")
+- document.write(".kart")
+- window.find(".kart")
+- fetch(".kart")
+~~~
+
+~~~quiz
+jQuery'nin $.getJSON AJAX çağrısının modern karşılığı hangisidir?
++ fetch + response.json()
+- alert()
+- localStorage.getItem
+- history.push
+~~~
+
+~~~quiz
+React/Vue gibi bir framework içinde aynı DOM öğesini jQuery ile değiştirmek neden sorunludur?
++ Framework DOM'u kendisi yönetir; dışarıdan yapılan değişiklikler durumla çakışır
+- jQuery çalışmaz
+- Daha hızlıdır
+- Hiçbir sorun yoktur
+~~~
 
 ## Alıştırma
 Bir jQuery'li "yapılacaklar listesi" kodunu (ekle/sil/işaretle + AJAX kaydet) oku ve aynı davranışı sade JavaScript ile yeniden yaz; ardından React'e taşı. Kod miktarını ve zihinsel modeli karşılaştır.`,
@@ -259,6 +353,87 @@ Anlamlı isimler, küçük fonksiyonlar, erken dönüş (guard clause), değişm
 ## Web API'ları
 ¦fetch¦, ¦localStorage/sessionStorage¦, ¦URL/URLSearchParams¦, ¦IntersectionObserver¦, ¦ResizeObserver¦, ¦Clipboard¦, ¦History¦, ¦Web Workers¦. Storage'a **hassas veri koyma** (XSS ile okunur).
 
+## Kendini sına
+
+~~~quiz
+Closure nedir?
+- Bir döngünün sonlanması
+- Dosyanın kapatılması
++ Bir fonksiyonun, tanımlandığı kapsamdaki değişkenlere erişimini sürdürmesi
+- Sınıfın özel alanı
+~~~
+
+~~~quiz
+Ok fonksiyonlarında this nasıl belirlenir?
+- Her zaman window'dur
++ Tanımlandıkları yerin this değerini kullanırlar (kendi this'leri yoktur)
+- Her zaman undefined'dır
+- Çağıran nesneye bağlanır
+~~~
+
+~~~quiz
+¦Promise.all¦ içindeki bir söz reddedilirse sonuç ne olur?
+- Diğerleri beklenir ve hepsi döner
+- Hata yutulur
++ Promise.all reddedilir
+- İlk başarılı olan döner
+~~~
+
+~~~quiz
+Mikro görevler (Promise sonuçları) ile makro görevler (setTimeout) arasındaki sıra nedir?
+- Makro görevler önce işlenir
++ Mikro görevler makro görevlerden önce işlenir
+- Aynı anda işlenir
+- Sıra yoktur
+~~~
+
+~~~exercise js Debounce
+--- başlangıç
+function debounce(fn, bekleme) {
+  // fn'i son çağrıdan 'bekleme' ms sonra tek sefer çalıştıran bir fonksiyon döndür
+}
+--- test
+test("peş peşe çağrıda tek sefer çalışır", async () => {
+  let sayac = 0;
+  const f = debounce(() => sayac++, 30);
+  f(); f(); f();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(sayac, 1);
+});
+test("son argümanı kullanır", async () => {
+  let son = null;
+  const f = debounce((x) => { son = x; }, 20);
+  f(1); f(2); f(3);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(son, 3);
+});
+--- ipucu
+Bir closure içinde zamanlayıcı kimliğini sakla; her çağrıda önce clearTimeout, sonra yeniden setTimeout.
+--- çözüm
+function debounce(fn, bekleme) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), bekleme); };
+}
+~~~
+
+~~~exercise js Sayaç fabrikası (closure)
+--- başlangıç
+function sayacYap(baslangic = 0) {
+  // artir() ve deger() metotları olan bir nesne döndür; sayaç dışarıdan doğrudan değiştirilemesin
+}
+--- test
+test("artırır", () => { const s = sayacYap(); s.artir(); s.artir(); assert.equal(s.deger(), 2); });
+test("başlangıç değeri", () => { const s = sayacYap(10); s.artir(); assert.equal(s.deger(), 11); });
+test("birbirinden bağımsız", () => { const a = sayacYap(); const b = sayacYap(); a.artir(); assert.equal(b.deger(), 0); });
+--- ipucu
+Sayacı fonksiyonun içinde let ile tut; metotlar o değişkeni kullanır.
+--- çözüm
+function sayacYap(baslangic = 0) {
+  let n = baslangic;
+  return { artir() { n++; }, deger() { return n; } };
+}
+~~~
+
 ## Alıştırma
 Bir "arama kutusu" yap: ¦debounce¦ (closure ile), ¦fetch¦ ile iptal edilebilir (¦AbortController¦) istek, sonuçları ¦async/await¦ ile göster, son aramayı ¦localStorage¦'a yaz.`,
     `**Kaynaklar:** MDN: [Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures), [this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this), [Promise kullanımı](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises), [Modüller](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules), [Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API), [javascript.info](https://javascript.info).`
@@ -303,6 +478,60 @@ const Sema = z.object({ id: z.string(), fiyat: z.number().positive() });
 type Urun = z.infer<typeof Sema>;
 ~~~
 
+## Kendini sına
+
+~~~quiz
+TypeScript tipleri çalışma zamanında neden doğrulama yapmaz?
++ Tipler derleme sonrası silinir; dış veri için Zod gibi çalışma zamanı doğrulaması gerekir
+- Tipler hiç silinmez
+- Yalnızca Node.js'te silinir
+- TypeScript doğrulamayı yasaklar
+~~~
+
+~~~quiz
+Ayrımcı birleşim (discriminated union) neyi kolaylaştırır?
+- Kodu şifrelemeyi
++ Ortak bir alana göre durumu daraltmayı ve eksik durumları derleyiciye yakalatmayı
+- Sınıf kalıtımını
+- Stil yazmayı
+~~~
+
+~~~quiz
+¦Partial<T>¦ ne yapar?
+- Tüm alanları zorunlu yapar
+- Alanları siler
++ T'nin tüm alanlarını isteğe bağlı yapar
+- T'yi diziye çevirir
+~~~
+
+~~~quiz
+Nesne şekilleri için ¦interface¦, birleşimler için ¦type¦ tercih etmenin nedeni nedir?
+- interface her zaman daha hızlıdır
++ interface genişletilebilir ve sınıflarla kullanılır; type birleşim/kesişim gibi her ifadeyi tanımlayabilir
+- type kullanımı yasaktır
+- İkisi arasında hiçbir fark yoktur
+~~~
+
+~~~exercise ts Tip daraltma
+--- başlangıç
+function yaz(x: string | number | null): string {
+  // null → "-", string → BÜYÜK HARF, number → 2 ondalık basamak (toFixed(2))
+  return "";
+}
+--- test
+test("null", () => assert.equal(yaz(null), "-"));
+test("string", () => assert.equal(yaz("ab"), "AB"));
+test("number", () => assert.equal(yaz(3.14159), "3.14"));
+--- ipucu
+Önce null'u, sonra typeof x === "string" ile string'i ele al; kalan durum number'dır.
+--- çözüm
+function yaz(x: string | number | null): string {
+  if (x === null) return "-";
+  if (typeof x === "string") return x.toUpperCase();
+  return x.toFixed(2);
+}
+~~~
+
 ## Alıştırma
 Bir API yanıtı için ayrımcı birleşim tipi (¦yukleniyor | basarili | hata¦) tanımla; ¦switch¦'te tüm durumları kapsadığını (¦never¦ ile kapsamlılık kontrolü) göster.`,
     `**Kaynaklar:** [TypeScript El Kitabı](https://www.typescriptlang.org/docs/handbook/intro.html), [Nesne tipleri](https://www.typescriptlang.org/docs/handbook/2/objects.html), [Modüller](https://www.typescriptlang.org/docs/handbook/modules/introduction.html), [Zod](https://zod.dev).`
@@ -344,6 +573,32 @@ Seçenekler: **Vitest** (Vite uyumlu, hızlı), **Jest**, Node'un yerleşik ¦no
 ## İyi pratikler
 Tip uyarılarını susturma (¦// @ts-ignore¦ son çare); ortak tipleri tek yerde tut; ¦enum¦ yerine birleşim tipi düşün; public API'de açık dönüş tipi yaz.
 
+## Kendini sına
+
+~~~quiz
+Strategy deseninin sağladığı temel fayda nedir?
+- Nesne klonlamak
+- Tek örnek garantisi
++ Davranışı değiştirilebilir parçalara ayırıp yeni davranışı mevcut kodu değiştirmeden eklemek
+- Veritabanına bağlanmak
+~~~
+
+~~~quiz
+Test piramidinde hangi tür testin en çok sayıda olması önerilir?
++ Birim testleri
+- E2E testleri
+- Manuel testler
+- Yük testleri
+~~~
+
+~~~quiz
+¦any¦ yerine ¦unknown¦ kullanmanın avantajı nedir?
+- Daha hızlı çalışır
+- Hata mesajı vermez
+- Her zaman daha kısadır
++ Kullanmadan önce türü daraltmaya zorlar; tip güvenliğini korur
+~~~
+
 ## Alıştırma
 Bir "bildirim gönderici" için Strategy deseni yaz; yeni kanal (WhatsApp) eklerken yalnızca yeni dosya eklendiğini göster; her strateji için birim test yaz.`,
     `**Kaynaklar:** [TypeScript El Kitabı](https://www.typescriptlang.org/docs/handbook/intro.html), [Node.js test çalıştırıcı](https://nodejs.org/api/test.html), [Pratik Test Piramidi (Fowler)](https://martinfowler.com/articles/practical-test-pyramid.html), [Refactoring.Guru](https://refactoring.guru/design-patterns).`
@@ -383,6 +638,32 @@ ES modülleri (¦"type": "module"¦ veya ¦.mjs¦) ve CommonJS (¦require¦) bir
 
 ## Masaüstü uygulama notu
 Programdaki **Windows Forms** başlığı masaüstü içindir. JavaScript dünyasında karşılığı **Electron** veya **Tauri** ile web teknolojisinden masaüstü uygulaması yapmaktır; hedefin web olduğu için burada derinleşilmez.
+
+## Kendini sına
+
+~~~quiz
+Büyük bir dosyayı okurken belleği korumak için ne kullanılır?
++ Akış (stream) ile parça parça okumak
+- Tamamını readFile ile okumak
+- Her satırı ayrı dosyaya yazmak
+- JSON.parse
+~~~
+
+~~~quiz
+Kullanıcıdan gelen dosya adlarını neden doğrulamak gerekir?
+- Dosya adları sınırlıdır
++ Yol aşma (path traversal) saldırısını önlemek için
+- Daha hızlı olması için
+- Gerekmez
+~~~
+
+~~~quiz
+Node.js hangi iş yükü türünde özellikle güçlüdür?
+- Ağır CPU hesaplamaları
+- Yalnızca masaüstü uygulamalar
++ Asenkron G/Ç ağırlıklı işler (API, gerçek zamanlı uygulamalar)
+- Yalnızca veritabanı yönetimi
+~~~
 
 ## Alıştırma
 Komut satırından çalışan bir "not defteri" yaz: ¦node notlar.js ekle "metin"¦ komutları, JSON dosyasında saklama, hata durumları.`,
@@ -439,6 +720,32 @@ flowchart LR
 ## Yapılandırma
 ¦.env¦ dosyaları yalnızca yerelde; üretimde platform gizli yönetimi. Yapılandırmayı tek modülde doğrula (Zod).
 
+## Kendini sına
+
+~~~quiz
+Express'te hata yakalayıcı middleware kaç parametre alır?
+- 1
+- 2
++ 4 (err, req, res, next)
+- 3
+~~~
+
+~~~quiz
+Katmanlı mimaride iş kuralları nerede olmalıdır?
+- Controller'da SQL ile birlikte
+- Repository'de HTTP nesneleriyle
+- CSS dosyasında
++ Service katmanında
+~~~
+
+~~~quiz
+Veritabanına her istekte yeni bağlantı açmak yerine ne kullanılmalıdır?
+- Her istekte yeni bağlantı
+- Global bir dosya
++ Bağlantı havuzu (connection pool)
+- Çerez
+~~~
+
 ## Alıştırma
 ¦/api/gorevler¦ için CRUD API yaz: route → service → repository ayrımı, hata yakalayıcı, bellek içi depo; sonra depoyu PostgreSQL ile değiştir ve service/controller'ın değişmediğini göster.`,
     `**Kaynaklar:** [Express — Yönlendirme](https://expressjs.com/en/guide/routing.html), [Fowler — Katmanlama](https://martinfowler.com/bliki/PresentationDomainDataLayering.html), [roadmap.sh — Backend](https://roadmap.sh/backend).`
@@ -482,6 +789,64 @@ Oturum çerezi veya JWT; **yetki her uç noktada** sunucuda kontrol edilir (RBAC
 
 ## Hata modeli ve belge
 Tek tip hata gövdesi; **OpenAPI** ile sözleşmeyi yaz (istemci kodu ve test üretimi kolaylaşır).
+
+## Kendini sına
+
+~~~quiz
+Geçersiz istek gövdesi için genellikle hangi durum kodu döndürülür?
+- 200
+- 301
+- 500
++ 422 (veya 400)
+~~~
+
+~~~quiz
+Bağımlılık enjeksiyonunun (DI) faydası nedir?
++ Bağımlılığı dışarıdan vererek test ve değişimi kolaylaştırır
+- Kodu şifreler
+- Sunucuyu hızlandırır
+- Veritabanı kurar
+~~~
+
+~~~quiz
+API fiyatı neden istemciden alınmamalıdır?
+- Fiyat sunucuda yoktur
+- Hız için
++ İstemci verisi manipüle edilebilir; sunucu fiyatı veritabanından okumalıdır
+- Yasal zorunluluk
+~~~
+
+~~~quiz
+401 ile 403 arasındaki fark nedir?
+- Aynı anlama gelirler
+- 401 sunucu hatasıdır
++ 401: kimlik doğrulanmadı; 403: kimlik var ama yetki yok
+- 403 yönlendirmedir
+~~~
+
+~~~exercise js Sipariş girdisi doğrulama
+--- başlangıç
+function dogrula(girdi) {
+  // Geçerliyse { ok: true }, değilse { ok: false, hata: "..." } döndür.
+  // Kural: kalemler dizi ve en az 1 elemanlı; her kalemde adet pozitif tam sayı olmalı.
+}
+--- test
+test("geçerli", () => assert.equal(dogrula({ kalemler: [{ adet: 2 }] }).ok, true));
+test("boş kalemler", () => assert.equal(dogrula({ kalemler: [] }).ok, false));
+test("dizi değil", () => assert.equal(dogrula({ kalemler: "x" }).ok, false));
+test("negatif adet", () => assert.equal(dogrula({ kalemler: [{ adet: -1 }] }).ok, false));
+test("ondalık adet", () => assert.equal(dogrula({ kalemler: [{ adet: 1.5 }] }).ok, false));
+test("hata mesajı var", () => assert.equal(typeof dogrula({ kalemler: [] }).hata, "string"));
+--- ipucu
+Array.isArray ile kontrol et; sonra her kalem için Number.isInteger(adet) && adet > 0.
+--- çözüm
+function dogrula(girdi) {
+  const k = girdi && girdi.kalemler;
+  if (!Array.isArray(k) || k.length === 0) return { ok: false, hata: "En az bir kalem gerekli" };
+  for (const x of k) if (!Number.isInteger(x.adet) || x.adet <= 0) return { ok: false, hata: "Adet pozitif tam sayı olmalı" };
+  return { ok: true };
+}
+~~~
 
 ## Alıştırma
 Sipariş API'si için OpenAPI belgesi yaz; ¦POST¦ uç noktasını doğrulama + 201/422/409 yanıtlarıyla uygula; sürüm 2'de bir alanın adını değiştir ve geçiş stratejini yaz.`,
@@ -535,6 +900,32 @@ sequenceDiagram
 - **Hız sınırlama** ve mesaj boyutu limiti.
 - Sunucusuz platformlarda (Vercel Functions) kalıcı WebSocket sunucusu çalıştırılamaz; ayrı bir servis veya yönetilen bir gerçek zamanlı hizmet kullanılır.
 
+## Kendini sına
+
+~~~quiz
+Yalnızca sunucudan istemciye tek yönlü canlı veri akışı için en basit seçenek hangisidir?
++ Server-Sent Events (SSE)
+- WebSocket
+- Polling yapmamak
+- FTP
+~~~
+
+~~~quiz
+Birden çok sunucu örneğiyle ölçeklenen bir Socket.IO uygulamasında ne gerekir?
+- Hiçbir şey
+- Her istemci için ayrı sunucu
+- CSS
++ Örnekler arası mesajları ileten ortak bir adaptör (ör. Redis)
+~~~
+
+~~~quiz
+Sunucusuz (serverless) fonksiyonlarda neden kalıcı bir WebSocket sunucusu çalıştırılamaz?
++ Fonksiyonlar kısa ömürlüdür; kalıcı bağlantı için ayrı servis gerekir
+- WebSocket desteklenmez
+- Çok yavaştır
+- HTTPS yoktur
+~~~
+
 ## Alıştırma
 Odalı bir sohbet yap: kullanıcı adı, katılma/ayrılma bildirimi, yazıyor göstergesi. Ağ bağlantısını kesip yeniden bağla; mesajların kaybolmadığını göster.`,
     `**Kaynaklar:** [Socket.IO dokümantasyonu](https://socket.io/docs/v4/). Sunucusuz ortamlarda WebSocket kısıtı platformdan platforma değişir; kullandığın platformun dokümanına bak.`
@@ -587,6 +978,32 @@ Listede her eleman için ayrı sorgu atmak. Çözüm: ¦include¦/¦select¦ ile
 ## Ne zaman ham SQL?
 Karmaşık rapor/performans kritik sorgularda ¦$queryRaw¦ (parametreli, SQL injection'a dikkat).
 
+## Kendini sına
+
+~~~quiz
+N+1 sorgu problemi nedir?
+- N tane tablo olması
+- Tek bir yavaş indeks
+- Migrasyon hatası
++ Liste için bir, her eleman için ayrı birer sorgu atılması
+~~~
+
+~~~quiz
+Prisma'da üretim veritabanına migrasyon uygulamak için hangi komut kullanılır?
++ prisma migrate deploy
+- prisma migrate dev
+- prisma generate
+- prisma studio
+~~~
+
+~~~quiz
+C#'taki LINQ Where karşılığı Prisma'da hangisidir?
+- include
++ where
+- orderBy
+- take
+~~~
+
 ## Alıştırma
 Müşteri–sipariş–ürün şemasını Prisma ile yaz, migrasyon uygula, "en çok harcayan 5 müşteri" sorgusunu hem Prisma ile hem ham SQL ile yaz; sorgu sayısını günlüğe bakarak karşılaştır.`,
     `**Kaynaklar:** [Prisma — CRUD](https://www.prisma.io/docs/orm/prisma-client/queries/crud), [Prisma — İlişkiler](https://www.prisma.io/docs/orm/prisma-schema/data-model/relations). LINQ ↔ Prisma eşleştirmesi öğrenme kolaylığı için yaklaşık karşılıkları gösterir.`
@@ -624,6 +1041,32 @@ Karmaşık iş kuralı olan sistemlerde değerlidir; basit CRUD'da gereksiz mima
 
 ## Mikroservis uyarısı
 Başlangıçta **modüler monolit** çoğu ekip için daha az risklidir; servis sınırlarını gerçek ihtiyaç doğurunca çıkar.
+
+## Kendini sına
+
+~~~quiz
+DDD'de 'bounded context' (sınırlı bağlam) nedir?
++ Bir modelin ve dilin geçerli olduğu sınır
+- Veritabanı türü
+- Test aracı
+- Dağıtım yöntemi
+~~~
+
+~~~quiz
+Başlangıç aşamasında çoğu ekip için daha az riskli mimari hangisidir?
+- Yüzlerce mikroservis
+- Her fonksiyon ayrı sunucu
+- Hiç mimari olmaması
++ Modüler monolit
+~~~
+
+~~~quiz
+12-faktör uygulama ilkelerine göre yapılandırma nereden alınmalıdır?
++ Ortam değişkenlerinden
+- Kaynak koda gömülü olarak
+- Veritabanı şemasından
+- README'den
+~~~
 
 ## Alıştırma
 Bir "randevu" alanı için bounded context'leri, aggregate'leri ve olayları (¦RandevuOlusturuldu¦, ¦RandevuIptalEdildi¦) kâğıt üzerinde modelle; ardından yalnızca bir aggregate'i (¦Randevu¦) kodla ve kuralları (çakışma olmaması) birim testle koru.`,

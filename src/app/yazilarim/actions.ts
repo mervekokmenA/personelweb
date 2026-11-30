@@ -14,7 +14,14 @@ const clampInt = (n: unknown, min: number, max: number) => {
 };
 
 export async function createWriting() {
-  const w = await prisma.writing.create({ data: {} });
+  // Çift tıklama / yavaş yanıt sonrası tekrar gönderimde boş kopya oluşmasın: son 15 sn içinde açılmış,
+  // hiç dokunulmamış boş yazı varsa yenisini oluşturmak yerine onu aç.
+  const since = new Date(Date.now() - 15_000);
+  const fresh = await prisma.writing.findFirst({
+    where: { title: "", content: "", createdAt: { gte: since } },
+    orderBy: { createdAt: "desc" },
+  });
+  const w = fresh ?? (await prisma.writing.create({ data: {} }));
   revalidatePath("/yazilarim");
   redirect(`/yazilarim/${w.id}`);
 }

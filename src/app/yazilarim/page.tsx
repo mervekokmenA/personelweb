@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { PenLine, Plus, FileText } from "lucide-react";
+import { PenLine, FileText } from "lucide-react";
 import { prisma, hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { GOAL_LABELS, htmlToPlainText, pageSizeOf } from "@/lib/writing";
 import { createWriting, deleteWriting } from "./actions";
+import { NewWritingButton } from "@/components/yazilarim/new-writing-button";
 
 export const dynamic = "force-dynamic";
 
@@ -32,9 +33,7 @@ export default async function YazilarimPage() {
           </p>
         </div>
         <form action={createWriting}>
-          <button className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-sm font-medium text-white hover:bg-black/80">
-            <Plus size={16} /> Yeni yazı
-          </button>
+          <NewWritingButton />
         </form>
       </div>
 

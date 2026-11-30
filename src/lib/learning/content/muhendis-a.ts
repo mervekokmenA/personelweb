@@ -137,6 +137,52 @@ while (kosul) { }
 do { /* en az bir kez */ } while (kosul);
 ~~~
 
+## Kendini sına
+
+~~~quiz
+¦const x = { n: 1 }; const y = x; y.n = 2;¦ sonrası ¦x.n¦ kaçtır?
++ 2 (nesneler referansla paylaşılır)
+- 1
+- undefined
+- Hata verir
+> Nesne referansı kopyalanır; x ve y aynı nesneyi gösterir.
+~~~
+
+~~~quiz
+Hangi karşılaştırma tip dönüşümü yapmaz?
++ ¦===¦
+- ¦==¦
+- ¦=¦
+- ¦<>¦
+~~~
+
+~~~exercise js Not hesaplayıcı
+--- başlangıç
+function notHarfi(puan) {
+  // 90+ → "AA", 80+ → "BA", 70+ → "BB", altı → "FF"
+}
+--- test
+test("95 → AA", () => assert.equal(notHarfi(95), "AA"));
+test("80 → BA", () => assert.equal(notHarfi(80), "BA"));
+test("72 → BB", () => assert.equal(notHarfi(72), "BB"));
+test("40 → FF", () => assert.equal(notHarfi(40), "FF"));
+--- ipucu
+Önce en yüksek eşikten başlayarak if / else if zinciri kur.
+--- çözüm
+function notHarfi(puan) {
+  if (puan >= 90) return "AA";
+  if (puan >= 80) return "BA";
+  if (puan >= 70) return "BB";
+  return "FF";
+}
+~~~
+
+~~~reveal
+Değer tipi ile referans tipi arasındaki farkı kendi cümlelerinle anlat.
+--- cevap
+Değer tiplerinde (number, string, boolean) atamada **değer kopyalanır**; nesne/dizi gibi referans tiplerinde ise **referans** kopyalanır, bu yüzden iki değişken aynı nesneyi değiştirebilir.
+~~~
+
 ## Alıştırma
 FizzBuzz (1–100: 3'e bölünene "Fizz", 5'e "Buzz", ikisine "FizzBuzz"), asal sayı bulma ve not hesaplama programı yaz; ¦==¦ ile ¦===¦ farkını gösteren üç örnek bul.`,
     `**Kaynaklar:** [MDN — Denetim akışı](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling), [TypeScript günlük tipler](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html), [C# Turu](https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/) (karşılaştırma için). Boxing JS'te C#'taki gibi açık bir kavram değildir; bu ders onu yaklaşık karşılığıyla anlatır.`

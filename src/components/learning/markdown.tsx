@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { CodeBlock } from "./code-block";
 import { MermaidBlock } from "./mermaid-block";
 import { LiveDemo } from "./live-demo";
+import { QuizBlock, RevealBlock, ExerciseBlock } from "./interactive-blocks";
+import { SqlLabBlock } from "./sql-lab";
+import { itemId, parseExercise, parseQuiz, parseReveal, parseSqlLab } from "@/lib/learning/blocks";
 
 /** Güvenli, bağımlılıksız mini Markdown: başlık, liste, tablo, alıntı, kod bloğu, **kalın**, *italik*, `kod`, [bağlantı](url). */
 
@@ -73,6 +76,17 @@ export function Markdown({ source }: { source: string }) {
             {rest && <figcaption>{rest}</figcaption>}
           </figure>
         );
+      } else if (lang === "quiz" || lang === "exercise" || lang === "reveal" || lang === "sqllab") {
+        const id = itemId(lang, line + "\n" + text);
+        const quiz = lang === "quiz" ? parseQuiz(text) : null;
+        const ex = lang === "exercise" ? parseExercise(rest, text) : null;
+        const rv = lang === "reveal" ? parseReveal(text) : null;
+        const sl = lang === "sqllab" ? parseSqlLab(rest, text) : null;
+        if (quiz) out.push(<QuizBlock key={k()} id={id} data={quiz} />);
+        else if (ex) out.push(<ExerciseBlock key={k()} id={id} data={ex} />);
+        else if (rv) out.push(<RevealBlock key={k()} id={id} question={<Markdown source={rv.question} />} answer={<Markdown source={rv.answer} />} />);
+        else if (sl) out.push(<SqlLabBlock key={k()} id={id} data={sl} />);
+        else out.push(<CodeBlock key={k()} code={text} />);
       } else if (lang === "mermaid") {
         out.push(<MermaidBlock key={k()} code={text} caption={rest || undefined} />);
       } else {

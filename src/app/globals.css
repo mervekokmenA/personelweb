@@ -297,3 +297,14 @@ a:active {
 .ag-figure figcaption { font-size: 0.78rem; color: var(--ag-muted, #6b7280); text-align: center; }
 .ag-diagram { overflow-x: auto; background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 0.9rem; padding: 0.9rem; display: flex; justify-content: center; }
 .ag-diagram svg { max-width: 100%; height: auto; }
+
+/* Etkileşimli ders blokları */
+.ag-iblock { border: 1px solid rgba(0,0,0,0.1); border-radius: 1rem; padding: 1rem; background: #fbfbf8; }
+.ag-opt { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.6rem 0.8rem; border-radius: 0.75rem; border: 1px solid rgba(0,0,0,0.12); background: #fff; cursor: pointer; transition: background .15s, border-color .15s; }
+.ag-opt:hover:not(:disabled) { background: #f3f4ee; border-color: rgba(0,0,0,0.3); }
+.ag-opt:disabled { cursor: default; }
+.ag-opt-key { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: rgba(0,0,0,0.07); font-size: 0.75rem; font-weight: 600; flex-shrink: 0; }
+.ag-opt-ok { background: #ecfdf5; border-color: #10b981; }
+.ag-opt-bad { background: #fff1f2; border-color: #f43f5e; }
+.ag-editor { width: 100%; min-height: 6rem; padding: 0.8rem; border-radius: 0.75rem; background: #111812; color: #e8f0e5; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; border: 0; resize: vertical; tab-size: 2; }
+.ag-editor:focus { outline: 2px solid #a5b4fc; }

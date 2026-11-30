@@ -31,11 +31,7 @@ import {
   ListChecks,
   PenLine,
   Target,
-  Moon,
   Puzzle,
-  Calculator,
-  SlidersHorizontal,
-  Settings,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -218,27 +214,10 @@ export default async function DashboardPage() {
               : "Rutinlerini, hedeflerini ve hayallerini düzenle."}
           </DashboardCard>
 
-          <DashboardCard href="/ay-takvimi/dongu" icon={Moon} title="Ay Döngüsü" accent="var(--accent-lilac)">
-            Adet başlangıçlarının hangi Ay evresine denk geldiğini ve anlamını gör.
-          </DashboardCard>
-
           <DashboardCard href="/yapboz" icon={Puzzle} title="Yapboz" accent="var(--accent-yellow)">
             Bir görsel yükle, yazdırılabilir yapboza çevir.
           </DashboardCard>
 
-          <DashboardCard href="/maliyet" icon={Calculator} title="Maliyet Hesaplama" accent="var(--accent-mint)">
-            {extra && extra.costProducts.count > 0
-              ? `${extra.costProducts.count} ürün: ${extra.costProducts.names.join(", ")}${extra.costProducts.count > extra.costProducts.names.length ? "…" : ""}`
-              : "Ürün maliyetini, kârını ve satış fiyatını hesapla."}
-          </DashboardCard>
-
-          <DashboardCard href="/parametreler" icon={SlidersHorizontal} title="Parametreler" accent="var(--accent-mint)">
-            Sayfaların içeriğini ve varsayılan değerlerini tek yerden düzenle.
-          </DashboardCard>
-
-          <DashboardCard href="/ayarlar" icon={Settings} title="Ayarlar" accent="var(--accent-pink)">
-            Ana sayfa düzeni, hedefler, yedek ve eğitim ilerlemesi.
-          </DashboardCard>
         </div>
     ),
     trend: <DailyTrendChart days={dailyTrend} />,

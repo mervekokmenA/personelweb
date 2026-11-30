@@ -51,6 +51,58 @@ function enBuyuk(liste: number[]): number {
 ## Temel veri yapıları ve algoritmalar (yol haritası)
 Dizi, bağlı liste, yığın/kuyruk, hash tablosu (Map), ağaç, graf; sıralama, arama, özyineleme. Görselleştirmek için VisuAlgo harika.
 
+## Kendini sına
+
+~~~quiz
+Bir listeyi baştan sona bir kez dolaşarak en büyük elemanı bulmanın zaman karmaşıklığı nedir?
+- O(1)
+- O(log n)
+- O(n²)
++ O(n)
+> Her eleman bir kez karşılaştırılır; işlem sayısı girdi boyutuyla doğru orantılıdır.
+~~~
+
+~~~quiz
+Yazılımcı gibi düşünmenin ilk adımı hangisidir?
+- Hemen kod yazmaya başlamak
++ Girdi, çıktı ve kısıtları netleştirerek problemi anlamak
+- En hızlı algoritmayı ezberlemek
+- Kütüphane aramak
+~~~
+
+~~~quiz
+Hangi karmaşıklık girdi iki katına çıkınca işlem sayısını yaklaşık dört katına çıkarır?
++ O(n²)
+- O(n)
+- O(log n)
+- O(1)
+~~~
+
+~~~exercise js Palindrom mu?
+--- başlangıç
+function palindromMu(metin) {
+  // Harf büyüklüğünü ve boşlukları yok sayarak metnin tersiyle aynı olup olmadığını döndür
+}
+--- test
+test("kayak", () => assert.equal(palindromMu("kayak"), true));
+test("Ey Edip Adana'da pide ye", () => assert.equal(palindromMu("Ey Edip Adana'da pide ye"), true));
+test("merhaba", () => assert.equal(palindromMu("merhaba"), false));
+test("boş metin", () => assert.equal(palindromMu(""), true));
+--- ipucu
+Önce küçük harfe çevir, harf ve rakam dışındaki her şeyi at; sonra ters çevirip karşılaştır. İpucu: split("").reverse().join("")
+--- çözüm
+function palindromMu(metin) {
+  const temiz = metin.toLowerCase().replace(/[^a-z0-9çğıöşü]/g, "");
+  return temiz === temiz.split("").reverse().join("");
+}
+~~~
+
+~~~reveal
+Girdi iki katına çıktığında O(n) ve O(n²) algoritmaların iş yükü nasıl değişir? Günlük bir örnekle anlat.
+--- cevap
+O(n)'de iş yükü yaklaşık **iki katına**, O(n²)'de **dört katına** çıkar. Örnek: 1000 kişilik listede herkesi bir kez selamlamak O(n); herkesin herkesle tokalaşması O(n²).
+~~~
+
 ## Alıştırma
 Şunları önce sözde kodla, sonra TypeScript ile yaz: (1) bir metnin palindrom olup olmadığı, (2) bir dizideki tekrar eden elemanlar, (3) iki sıralı listeyi birleştirme. Her biri için Big-O'yu yaz.`,
     `**Kaynaklar:** [CS50x](https://cs50.harvard.edu/x/), [Big-O Cheat Sheet](https://www.bigocheatsheet.com), [VisuAlgo](https://visualgo.net). Karmaşıklık tablosu standart özet değerlerdir.`
@@ -82,6 +134,32 @@ Stajyer → Junior → Mid → Senior → Lead/Staff/Principal veya yöneticilik
 
 ## Programdaki "C#" kısmı hakkında
 BT Akademi programı C#/.NET kullanır. Bu modül aynı kavramları **TypeScript** ile işler çünkü hedef React/Next.js. İstersen C# Turu'nu (Microsoft Learn) isteğe bağlı oku; sınıf, arayüz, generic, LINQ kavramları örtüşür.
+
+## Kendini sına
+
+~~~quiz
+Gereksinimi iş birimi ile geliştirici arasında netleştiren rol hangisidir?
+- Tester
++ İş analisti
+- DevOps mühendisi
+- UX tasarımcı
+~~~
+
+~~~quiz
+Terminalde Git'i ilk kez kullanmadan önce yapılması gereken yapılandırma nedir?
+- Windows'u yeniden başlatmak
+- Node.js'i silmek
+- Hiçbir şey gerekmez
++ user.name ve user.email ayarlamak
+~~~
+
+~~~quiz
+Kıdem basamağını en doğru belirleyen ölçüt hangisidir?
+- Unvanın kendisi
+- Yazdığın satır sayısı
+- Kullandığın dil sayısı
++ Bağımsız çözebildiğin problemin büyüklüğü ve belirsizliği
+~~~
 
 ## Alıştırma
 Bir ilanda (ör. "Junior Frontend Developer") istenen becerileri listele; bu müfredatın hangi ünitesinin hangisini karşıladığını eşleştir ve eksikleri not et.`,
@@ -240,6 +318,72 @@ const n = ilk([1, 2]);        // number | undefined
 const s = ilk(["a"]);         // string | undefined
 ~~~
 
+## Kendini sına
+
+~~~quiz
+JavaScript'te C#'taki Dictionary<K,V> yapısına en yakın yerleşik tip hangisidir?
+- Array
++ Map
+- Set
+- Date
+~~~
+
+~~~quiz
+Dizideki her elemanı dönüştürüp yeni dizi üreten LINQ Select karşılığı hangisidir?
+- filter
+- reduce
+- find
++ map
+~~~
+
+~~~quiz
+Tekrarsız değerler tutmak için hangi yapı uygundur?
+- Map
+- Array
++ Set
+- Record
+~~~
+
+~~~exercise js Sipariş toplamı
+--- başlangıç
+function toplamTutar(siparisler) {
+  // siparisler: [{ id, tutar }]. Tamamlanmış (durum === "tamamlandi") siparişlerin toplam tutarını döndür.
+}
+--- test
+const liste = [
+  { id: 1, tutar: 100, durum: "tamamlandi" },
+  { id: 2, tutar: 50, durum: "iptal" },
+  { id: 3, tutar: 25, durum: "tamamlandi" },
+];
+test("tamamlananları toplar", () => assert.equal(toplamTutar(liste), 125));
+test("boş liste 0", () => assert.equal(toplamTutar([]), 0));
+--- ipucu
+filter ile süz, reduce ile topla; başlangıç değeri 0.
+--- çözüm
+function toplamTutar(siparisler) {
+  return siparisler.filter((s) => s.durum === "tamamlandi").reduce((t, s) => t + s.tutar, 0);
+}
+~~~
+
+~~~exercise js Kategoriye göre say
+--- başlangıç
+function kategoriSay(urunler) {
+  // urunler: [{ ad, kategori }]. { kategori: adet } nesnesi döndür.
+}
+--- test
+const u = [{ ad: "a", kategori: "klavye" }, { ad: "b", kategori: "fare" }, { ad: "c", kategori: "klavye" }];
+test("sayar", () => assert.deepEqual(kategoriSay(u), { klavye: 2, fare: 1 }));
+test("boş", () => assert.deepEqual(kategoriSay([]), {}));
+--- ipucu
+Boş bir nesne ile başla; her ürün için sayacı artır: sonuc[k] = (sonuc[k] || 0) + 1
+--- çözüm
+function kategoriSay(urunler) {
+  const sonuc = {};
+  for (const u of urunler) sonuc[u.kategori] = (sonuc[u.kategori] || 0) + 1;
+  return sonuc;
+}
+~~~
+
 ## Alıştırma
 Bir sipariş listesinden (id, müşteri, tutar) şunları hesapla: toplam tutar (¦reduce¦), 500 TL üstü siparişler (¦filter¦), müşteri başına toplam (¦Map¦).`,
     `**Kaynaklar:** [MDN — Anahtarlı koleksiyonlar](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections), [TypeScript günlük tipler](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html), [javascript.info](https://javascript.info). LINQ tablosu en yakın karşılıkları gösterir.`
@@ -282,6 +426,50 @@ throw new DogrulamaHatasi("eposta", "Geçersiz e-posta");
 - ¦console.log¦ ilk adımdır ama kalıcı çözüm değildir; yapısal günlük kullan.
 - Hata mesajını **baştan sona oku**; çoğu zaman cevap ilk iki satırdadır.
 - Hatayı **küçük bir örnekle yeniden üret** (minimal reproducible example).
+
+## Kendini sına
+
+~~~quiz
+catch bloğunda yakalanan hatanın tipi TypeScript ¦strict¦ modunda neden ¦unknown¦ olabilir?
+- catch her zaman string alır
+- TypeScript hata tiplerini silemez
+- unknown yalnızca sayılar içindir
++ Fırlatılan her şey Error olmak zorunda değildir; kullanmadan önce daraltmak gerekir
+~~~
+
+~~~quiz
+finally bloğu ne zaman çalışır?
+- Yalnızca hata olduğunda
+- Yalnızca hata olmadığında
++ Hata olsa da olmasa da her durumda
+- Hiç çalışmaz
+~~~
+
+~~~quiz
+Hata ayıklamada ilk bakılması gereken yer neresidir?
+- Rastgele bir satıra console.log eklemek
+- Projeyi silip yeniden kurmak
++ Hata mesajının ilk satırları ve çağrı yığınının (stack) en üstü
+- Bilgisayarı yeniden başlatmak
+~~~
+
+~~~exercise js Güvenli JSON okuma
+--- başlangıç
+function guvenliParse(metin) {
+  // Geçerliyse { ok: true, veri }, geçersizse { ok: false, hata: "Geçersiz JSON" } döndür. Hata fırlatma.
+}
+--- test
+test("geçerli", () => assert.deepEqual(guvenliParse('{"a":1}'), { ok: true, veri: { a: 1 } }));
+test("geçersiz", () => assert.deepEqual(guvenliParse("{bozuk"), { ok: false, hata: "Geçersiz JSON" }));
+test("hata fırlatmaz", () => { guvenliParse("}"); });
+--- ipucu
+JSON.parse'ı try/catch içine al.
+--- çözüm
+function guvenliParse(metin) {
+  try { return { ok: true, veri: JSON.parse(metin) }; }
+  catch { return { ok: false, hata: "Geçersiz JSON" }; }
+}
+~~~
 
 ## Alıştırma
 Bir "para birimi çevirici" yaz: geçersiz girdi için özel hata sınıfı fırlat, ana programda yakala ve kullanıcıya anlamlı mesaj ver; bir kesme noktası koyup değişkenleri izleyerek hatayı adım adım takip et.`,
@@ -328,6 +516,67 @@ Yardımcı fonksiyonlar için çoğu zaman sınıf yerine **modül + fonksiyon**
 
 ## Kapsülleme neden önemli?
 İç durumu (ör. bakiye) dışarıdan doğrudan değiştirtmeyip kuralları (negatif olamaz) metot içinde zorlarsın.
+
+## Kendini sına
+
+~~~quiz
+TypeScript'te gerçek çalışma zamanı gizliliği sağlayan söz dizimi hangisidir?
++ #alan (özel sınıf alanı)
+- private anahtar sözcüğü tek başına
+- _alan adlandırması
+- protected
+> private yalnızca derleme zamanı kontrol eder; #alan çalışma zamanında da erişimi engeller.
+~~~
+
+~~~quiz
+Static üyeler neye aittir?
+- Her nesneye ayrı
+- Yalnızca alt sınıflara
++ Sınıfın kendisine (örneğe değil)
+- Tarayıcıya
+~~~
+
+~~~quiz
+Kapsülleme neden yararlıdır?
+- Kodu daha kısa yapar
+- Performansı artırır
++ İç durumu korur ve kuralları (negatif bakiye olmaması gibi) tek yerde zorlar
+- Kalıtımı engeller
+~~~
+
+~~~exercise js Banka hesabı
+--- başlangıç
+class Hesap {
+  #bakiye = 0;
+  get bakiye() { return this.#bakiye; }
+  yatir(tutar) {
+    // tutar pozitif olmalı, değilse Error fırlat
+  }
+  cek(tutar) {
+    // yetersiz bakiyede Error("Yetersiz bakiye") fırlat
+  }
+}
+--- test
+test("yatırır", () => { const h = new Hesap(); h.yatir(100); assert.equal(h.bakiye, 100); });
+test("çeker", () => { const h = new Hesap(); h.yatir(100); h.cek(40); assert.equal(h.bakiye, 60); });
+test("yetersiz bakiye", () => { const h = new Hesap(); h.yatir(10); assert.throws(() => h.cek(50)); });
+test("negatif yatırma", () => { const h = new Hesap(); assert.throws(() => h.yatir(-5)); });
+--- ipucu
+Önce kuralı kontrol et (if ... throw new Error(...)), sonra this.#bakiye'yi değiştir.
+--- çözüm
+class Hesap {
+  #bakiye = 0;
+  get bakiye() { return this.#bakiye; }
+  yatir(tutar) {
+    if (!(tutar > 0)) throw new Error("Tutar pozitif olmalı");
+    this.#bakiye += tutar;
+  }
+  cek(tutar) {
+    if (tutar > this.#bakiye) throw new Error("Yetersiz bakiye");
+    this.#bakiye -= tutar;
+  }
+}
+~~~
 
 ## Alıştırma
 Banka hesabı sınıfı yaz: ¦private bakiye¦, ¦yatir¦ ve ¦cek¦ metotları, yetersiz bakiyede özel hata; ¦#bakiye¦ ile ¦private¦ farkını bir deneyle göster.`,
@@ -389,6 +638,50 @@ Soyut sınıftan nesne üretilemez.
 type Nokta = Readonly<{ x: number; y: number }>;
 ~~~
 
+## Kendini sına
+
+~~~quiz
+'Kompozisyonu kalıtıma tercih et' ilkesinin ana gerekçesi nedir?
+- Kalıtım TypeScript'te yasaktır
+- Kompozisyon daha az kod gerektirir her zaman
++ Derin kalıtım hiyerarşileri kırılgandır; parçaları birleştirmek daha esnektir
+- Arayüz kullanılamaz
+~~~
+
+~~~quiz
+Arayüz (interface) ne sağlar?
+- Nesneyi örneklemeyi
+- Veritabanı bağlantısını
+- Statik alanları
++ Nasıl yapıldığını değil, ne yapılacağını söyleyen bir sözleşme
+~~~
+
+~~~quiz
+Soyut (abstract) sınıf hakkında hangisi doğrudur?
+- Her zaman çok yavaştır
++ Doğrudan örneği (new) oluşturulamaz
+- Alt sınıfı olamaz
+- Yalnızca arayüzlerden oluşur
+~~~
+
+~~~exercise js Strategy ile indirim
+--- başlangıç
+// Her kural { uygula(tutar) } nesnesidir. Üç kural üret:
+function yuzdeIndirim(oran) { /* tutar * (1 - oran) döndüren uygula(tutar) olan nesne */ }
+function sabitIndirim(miktar) { /* tutar - miktar (0'ın altına inmesin) */ }
+function sonTutar(tutar, kural) { /* kuralı uygula */ }
+--- test
+test("yüzde", () => assert.equal(sonTutar(200, yuzdeIndirim(0.25)), 150));
+test("sabit", () => assert.equal(sonTutar(200, sabitIndirim(50)), 150));
+test("sabit negatife düşmez", () => assert.equal(sonTutar(30, sabitIndirim(50)), 0));
+--- ipucu
+uygula metodu olan bir nesne döndür: return { uygula: (t) => ... }
+--- çözüm
+function yuzdeIndirim(oran) { return { uygula: (t) => t * (1 - oran) }; }
+function sabitIndirim(m) { return { uygula: (t) => Math.max(0, t - m) }; }
+function sonTutar(tutar, kural) { return kural.uygula(tutar); }
+~~~
+
 ## Alıştırma
 Bir "Bildirim" sistemi tasarla: ¦Bildirim¦ arayüzü, ¦EpostaBildirim¦ ve ¦SmsBildirim¦ sınıfları; bildirimi gönderen fonksiyon yalnızca arayüzü bilsin. Sonra aynısını kalıtım yerine kompozisyonla yeniden yaz ve karşılaştır.`,
     `**Kaynaklar:** [TypeScript — Sınıflar](https://www.typescriptlang.org/docs/handbook/2/classes.html), [Nesne tipleri ve arayüzler](https://www.typescriptlang.org/docs/handbook/2/objects.html), [Enum'lar](https://www.typescriptlang.org/docs/handbook/enums.html). "Kompozisyon > kalıtım" yaygın kabul gören bir tasarım ilkesidir (Gang of Four).`
@@ -427,6 +720,40 @@ class SiparisServisi {
 
 ## Dikkat
 Desenler **problem varken** uygulanır; her yere desen yapıştırmak aşırı mühendisliktir. Önce basit yaz, değişim ihtiyacı doğunca refactor et.
+
+## Kendini sına
+
+~~~quiz
+Tek sorumluluk ilkesi (S) ne söyler?
+- Sınıfta yalnızca bir metot olmalıdır
+- Her dosya bir sınıf olmalıdır
+- Kalıtım yasaktır
++ Bir sınıfın değişmesi için yalnızca tek bir nedeni olmalıdır
+~~~
+
+~~~quiz
+Bağımlılığın tersine çevrilmesi (D) pratikte nasıl uygulanır?
++ Üst düzey kod somut sınıfa değil arayüze bağlanır ve bağımlılık dışarıdan verilir
+- Her şeyi new ile oluşturmak
+- Global değişken kullanmak
+- Tüm kodu tek sınıfa koymak
+~~~
+
+~~~quiz
+Yeni bir indirim türü eklerken mevcut kodu değiştirmeden genişletebilmek hangi ilkedir?
++ Açık/Kapalı ilkesi (O)
+- Liskov (L)
+- Arayüz ayrımı (I)
+- Tek sorumluluk (S)
+~~~
+
+~~~quiz
+Tasarım desenleri ne zaman uygulanmalıdır?
+- Her projede baştan, mümkün olduğunca çok
+- Hiçbir zaman
++ Gerçek bir değişim/tekrar problemi ortaya çıktığında
+- Yalnızca büyük şirketlerde
+~~~
 
 ## Alıştırma
 Sipariş toplamında "indirim" kuralını (yüzde, sabit tutar, kupon) ¦if-else¦ zinciriyle yaz; sonra **Strategy** ile yeniden yaz ve yeni bir kural eklemenin mevcut kodu değiştirip değiştirmediğini gözle.`,
@@ -492,6 +819,40 @@ Tekrarı ve tutarsızlığı azaltmak için tabloyu bölme.
 
 Örnek: ¦siparis(id, musteri_adi, musteri_sehri)¦ → müşteri bilgisini ayrı tabloya al, siparişte ¦musteri_id¦ tut. Performans gerekçesiyle bilinçli **denormalizasyon** sonradan yapılabilir, ama önce normalize et.
 
+## Kendini sına
+
+~~~quiz
+Başka bir tablonun birincil anahtarına referans veren sütun nedir?
+- UNIQUE kısıtı
+- CHECK kısıtı
++ Yabancı anahtar (FOREIGN KEY)
+- İndeks
+~~~
+
+~~~quiz
+3NF'in ek koşulu (2NF'ye göre) nedir?
+- Tüm tablolar tek tabloda birleşmeli
+- Her sütun metin olmalı
+- İndeks zorunlu
++ Anahtar dışı alanlar arasında geçişli bağımlılık olmamalı
+~~~
+
+~~~quiz
+Öğrenci–ders gibi çoktan çoğa (N–N) ilişki nasıl modellenir?
++ Ara (köprü) tablo ile
+- Tek tabloda virgülle ayrılmış liste ile
+- İlişki kurulamaz
+- NULL kullanarak
+~~~
+
+~~~quiz
+NOT NULL, UNIQUE ve CHECK gibi kısıtları veritabanında tanımlamanın nedeni nedir?
+- Sorguları yavaşlatmak
+- Yalnızca belge amaçlı
++ Kuralları uygulamadan bağımsız olarak her durumda zorlamak
+- Gerekmez, uygulama yeter
+~~~
+
 ## Alıştırma
 Bir okul için ¦ogrenci¦, ¦ders¦, ¦kayit¦ (N–N) tablolarını ER diyagramıyla tasarla, kısıtlarıyla birlikte ¦CREATE TABLE¦ yaz; 3NF'e uyduğunu gerekçelendir.`,
     `**Kaynaklar:** [PostgreSQL — Eğitim](https://www.postgresql.org/docs/current/tutorial.html), [Kısıtlar](https://www.postgresql.org/docs/current/ddl-constraints.html), [Microsoft — normalleştirme açıklaması](https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description), [SQLBolt](https://sqlbolt.com). SQL Server ↔ PostgreSQL farkı: ¦IDENTITY¦ yerine ¦SERIAL/GENERATED¦, ¦GETDATE()¦ yerine ¦now()¦.`
@@ -538,6 +899,66 @@ ORDER BY toplam DESC;
 - Metin: ¦LENGTH¦, ¦UPPER/LOWER¦, ¦TRIM¦, ¦SUBSTRING¦, ¦CONCAT¦ veya ¦||¦.
 - Tarih: ¦now()¦, ¦date_trunc('month', t)¦, ¦EXTRACT¦.
 - ¦COALESCE(x, 0)¦: NULL ise yedek değer.
+
+## Kendini sına
+
+~~~quiz
+WHERE ile HAVING arasındaki fark nedir?
++ WHERE satırları süzer, HAVING gruplama sonrası grupları süzer
+- Aynı şeydir
+- HAVING önce çalışır
+- WHERE yalnızca sayılarda çalışır
+~~~
+
+~~~quiz
+Telefonu boş (NULL) olan kayıtları bulmak için doğru ifade hangisidir?
+- telefon = NULL
+- telefon == NULL
++ telefon IS NULL
+- telefon LIKE NULL
+~~~
+
+~~~sqllab Müşteri başına toplam harcama
+--- şema
+CREATE TABLE musteri (id int PRIMARY KEY, ad text, sehir text);
+CREATE TABLE siparis (id int PRIMARY KEY, musteri_id int REFERENCES musteri(id), tutar numeric(10,2), durum text);
+INSERT INTO musteri VALUES (1,'Ayşe','Ankara'),(2,'Burak','İzmir'),(3,'Ceren','Ankara'),(4,'Deniz','Bursa');
+INSERT INTO siparis VALUES (1,1,250.00,'tamamlandi'),(2,1,900.50,'tamamlandi'),(3,2,120.00,'iptal'),(4,3,1500.00,'tamamlandi'),(5,3,80.00,'bekliyor');
+--- görev
+Her müşterinin adını ve tamamlanmış (durum = 'tamamlandi') siparişlerinin toplam tutarını listele. Siparişi tamamlanmamış müşteriler listede olmasın.
+--- çözüm
+SELECT m.ad, SUM(s.tutar) FROM musteri m JOIN siparis s ON s.musteri_id = m.id WHERE s.durum = 'tamamlandi' GROUP BY m.ad
+--- ipucu
+JOIN ile iki tabloyu bağla, WHERE ile durumu süz, GROUP BY m.ad ile grupla.
+~~~
+
+~~~sqllab 1000 TL üzeri harcayanlar
+--- şema
+CREATE TABLE musteri (id int PRIMARY KEY, ad text, sehir text);
+CREATE TABLE siparis (id int PRIMARY KEY, musteri_id int REFERENCES musteri(id), tutar numeric(10,2), durum text);
+INSERT INTO musteri VALUES (1,'Ayşe','Ankara'),(2,'Burak','İzmir'),(3,'Ceren','Ankara'),(4,'Deniz','Bursa');
+INSERT INTO siparis VALUES (1,1,250.00,'tamamlandi'),(2,1,900.50,'tamamlandi'),(3,2,120.00,'iptal'),(4,3,1500.00,'tamamlandi'),(5,3,80.00,'bekliyor');
+--- görev
+Tamamlanmış siparişlerinin toplamı 1000 TL'yi aşan müşterilerin adlarını listele (HAVING kullan).
+--- çözüm
+SELECT m.ad FROM musteri m JOIN siparis s ON s.musteri_id = m.id WHERE s.durum = 'tamamlandi' GROUP BY m.ad HAVING SUM(s.tutar) > 1000
+--- ipucu
+Toplamı GROUP BY'dan sonra HAVING ile süzersin.
+~~~
+
+~~~sqllab Ankara'daki müşteriler
+--- şema
+CREATE TABLE musteri (id int PRIMARY KEY, ad text, sehir text);
+CREATE TABLE siparis (id int PRIMARY KEY, musteri_id int REFERENCES musteri(id), tutar numeric(10,2), durum text);
+INSERT INTO musteri VALUES (1,'Ayşe','Ankara'),(2,'Burak','İzmir'),(3,'Ceren','Ankara'),(4,'Deniz','Bursa');
+INSERT INTO siparis VALUES (1,1,250.00,'tamamlandi'),(2,1,900.50,'tamamlandi'),(3,2,120.00,'iptal'),(4,3,1500.00,'tamamlandi'),(5,3,80.00,'bekliyor');
+--- görev
+¦musteri¦ tablosundan şehri Ankara olan müşterilerin adlarını listele.
+--- çözüm
+SELECT ad FROM musteri WHERE sehir = 'Ankara'
+--- ipucu
+WHERE ile satırları süz.
+~~~
 
 ## Alıştırma
 Sipariş tablosunda: (1) son 30 günün toplam cirosu, (2) en çok sipariş veren 5 müşteri, (3) ortalaması 300 TL üstü kategoriler sorgularını yaz. SQLBolt ve PG Exercises'ta ilgili alıştırmaları çöz.`,
@@ -608,6 +1029,60 @@ GROUP BY m.id, m.ad;
 ~~~
 (Materialized view, sonucu fiziksel olarak saklar; yenilemek gerekir.)
 
+## Kendini sına
+
+~~~quiz
+Hiç siparişi olmayan müşterileri bulmak için en uygun yöntem hangisidir?
+- INNER JOIN
++ LEFT JOIN ve WHERE siparis.id IS NULL
+- CROSS JOIN
+- GROUP BY
+~~~
+
+~~~quiz
+INNER JOIN sonucunda ne olur?
+- Soldaki tüm satırlar gelir
+- Sağdaki tüm satırlar gelir
++ Yalnızca iki tabloda da eşleşen satırlar gelir
+- Tüm kombinasyonlar gelir
+~~~
+
+~~~quiz
+VIEW (görünüm) nedir?
+- Kalıcı bir yedek
++ Kayıtlı bir sorgu; tablo gibi sorgulanabilir
+- Bir indeks türü
+- Bir kullanıcı rolü
+~~~
+
+~~~sqllab Siparişi olmayan müşteriler
+--- şema
+CREATE TABLE musteri (id int PRIMARY KEY, ad text, sehir text);
+CREATE TABLE siparis (id int PRIMARY KEY, musteri_id int REFERENCES musteri(id), tutar numeric(10,2), durum text);
+INSERT INTO musteri VALUES (1,'Ayşe','Ankara'),(2,'Burak','İzmir'),(3,'Ceren','Ankara'),(4,'Deniz','Bursa');
+INSERT INTO siparis VALUES (1,1,250.00,'tamamlandi'),(2,1,900.50,'tamamlandi'),(3,2,120.00,'iptal'),(4,3,1500.00,'tamamlandi'),(5,3,80.00,'bekliyor');
+--- görev
+Hiç siparişi bulunmayan müşterilerin adlarını listele.
+--- çözüm
+SELECT m.ad FROM musteri m LEFT JOIN siparis s ON s.musteri_id = m.id WHERE s.id IS NULL
+--- ipucu
+LEFT JOIN yaparsan eşleşmeyen satırlarda sağ taraf NULL olur.
+~~~
+
+~~~sqllab Sipariş sayısı (siparişsizler dahil)
+--- şema
+CREATE TABLE musteri (id int PRIMARY KEY, ad text, sehir text);
+CREATE TABLE siparis (id int PRIMARY KEY, musteri_id int REFERENCES musteri(id), tutar numeric(10,2), durum text);
+INSERT INTO musteri VALUES (1,'Ayşe','Ankara'),(2,'Burak','İzmir'),(3,'Ceren','Ankara'),(4,'Deniz','Bursa');
+INSERT INTO siparis VALUES (1,1,250.00,'tamamlandi'),(2,1,900.50,'tamamlandi'),(3,2,120.00,'iptal'),(4,3,1500.00,'tamamlandi'),(5,3,80.00,'bekliyor');
+--- görev
+Her müşterinin adını ve sipariş sayısını listele; siparişi olmayan müşteriler 0 ile görünsün.
+--- çözüm
+SELECT m.ad, COUNT(s.id) FROM musteri m LEFT JOIN siparis s ON s.musteri_id = m.id GROUP BY m.ad
+--- ipucu
+COUNT(*) yerine COUNT(s.id) kullan: NULL'lar sayılmaz.
+~~~
+
 ## Alıştırma
 Üç tablolu (müşteri–sipariş–sipariş_kalemi–ürün) bir şemada "her müşterinin en pahalı ürünü" sorgusunu önce alt sorguyla, sonra CTE ile yaz.`,
     `**Kaynaklar:** [PostgreSQL — JOIN](https://www.postgresql.org/docs/current/tutorial-join.html), [View](https://www.postgresql.org/docs/current/tutorial-views.html), [PG Exercises](https://pgexercises.com), [PostgreSQL Tutorial](https://www.postgresqltutorial.com).`
@@ -653,6 +1128,40 @@ EXPLAIN ANALYZE SELECT * FROM siparis WHERE musteri_id = 42;   -- plan ve süre
 - Yabancı anahtar, sık filtrelenen/sıralanan sütunlar iyi adaydır.
 - Sorgu planında **Seq Scan** (tüm tablo) yerine **Index Scan** görmeyi hedefle; küçük tablolarda indeks gerekmeyebilir.
 
+## Kendini sına
+
+~~~quiz
+ACID'deki 'A' (Atomiklik) ne demektir?
+- İşlem çok hızlıdır
+- Veri şifrelenir
+- İşlem otomatik tekrarlanır
++ İşlem ya tamamen uygulanır ya da hiç uygulanmaz
+~~~
+
+~~~quiz
+İndeksin bedeli nedir?
++ Yazma işlemlerini yavaşlatır ve yer kaplar
+- Okuma sorgularını yavaşlatır
+- Veriyi siler
+- Bir bedeli yoktur
+~~~
+
+~~~quiz
+Sorgu planında 'Seq Scan' görüyorsan genelde ne anlaşılır?
+- Sorgu şifreleniyor
++ Tablo baştan sona taranıyor; uygun indeks yok ya da kullanılmıyor olabilir
+- Veritabanı kapanıyor
+- İşlem geri alınıyor
+~~~
+
+~~~quiz
+İki hesap arasında havalede iki UPDATE'in tek işlemde (BEGIN…COMMIT) yapılmasının nedeni nedir?
+- Daha hızlı olması
+- Daha az yer kaplaması
++ Birinin başarısız olması durumunda ikisinin birden geri alınması
+- Yetki gerekmemesi
+~~~
+
 ## Alıştırma
 Hesaplar arası havale için transaction yaz; ortada bir hata fırlatarak ROLLBACK'i dene. Büyük bir tabloda indeksten önce/sonra ¦EXPLAIN ANALYZE¦ süresini karşılaştır.`,
     `**Kaynaklar:** [SQL fonksiyonları](https://www.postgresql.org/docs/current/xfunc-sql.html), [Trigger](https://www.postgresql.org/docs/current/plpgsql-trigger.html), [Transaction](https://www.postgresql.org/docs/current/tutorial-transactions.html), [İndeksler](https://www.postgresql.org/docs/current/indexes.html); kitap: Designing Data-Intensive Applications. SQL Server ↔ PostgreSQL sözdizimi farkları vardır; kodlar PostgreSQL içindir.`
@@ -690,6 +1199,32 @@ Tasarımı kavramsal (ER) → mantıksal (tablolar, anahtarlar) → fiziksel (in
 2. Önce **şemayı**, sonra veriyi taşı; **doğrulama** sorguları ile satır sayısı ve toplamları karşılaştır.
 3. Küçük parçalar halinde, geri dönüş planıyla uygula.
 4. SQL ↔ MongoDB göçünde belge yapısına dönüştürme (gömme/referans) kararı gerekir.
+
+## Kendini sına
+
+~~~quiz
+Yedeğin güvenilir sayılması için en önemli koşul nedir?
+- Yedeğin sıkıştırılmış olması
++ Geri yüklemenin düzenli olarak test edilmesi
+- Yedeğin aynı diskte durması
+- Yedeğin adının güzel olması
+~~~
+
+~~~quiz
+En az yetki ilkesine göre uygulama kullanıcısına ne verilmelidir?
+- Süper kullanıcı yetkisi
+- Tüm veritabanlarında tam yetki
++ Yalnızca ihtiyaç duyduğu tablolar ve işlemler (ör. SELECT, INSERT, UPDATE)
+- DROP yetkisi
+~~~
+
+~~~quiz
+3-2-1 yedekleme kuralı neyi önerir?
+- 3 yıl sakla
++ 3 kopya, 2 farklı ortam, 1'i uzak konumda
+- 2 kişiye ver
+- 1 kez al
+~~~
 
 ## Alıştırma
 Bir yedeği alıp **başka bir veritabanına** geri yükle ve satır sayılarını karşılaştır; yalnızca ¦SELECT¦ yetkili bir rol oluşturup ¦INSERT¦'ün reddedildiğini göster.`,
@@ -737,6 +1272,32 @@ Güncelleme **operatörleriyle** yapılır (¦$set¦, ¦$inc¦, ¦$push¦, ¦$un
 ## Node.js'ten bağlanma
 Resmi sürücü ¦mongodb¦ veya ODM olarak ¦Mongoose¦. Bağlantı dizesini ortam değişkeninde tut.
 
+## Kendini sına
+
+~~~quiz
+MongoDB'de SQL'deki 'tablo' kavramının karşılığı nedir?
++ Collection (koleksiyon)
+- Document
+- Field
+- Index
+~~~
+
+~~~quiz
+Belgedeki yalnızca bir alanı güncellemek için hangi operatör kullanılır?
+- $find
+- $group
+- $unwind
++ $set
+~~~
+
+~~~quiz
+Sürekli büyüyen, sınırsız bir alt listeyi (ör. milyonlarca kayıt) bir belge içine gömmek neden sorundur?
+- Gömme yasaktır
+- Her zaman hızlıdır
+- İndeks gerektirmez
++ Belge boyut sınırı ve performans sorunları; referans kullanmak gerekir
+~~~
+
 ## Alıştırma
 Bir blog için (yazı, yorum, etiket) hem gömme hem referans modelini çiz; hangi sorguların hangisinde kolay olduğunu yaz. Yerel veya Atlas ücretsiz katmanında koleksiyonu oluşturup CRUD'u dene.`,
     `**Kaynaklar:** [MongoDB Kılavuzu](https://www.mongodb.com/docs/manual/), [CRUD](https://www.mongodb.com/docs/manual/crud/), [Veri modelleme](https://www.mongodb.com/docs/manual/core/data-modeling-introduction/), [MongoDB Learn](https://learn.mongodb.com). 16 MB belge sınırı MongoDB sınırlar sayfasında belirtilir; güncel değeri kontrol et.`
@@ -780,6 +1341,32 @@ db.siparisler.aggregate([
 | Şema değişimi | Migrasyon gerekir | Kolay, ama disiplin ister |
 
 Şüphedeysen **PostgreSQL** ile başla (JSONB ile esnek alan da tutabilir).
+
+## Kendini sına
+
+~~~quiz
+Aggregation boru hattında SQL'deki WHERE'in karşılığı hangisidir?
+- $group
+- $sort
++ $match
+- $limit
+~~~
+
+~~~quiz
+SQL'deki LEFT JOIN'e en yakın aggregation aşaması hangisidir?
+- $unwind
+- $project
++ $lookup
+- $skip
+~~~
+
+~~~quiz
+Çok tablolu transaction ve karmaşık raporlama gereken bir sistem için çoğunlukla hangisi daha uygundur?
+- Her zaman MongoDB
+- Düz metin dosyası
+- localStorage
++ İlişkisel veritabanı (ör. PostgreSQL)
+~~~
 
 ## Alıştırma
 Siparişlerden "kategori başına ciro ve sipariş sayısı" raporunu aggregation ile yaz; aynısını SQL ile yazıp ikisini karşılaştır.`,

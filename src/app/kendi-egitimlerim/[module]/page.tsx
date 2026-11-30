@@ -11,6 +11,8 @@ import { bookAccessAllowed, countChapters } from "@/lib/learning/books";
 import { progressKey, getModule } from "@/lib/learning";
 import { topicOfModule, extraIdsForMain } from "@/lib/learning/extra/topics";
 import type { Resource } from "@/lib/learning/types";
+import { getPracticeMap } from "@/lib/learning/practice";
+import { scanItems } from "@/lib/learning/blocks";
 import { toggleProgress, addCustomLesson, saveModuleNotes, restoreLesson } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +51,7 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
       </div>
     );
   }
-  const [m, progress, quizStats] = await Promise.all([getResolvedModule(moduleId), getProgressMap(), getQuizStats()]);
+  const [m, progress, quizStats, practice] = await Promise.all([getResolvedModule(moduleId), getProgressMap(), getQuizStats(), getPracticeMap()]);
   if (!m) notFound();
   const p = moduleProgress(m, progress);
   const bookChapters = bookAccessAllowed() ? await countChapters(m.id) : 0;
@@ -172,6 +174,9 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
                     {u.lessons.map((l, idx) => {
                       const key = progressKey(m.id, l.id);
                       const done = progress.get(key)?.done ?? false;
+                      const refs = l.body ? scanItems(l.body) : [];
+                      const pr = practice.get(key);
+                      const solved = refs.filter((r) => pr?.items[r.id]?.ok).length;
                       return (
                         <li key={l.id} className="flex items-start gap-3 rounded-xl bg-[var(--ag-card)] px-3 py-2">
                           <AutoSubmitCheckbox action={toggleProgress} hidden={{ key, moduleId: m.id }} checked={done} />
@@ -181,6 +186,11 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
                             {l.custom && <span className="ag-pill ml-2">kendi eklediğin</span>}
                             {!l.body && !l.bodyRef && <span className="ag-pill ml-2">taslak</span>}
                           </Link>
+                          {refs.length > 0 && (
+                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${solved === refs.length ? "bg-emerald-100 text-emerald-800" : solved > 0 ? "bg-amber-100 text-amber-900" : "bg-black/[0.06] ag-muted"}`} title="Etkileşimli soru ve alıştırmalar">
+                              ✎ {solved}/{refs.length}
+                            </span>
+                          )}
                           <span className="shrink-0 text-xs ag-muted">{l.minutes} dk</span>
                         </li>
                       );

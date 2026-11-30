@@ -46,6 +46,7 @@ export async function GET() {
     langReviewLogs,
     lifeItems,
     lifeRoutineChecks,
+    writings,
   ] = await Promise.all([
     prisma.appSettings.findMany(),
     prisma.focusArea.findMany(),
@@ -76,6 +77,7 @@ export async function GET() {
     prisma.langReviewLog.findMany(),
     prisma.lifeItem.findMany(),
     prisma.lifeRoutineCheck.findMany(),
+    prisma.writing.findMany(),
   ]);
 
   const backup = {
@@ -109,6 +111,7 @@ export async function GET() {
     langReviewLogs,
     lifeItems,
     lifeRoutineChecks,
+    writings,
   };
 
   const filename = `kisisel-panel-yedek-${toDateInputValue(new Date())}.json`;

@@ -1,0 +1,60 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { PAGE_SIZES } from "@/lib/writing";
+
+const ID = /^[A-Za-z0-9]+$/;
+const MAX_CONTENT = 2_000_000; // ~2 MB
+
+const clampInt = (n: unknown, min: number, max: number) => {
+  const v = Math.round(Number(n));
+  return Number.isFinite(v) ? Math.min(Math.max(v, min), max) : min;
+};
+
+export async function createWriting() {
+  const w = await prisma.writing.create({ data: {} });
+  revalidatePath("/yazilarim");
+  redirect(`/yazilarim/${w.id}`);
+}
+
+export interface SaveInput {
+  title: string;
+  content: string;
+  pageSize: string;
+  pages: number;
+  words: number;
+  sentences: number;
+}
+
+/** Yazıyı kaydeder (elle veya 5 dakikalık otomatik kayıt). Kayıt zamanını döndürür. */
+export async function saveWriting(id: string, input: SaveInput): Promise<{ ok: boolean; at?: string; error?: string }> {
+  if (!ID.test(id)) return { ok: false, error: "Geçersiz kimlik" };
+  if (typeof input.content !== "string" || input.content.length > MAX_CONTENT) return { ok: false, error: "Yazı çok büyük" };
+  const pageSize = PAGE_SIZES.some((p) => p.id === input.pageSize) ? input.pageSize : "A4";
+  try {
+    const w = await prisma.writing.update({
+      where: { id },
+      data: {
+        title: String(input.title ?? "").slice(0, 200),
+        content: input.content,
+        pageSize,
+        pages: clampInt(input.pages, 1, 100000),
+        words: clampInt(input.words, 0, 10_000_000),
+        sentences: clampInt(input.sentences, 0, 10_000_000),
+      },
+    });
+    revalidatePath("/yazilarim");
+    return { ok: true, at: w.updatedAt.toISOString() };
+  } catch {
+    return { ok: false, error: "Kaydedilemedi" };
+  }
+}
+
+export async function deleteWriting(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  if (!ID.test(id)) return;
+  await prisma.writing.deleteMany({ where: { id } });
+  revalidatePath("/yazilarim");
+}

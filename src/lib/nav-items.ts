@@ -14,12 +14,14 @@ import {
   Library,
   Languages,
   Target,
+  PenLine,
 } from "lucide-react";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Ana Sayfa", icon: LayoutDashboard, accent: "var(--accent-blue)" },
   { href: "/gunluk", label: "Günlük Program", icon: CalendarDays, accent: "var(--accent-mint)" },
   { href: "/icerik", label: "İçerik Fikirleri", icon: Lightbulb, accent: "var(--accent-yellow)" },
+  { href: "/yazilarim", label: "Yazılarım", icon: PenLine, accent: "var(--accent-pink)" },
   { href: "/egitimler", label: "Eğitimler", icon: GraduationCap, accent: "var(--accent-blue)" },
   { href: "/rutinim", label: "Rutin & Hedefler", icon: Target, accent: "var(--accent-yellow)" },
   { href: "/aliskanliklar", label: "Alışkanlıklar", icon: ListChecks, accent: "var(--accent-lilac)" },

@@ -549,3 +549,18 @@ model LangReviewLog {
 
   @@index([lang, at])
 }
+
+// Yazılarım: zengin metin (HTML) olarak saklanan yazılar. pages/words/sentences istemcide hesaplanıp kayıtla gelir (liste ekranı için).
+model Writing {
+  id        String   @id @default(cuid())
+  title     String   @default("")
+  content   String   @default("")
+  pageSize  String   @default("A4")
+  pages     Int      @default(1)
+  words     Int      @default(0)
+  sentences Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
+}

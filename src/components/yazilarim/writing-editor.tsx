@@ -1,0 +1,270 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import TextAlign from "@tiptap/extension-text-align";
+import Placeholder from "@tiptap/extension-placeholder";
+import {
+  Save, Download, Bold, Italic, Underline as UnderlineIcon, Strikethrough, Heading1, Heading2, Heading3,
+  List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, AlignJustify, Undo2, Redo2, Minus, FileText, Printer, FileType,
+} from "lucide-react";
+import { saveWriting } from "@/app/yazilarim/actions";
+import {
+  PAGE_SIZES, buildDocumentHtml, countSentences, countWords, pageContentPx, pageSizeOf, safeFileName,
+} from "@/lib/writing";
+
+const AUTOSAVE_MS = 5 * 60 * 1000;
+
+interface Props {
+  id: string;
+  initialTitle: string;
+  initialContent: string;
+  initialPageSize: string;
+}
+
+function download(name: string, mime: string, data: string) {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function printHtml(html: string) {
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(iframe);
+  const doc = iframe.contentDocument!;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  setTimeout(() => {
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    setTimeout(() => iframe.remove(), 60_000);
+  }, 300);
+}
+
+function ToolBtn({ label, active, onClick, children, disabled }: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      disabled={disabled}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className={`grid size-8 place-items-center rounded-lg transition-colors disabled:opacity-30 ${active ? "bg-black text-white" : "hover:bg-black/10"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function WritingEditor({ id, initialTitle, initialContent, initialPageSize }: Props) {
+  const [title, setTitle] = useState(initialTitle);
+  const [pageSize, setPageSize] = useState(pageSizeOf(initialPageSize).id);
+  const [stats, setStats] = useState({ pages: 1, words: 0, sentences: 0 });
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+
+  const mirror = useRef<HTMLDivElement>(null);
+  const latest = useRef({ title, pageSize, stats });
+  const dirtyRef = useRef(false);
+  const savingRef = useRef(false);
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Placeholder.configure({ placeholder: "Yazmaya başla…" }),
+    ],
+    content: initialContent,
+    editorProps: { attributes: { class: "yz-prose yz-surface", "aria-label": "Yazı alanı" } },
+    onUpdate: () => {
+      dirtyRef.current = true;
+      setDirty(true);
+      measure();
+    },
+  });
+
+  /** Sayım: metinden kelime/cümle; sayfa: aynı yazı tipiyle, seçili sayfa genişliğinde gizli bir kopyanın yüksekliğinden. */
+  const measure = useCallback(() => {
+    if (!editor) return;
+    const text = editor.getText({ blockSeparator: "\n" });
+    const el = mirror.current;
+    let pages = 1;
+    if (el) {
+      el.innerHTML = editor.getHTML();
+      const { height } = pageContentPx(pageSizeOf(latest.current.pageSize));
+      pages = Math.max(1, Math.ceil((el.scrollHeight - 1) / height));
+    }
+    setStats({ pages, words: countWords(text), sentences: countSentences(text) });
+  }, [editor]);
+
+  useEffect(() => { latest.current = { title, pageSize, stats }; }, [title, pageSize, stats]);
+
+  useEffect(() => { if (editor) measure(); }, [editor, pageSize, measure]);
+
+  const save = useCallback(async (auto = false) => {
+    if (!editor || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    const { title: t, pageSize: ps, stats: s } = latest.current;
+    const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences });
+    savingRef.current = false;
+    setSaving(false);
+    if (res.ok) {
+      dirtyRef.current = false;
+      setDirty(false);
+      setSavedAt(new Date(res.at ?? Date.now()));
+      setMessage(auto ? "Otomatik kaydedildi" : "Kaydedildi");
+    } else {
+      setMessage(res.error ?? "Kaydedilemedi");
+    }
+    setTimeout(() => setMessage(null), 3500);
+  }, [editor, id]);
+
+  // 5 dakikada bir otomatik kayıt (yalnızca değişiklik varsa)
+  useEffect(() => {
+    const t = setInterval(() => { if (dirtyRef.current) void save(true); }, AUTOSAVE_MS);
+    return () => clearInterval(t);
+  }, [save]);
+
+  // Ctrl/⌘ + S ve sayfadan ayrılırken uyarı
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); void save(false); }
+    };
+    const onUnload = (e: BeforeUnloadEvent) => { if (dirtyRef.current) { e.preventDefault(); e.returnValue = ""; } };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("beforeunload", onUnload);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("beforeunload", onUnload); };
+  }, [save]);
+
+  function exportAs(kind: "doc" | "pdf" | "txt" | "html") {
+    if (!editor) return;
+    setMenu(false);
+    const size = pageSizeOf(pageSize);
+    const name = safeFileName(title);
+    if (kind === "txt") download(name + ".txt", "text/plain;charset=utf-8", editor.getText({ blockSeparator: "\n\n" }));
+    else if (kind === "html") download(name + ".html", "text/html;charset=utf-8", buildDocumentHtml(title, editor.getHTML(), size));
+    else if (kind === "doc") download(name + ".doc", "application/msword", "﻿" + buildDocumentHtml(title, editor.getHTML(), size, true));
+    else printHtml(buildDocumentHtml(title, editor.getHTML(), size));
+  }
+
+  const size = pageSizeOf(pageSize);
+  const px = pageContentPx(size);
+  const isActive = (name: string, attrs?: Record<string, unknown>) => !!editor?.isActive(name, attrs);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <input
+        value={title}
+        onChange={(e) => { setTitle(e.target.value); dirtyRef.current = true; setDirty(true); }}
+        placeholder="Başlık"
+        aria-label="Yazı başlığı"
+        maxLength={200}
+        className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-2xl font-semibold outline-none focus:border-black/40"
+      />
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <label className="flex flex-col gap-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-muted">
+          Sayfa boyutu
+          <select
+            value={pageSize}
+            onChange={(e) => { setPageSize(e.target.value); latest.current.pageSize = e.target.value; dirtyRef.current = true; setDirty(true); }}
+            className="bg-transparent text-sm font-medium text-foreground outline-none"
+          >
+            {PAGE_SIZES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+          </select>
+        </label>
+        <div className="flex flex-col gap-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-muted">
+          Sayfa sayısı
+          <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.pages}</span>
+        </div>
+        <div className="flex flex-col gap-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-muted">
+          Cümle sayısı
+          <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.sentences}</span>
+        </div>
+        <div className="flex flex-col gap-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-muted">
+          Kelime sayısı
+          <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.words}</span>
+        </div>
+      </div>
+      <p className="-mt-2 text-[11px] text-muted">
+        Sayfa sayısı, seçili boyutta {size.margin} mm kenar boşluğu, 12 punto yazı ve 1,5 satır aralığıyla hesaplanır. Cümleler . ! ? işaretlerine göre sayılır (kısaltmalardaki noktalar ayrı cümle sayılabilir).
+      </p>
+
+      <div className="rounded-2xl border border-black/10 bg-white">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 rounded-t-2xl border-b border-black/10 bg-white/95 px-2 py-1.5 backdrop-blur">
+          <ToolBtn label={saving ? "Kaydediliyor…" : "Kaydet (Ctrl+S)"} onClick={() => void save(false)} disabled={saving}><Save size={17} /></ToolBtn>
+          <div className="relative">
+            <ToolBtn label="İndir" onClick={() => setMenu((v) => !v)} active={menu}><Download size={17} /></ToolBtn>
+            {menu && (
+              <div role="menu" className="absolute left-0 top-9 z-20 w-52 rounded-xl border border-black/10 bg-white p-1 shadow-lg">
+                {[
+                  { k: "doc" as const, icon: <FileType size={15} />, t: "Word (.doc)" },
+                  { k: "pdf" as const, icon: <Printer size={15} />, t: "PDF (yazdır → PDF olarak kaydet)" },
+                  { k: "txt" as const, icon: <FileText size={15} />, t: "Düz metin (.txt)" },
+                  { k: "html" as const, icon: <FileText size={15} />, t: "HTML (.html)" },
+                ].map((o) => (
+                  <button key={o.k} role="menuitem" type="button" onClick={() => exportAs(o.k)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-black/5">
+                    {o.icon} {o.t}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <span className="mx-1 h-5 w-px bg-black/10" aria-hidden />
+          <ToolBtn label="Geri al" onClick={() => editor?.chain().focus().undo().run()} disabled={!editor?.can().undo()}><Undo2 size={16} /></ToolBtn>
+          <ToolBtn label="Yinele" onClick={() => editor?.chain().focus().redo().run()} disabled={!editor?.can().redo()}><Redo2 size={16} /></ToolBtn>
+          <span className="mx-1 h-5 w-px bg-black/10" aria-hidden />
+          <ToolBtn label="Kalın" active={isActive("bold")} onClick={() => editor?.chain().focus().toggleBold().run()}><Bold size={16} /></ToolBtn>
+          <ToolBtn label="İtalik" active={isActive("italic")} onClick={() => editor?.chain().focus().toggleItalic().run()}><Italic size={16} /></ToolBtn>
+          <ToolBtn label="Altı çizili" active={isActive("underline")} onClick={() => editor?.chain().focus().toggleUnderline().run()}><UnderlineIcon size={16} /></ToolBtn>
+          <ToolBtn label="Üstü çizili" active={isActive("strike")} onClick={() => editor?.chain().focus().toggleStrike().run()}><Strikethrough size={16} /></ToolBtn>
+          <span className="mx-1 h-5 w-px bg-black/10" aria-hidden />
+          <ToolBtn label="Başlık 1" active={isActive("heading", { level: 1 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}><Heading1 size={16} /></ToolBtn>
+          <ToolBtn label="Başlık 2" active={isActive("heading", { level: 2 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 size={16} /></ToolBtn>
+          <ToolBtn label="Başlık 3" active={isActive("heading", { level: 3 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}><Heading3 size={16} /></ToolBtn>
+          <span className="mx-1 h-5 w-px bg-black/10" aria-hidden />
+          <ToolBtn label="Madde listesi" active={isActive("bulletList")} onClick={() => editor?.chain().focus().toggleBulletList().run()}><List size={16} /></ToolBtn>
+          <ToolBtn label="Numaralı liste" active={isActive("orderedList")} onClick={() => editor?.chain().focus().toggleOrderedList().run()}><ListOrdered size={16} /></ToolBtn>
+          <ToolBtn label="Alıntı" active={isActive("blockquote")} onClick={() => editor?.chain().focus().toggleBlockquote().run()}><Quote size={16} /></ToolBtn>
+          <ToolBtn label="Yatay çizgi" onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Minus size={16} /></ToolBtn>
+          <span className="mx-1 h-5 w-px bg-black/10" aria-hidden />
+          <ToolBtn label="Sola hizala" active={editor?.isActive({ textAlign: "left" })} onClick={() => editor?.chain().focus().setTextAlign("left").run()}><AlignLeft size={16} /></ToolBtn>
+          <ToolBtn label="Ortala" active={editor?.isActive({ textAlign: "center" })} onClick={() => editor?.chain().focus().setTextAlign("center").run()}><AlignCenter size={16} /></ToolBtn>
+          <ToolBtn label="Sağa hizala" active={editor?.isActive({ textAlign: "right" })} onClick={() => editor?.chain().focus().setTextAlign("right").run()}><AlignRight size={16} /></ToolBtn>
+          <ToolBtn label="İki yana yasla" active={editor?.isActive({ textAlign: "justify" })} onClick={() => editor?.chain().focus().setTextAlign("justify").run()}><AlignJustify size={16} /></ToolBtn>
+
+          <span className="ml-auto pr-2 text-xs text-muted" role="status">
+            {message ?? (saving ? "Kaydediliyor…" : dirty ? "Kaydedilmemiş değişiklik · her 5 dakikada otomatik kayıt" : savedAt ? `Kaydedildi ${savedAt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : "Değişiklik yok · her 5 dakikada otomatik kayıt")}
+          </span>
+        </div>
+
+        <div className="yz-editor px-4 py-4 sm:px-8 sm:py-6">
+          <EditorContent editor={editor} />
+        </div>
+      </div>
+
+      {/* Sayfa sayısı ölçümü için gizli kopya: seçili sayfanın yazı alanı genişliğinde */}
+      <div
+        ref={mirror}
+        aria-hidden
+        className="yz-prose"
+        style={{ position: "absolute", left: -99999, top: 0, width: px.width, visibility: "hidden", pointerEvents: "none" }}
+      />
+    </div>
+  );
+}

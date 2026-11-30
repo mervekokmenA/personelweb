@@ -43,6 +43,38 @@ e2e/smoke.mjs          # uçtan uca duman testi (Playwright)
 
 **Kural:** saf mantık (\`money\`, \`validation\`, \`csv\`) hiçbir framework'e bağımlı değildir → hızlı test edilir. Veritabanına dokunan her şey \`lib/queries.ts\` ve \`app/actions.ts\` içindedir.
 
+## Kendini sına
+
+~~~quiz
+Projede para tutarları neden kuruş (tam sayı) olarak saklanır?
+- Daha az yer kaplar
+- Veritabanı zorunlu kıldığı için
++ Kayan nokta (float) yuvarlama hatalarını önlemek için
+- Daha okunaklı olduğu için
+~~~
+
+~~~quiz
+Kullanıcı hikâyesindeki 'kabul ölçütü' ne işe yarar?
+- Kodu süsler
+- Veritabanı şemasıdır
+- Sprint süresidir
++ Hikâyenin ne zaman bitmiş sayılacağını ölçülebilir biçimde tanımlar
+~~~
+
+~~~quiz
+'Başkasının verisini asla göremez' kuralı sorgularda nasıl sağlanır?
+- Arayüzde gizlemekle
+- Rastgele id kullanmakla
++ Her sorgunun where koşuluna oturumdaki kullanıcının kimliğini (userId) eklemekle
+- Yalnızca CSS ile
+~~~
+
+~~~reveal
+Kod yazmadan önce kullanıcı hikâyesi ve veri modeli çıkarmak neden değerlidir?
+--- cevap
+En pahalı hata, yanlış anlaşılan gereksinimdir. Hikâyeler ve kabul ölçütleri 'ne yapıyoruz'u, veri modeli ve klasör yapısı 'nasıl yapıyoruz'u netleştirir; sonradan büyük yeniden yazımları önler.
+~~~
+
 ## Görevin
 1. Kabul ölçütlerini kendi defterine **kendi cümlelerinle** yeniden yaz.
 2. Şemaya bir alan eklemen gerekse (ör. "tekrarlayan işlem") hangi tabloya, neden eklerdin? Üç cümleyle yaz.
@@ -221,7 +253,42 @@ npm run dev             # http://localhost:3000 açılıyor
 **Kontrol listesi — bu ders bitti sayılır:**
 - [ ] \`npx tsc --noEmit\` temiz.
 - [ ] Veritabanında \`User\`, \`Category\`, \`Transaction\` tabloları var (\`\\dt\`).
-- [ ] \`.env\` git'e girmiyor (\`git status\` ile doğrula).`,
+- [ ] \`.env\` git'e girmiyor (\`git status\` ile doğrula).
+
+## Kendini sına
+
+~~~quiz
+Next.js 16'da eski eğitimlerdeki hangi kalıplar değişmiştir?
++ middleware yerine proxy; params, searchParams ve cookies() artık Promise döner
+- Hepsi aynı kaldı
+- Server Components kaldırıldı
+- App Router kaldırıldı
+~~~
+
+~~~quiz
+Üretimde Prisma migrasyonu için hangi komut kullanılır?
+- prisma migrate dev
+- prisma db drop
++ prisma migrate deploy
+- prisma format
+~~~
+
+~~~quiz
+DATABASE_URL gibi sırlar nasıl yönetilir?
+- Kaynak koda yazılır
++ Ortam değişkeni olarak; repoya commit edilmez
+- README'ye eklenir
+- public klasörüne konur
+~~~
+
+~~~quiz
+Kurulumda sürümü (create-next-app@16.2.11) sabitlemenin nedeni nedir?
+- Daha hızlı olduğu için
+- Ücretsiz olduğu için
+- Eski sürüm daha güvenli olduğu için
++ Eğitimdeki kodun birebir çalışacağı sürümde ilerlemek
+~~~
+`,
     verification: `Bu dersteki kod bloğu bu metinden **otomatik çıkarılıp temiz bir create-next-app projesine yazıldı** ve çalıştırıldı (Next.js 16.2.11, React 19.2.4, Prisma 7.10, Zod 4, jose 6, Vitest 5): \`tsc --noEmit\`, ESLint, 27 Vitest testi, \`next build\` ve gerçek tarayıcıda Playwright uçtan uca testi geçti. Next.js davranışları paketle gelen resmî dokümanlarla karşılaştırıldı (\`authentication\`, \`forms\`, \`proxy\`).`,
   },
   "at-para": {
@@ -316,6 +383,79 @@ export function kurusToPlain(kurus: number): string {
 | \`parseFloat("1.250,50")\` kullanmak | \`1.25\` döner — Türkçe biçim yanlış okunur |
 | Tutarı \`Number\` (ondalıklı) saklamak | \`0.1 + 0.2\` gibi kayan nokta hataları |
 | Biçimlendirmeyi veritabanında yapmak | Veri bozulur; biçim yalnızca görüntüleme katmanında |
+
+## Kendini sına
+
+~~~quiz
+¦parseFloat("1.250,50")¦ neden Türkçe tutar için yanlıştır?
+- Her zaman 1250.50 döner
++ 1.25 döner; binlik ayraç ve ondalık virgülü yanlış okur
+- Hata fırlatır
+- Kuruşa çevirir
+~~~
+
+~~~quiz
+'Önce test (kırmızı), sonra fonksiyon (yeşil)' yaklaşımının faydası nedir?
+- Kodu kısaltır
++ Kenar durumları baştan tanımlar ve doğruluğu tek komutla kanıtlar
+- Derlemeyi hızlandırır
+- Tipleri siler
+~~~
+
+~~~quiz
+Para biçimlendirmesi nerede yapılmalıdır?
+- Veritabanında metin olarak
+- Her sorguda
+- Çerezde
++ Yalnızca görüntüleme katmanında; veritabanında ham kuruş saklanır
+~~~
+
+~~~exercise js Tutarı kuruşa çevir
+--- başlangıç
+// Türkçe biçimli tutarı kuruşa (tam sayı) çevir. Geçersizse null.
+// "1.250,50" → 125050, "1250,5" → 125050, "50" → 5000. "1.25", "12,345", "0", "" → null
+function parseTutar(girdi) {
+}
+--- test
+test("binlik ve kuruş", () => assert.equal(parseTutar("1.250,50"), 125050));
+test("tek haneli kuruş", () => assert.equal(parseTutar("1250,5"), 125050));
+test("düz sayı", () => assert.equal(parseTutar("50"), 5000));
+test("binlik ayraçlı tam", () => assert.equal(parseTutar("1.250"), 125000));
+test("geçersiz: 1.25", () => assert.equal(parseTutar("1.25"), null));
+test("geçersiz: 12,345", () => assert.equal(parseTutar("12,345"), null));
+test("sıfır reddedilir", () => assert.equal(parseTutar("0"), null));
+test("boş reddedilir", () => assert.equal(parseTutar(""), null));
+--- ipucu
+Önce boşlukları temizle; ^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$ deseniyle doğrula; sonra noktaları sil, virgülden böl, padEnd(2, "0") kullan.
+--- çözüm
+function parseTutar(girdi) {
+  const s = girdi.trim().replace(/\\s/g, "");
+  if (!/^(\\d{1,3}(\\.\\d{3})+|\\d+)(,\\d{1,2})?$/.test(s)) return null;
+  const [lira, kurus = ""] = s.replace(/\\./g, "").split(",");
+  const toplam = Number(lira) * 100 + Number(kurus.padEnd(2, "0"));
+  return Number.isSafeInteger(toplam) && toplam > 0 ? toplam : null;
+}
+~~~
+
+~~~exercise js Kuruştan sade biçim
+--- başlangıç
+// kuruş → "1250.50" (CSV için). Negatifte başa "-" koy.
+function kurusToPlain(kurus) {
+}
+--- test
+test("125050", () => assert.equal(kurusToPlain(125050), "1250.50"));
+test("5 kuruş", () => assert.equal(kurusToPlain(5), "0.05"));
+test("negatif", () => assert.equal(kurusToPlain(-250), "-2.50"));
+test("sıfır", () => assert.equal(kurusToPlain(0), "0.00"));
+--- ipucu
+Mutlak değeri al; lirayı Math.floor(abs / 100), kuruşu abs % 100 ile bul ve padStart(2, "0") uygula.
+--- çözüm
+function kurusToPlain(kurus) {
+  const isaret = kurus < 0 ? "-" : "";
+  const abs = Math.abs(kurus);
+  return isaret + Math.floor(abs / 100) + "." + String(abs % 100).padStart(2, "0");
+}
+~~~
 
 ## Görevin
 \`parseTutar\` için **iki yeni kenar durumu** düşün (ör. \`"1.250"\`: lira mı, binlik mi? Bizim kuralımızda \`1.250\` = 1250 lira), testini ekle, geçtiğini gör.
@@ -477,6 +617,56 @@ describe("csv", () => {
 
 **CSV enjeksiyonu nedir?** Bir hücre \`=\`, \`+\`, \`-\` veya \`@\` ile başlarsa Excel onu **formül** olarak çalıştırabilir (ör. \`=HYPERLINK(...)\`). Kullanıcı notuna kötü niyetli bir formül yazarsa, dışa aktarılan dosyayı açan kişi etkilenir. Çözüm: başına \`'\` koymak.
 
+## Kendini sına
+
+~~~quiz
+İstemci doğrulaması varken sunucuda neden yeniden doğrulama yapılır?
+- Gereksizdir
+- Yavaşlatmak için
+- Zod istemcide çalışmaz
++ İstemci kontrolü yalnızca kolaylıktır; kullanıcı tarayıcıyı atlayıp doğrudan istek gönderebilir
+~~~
+
+~~~quiz
+CSV enjeksiyonu nedir?
+- CSV'nin bozulması
++ = + - @ ile başlayan hücrenin Excel'de formül olarak çalışabilmesi
+- SQL injection'ın türü
+- Dosya boyutu sorunu
+~~~
+
+~~~quiz
+CSV enjeksiyonuna karşı hücre başına ne eklenir?
+- Noktalı virgül
++ Tek tırnak (')
+- Boşluk
+- Hiçbir şey
+~~~
+
+~~~exercise js CSV hücresi
+--- başlangıç
+// CSV hücresini güvenli üret:
+// 1) = + - @ (veya tab/CR) ile başlıyorsa başına ' koy (CSV enjeksiyonu)
+// 2) virgül, çift tırnak veya satır sonu içeriyorsa çift tırnak içine al (içteki " karakterleri ikile)
+function csvHucre(deger) {
+}
+--- test
+test("sade metin", () => assert.equal(csvHucre("market"), "market"));
+test("virgül sarılır", () => assert.equal(csvHucre("a,b"), '"a,b"'));
+test("tırnak ikilenir", () => assert.equal(csvHucre('a,"b"'), '"' + 'a,""b""' + '"'));
+test("artı ile başlayan", () => assert.equal(csvHucre("+1"), "'+1"));
+test("formül hem tırnaklı hem kaçışlı", () => assert.equal(csvHucre('=HYPERLINK("x")').startsWith('"\\'='), true));
+--- ipucu
+Önce formül kontrolü, sonra tırnaklama; aksi sırada başa eklenen ' tırnağın dışında kalır.
+--- çözüm
+function csvHucre(deger) {
+  let v = deger;
+  if (/^[=+\\-@\\t\\r]/.test(v)) v = "'" + v;
+  if (/[",\\n\\r]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+  return v;
+}
+~~~
+
 ## Görevin
 \`categorySchema\` için "yalnızca boşluktan oluşan ad" durumunu test et (\`trim\` sayesinde reddedilmeli).
 
@@ -617,6 +807,52 @@ export function listCategories(userId: string) {
 | \`where\` içinde \`userId\` unutmak | \`whereFor\` kullan; ham \`prisma.transaction.findMany\` çağırma |
 | \`skip\`/\`take\` hesabı: \`(sayfa-1)*boyut\` yerine \`sayfa*boyut\` | Sayfa 1'de ilk 10 kayıt atlanır |
 | \`lte: ayın son günü\` | Saat/saat dilimi kayması; **lt: sonraki ayın başı** kullan |
+
+## Kendini sına
+
+~~~quiz
+Her sorguda oturumdaki kullanıcının kimliği (userId) neden filtre olarak eklenir?
+- Sorguyu hızlandırmak için
+- TypeScript zorunlu kıldığı için
++ Kullanıcının yalnızca kendi verisini görmesini sağlamak için
+- Sayfalama için
+~~~
+
+~~~quiz
+N+1 sorgusu nasıl önlenir?
++ İlişkili veriyi include/select ile tek sorguda çekmek veya toplu sorgu yapmak
+- Her satır için ayrı sorgu atmak
+- Önbelleği kapatmak
+- Transaction'ı kaldırmak
+~~~
+
+~~~quiz
+¦parseFilters¦ fonksiyonunun amacı nedir?
++ URL'den gelen ham değerleri güvenli ve geçerli bir Filters nesnesine çevirmek
+- Veritabanını sorgulamak
+- Sayfayı render etmek
+- Oturum açmak
+~~~
+
+~~~exercise js Sayfalama hesabı
+--- başlangıç
+// sayfa (1'den başlar), boyut, toplam kayıt → { atla, al, toplamSayfa }
+// sayfa geçersiz/küçükse 1 kabul et; toplamSayfa en az 1 olsun
+function sayfalama(sayfa, boyut, toplam) {
+}
+--- test
+test("ilk sayfa", () => assert.deepEqual(sayfalama(1, 10, 25), { atla: 0, al: 10, toplamSayfa: 3 }));
+test("ikinci sayfa", () => assert.deepEqual(sayfalama(2, 10, 25), { atla: 10, al: 10, toplamSayfa: 3 }));
+test("geçersiz sayfa", () => assert.equal(sayfalama(0, 10, 25).atla, 0));
+test("boş liste", () => assert.equal(sayfalama(1, 10, 0).toplamSayfa, 1));
+--- ipucu
+atla = (sayfa - 1) * boyut; toplamSayfa = Math.max(1, Math.ceil(toplam / boyut)).
+--- çözüm
+function sayfalama(sayfa, boyut, toplam) {
+  const s = Number.isInteger(sayfa) && sayfa >= 1 ? sayfa : 1;
+  return { atla: (s - 1) * boyut, al: boyut, toplamSayfa: Math.max(1, Math.ceil(toplam / boyut)) };
+}
+~~~
 
 ## Görevin
 \`listTransactions\` içindeki \`include\`'u kaldırıp sayfada \`t.category.name\` kullanmayı dene → hata; sonra Prisma sorgu günlüğünü açıp (\`log: ["query"]\`) N+1'i kendin üret ve gör. Sonra düzelt.
@@ -928,7 +1164,48 @@ npm run dev
 - [ ] Parola veritabanında düz metin değil.
 - [ ] Çerez \`HttpOnly\`.
 - [ ] Hatalı giriş tek bir genel mesaj veriyor.
-- [ ] Hata sonrası e-posta alanı silinmiyor.`,
+- [ ] Hata sonrası e-posta alanı silinmiyor.
+
+## Kendini sına
+
+~~~quiz
+Parola neden bcrypt gibi bir özet (hash) fonksiyonuyla saklanır?
++ Veritabanı sızsa bile parolanın geri çıkarılamaması için
+- Daha hızlı giriş için
+- Yer kazanmak için
+- Zorunlu olduğu için
+~~~
+
+~~~quiz
+Oturum JWT'sinin içine ne konur?
+- Parola
+- Kredi kartı
++ Yalnızca userId; parola veya sık değişen hassas veri konmaz
+- Tüm kullanıcı kaydı
+~~~
+
+~~~quiz
+Çerezdeki ¦httpOnly¦ bayrağı neyi sağlar?
+- Yalnızca HTTPS'te gönderir
+- Çerezi şifreler
+- Süresiz yapar
++ JavaScript çerezi okuyamaz; XSS ile çalınması zorlaşır
+~~~
+
+~~~quiz
+DAL'deki ¦requireUser()¦ fonksiyonunun görevi nedir?
++ Oturumu doğrulayıp yoksa girişe yönlendirmek; yetki kontrolünü tek yerde toplamak
+- Veritabanını yedeklemek
+- Stil yüklemek
+- Test koşturmak
+~~~
+
+~~~reveal
+Giriş hatasında neden 'E-posta mı yanlış, parola mı?' bilgisini ayırmadan tek mesaj verilir?
+--- cevap
+Saldırgan hangi e-postaların kayıtlı olduğunu keşfedemesin diye (kullanıcı numaralandırma). Tek tip mesaj, güvenlik açısından daha az bilgi sızdırır.
+~~~
+`,
     verification: `Bu dersteki kod bloğu bu metinden **otomatik çıkarılıp temiz bir create-next-app projesine yazıldı** ve çalıştırıldı (Next.js 16.2.11, React 19.2.4, Prisma 7.10, Zod 4, jose 6, Vitest 5): \`tsc --noEmit\`, ESLint, 27 Vitest testi, \`next build\` ve gerçek tarayıcıda Playwright uçtan uca testi geçti. Next.js davranışları paketle gelen resmî dokümanlarla karşılaştırıldı (\`authentication\`, \`forms\`, \`proxy\`).`,
   },
   "at-eylem": {
@@ -1056,6 +1333,32 @@ Sunucu bileşeni veriyi çeker (kategoriler), istemci bileşeni etkileşimi yön
 | Kategori hata mesajı İngilizce | \`z.string({error})\` yazılmadı |
 | Silme çalışıyor ama liste eski | \`revalidatePath\` yok |
 | \`redirect\` sonrası kod çalışmıyor | Normal: \`redirect\` istisna fırlatır |
+
+## Kendini sına
+
+~~~quiz
+Her sunucu eylemi neden kendi yetkisini ve girdisini doğrular?
+- Hızlı olduğu için
++ Sunucu eylemleri doğrudan POST ile çağrılabilen herkese açık uç noktalardır
+- Gizli olduğu için
+- İstemci doğrulaması yeterli olduğu için
+~~~
+
+~~~quiz
+Form → eylem akışının doğru sırası hangisidir?
+- Veritabanı → doğrulama → form
+- Yalnızca istemcide doğrulama
+- Önce yönlendirme
++ Form gönder → yetki kontrolü → Zod doğrulaması → veritabanı → revalidate/yönlendirme
+~~~
+
+~~~quiz
+Doğrulama hatasında kullanıcı yazdıklarının silinmemesi için ne yapılır?
++ Eylemin döndürdüğü durumdaki değerlerle alanları doldurmak
+- Sayfayı yenilemek
+- Hiçbir şey, React hallediyor
+- localStorage kullanmak
+~~~
 
 ## Görevin
 \`updateTransaction\` eylemi yaz (id + aynı şema). **Sahiplik kontrolünü** (\`updateMany({ where: { id, userId } })\`) unutma ve bir **Vitest/E2E testi** düşün: başka kullanıcının id'siyle çağrılırsa ne olmalı?
@@ -1188,6 +1491,48 @@ export default async function IslemlerPage({ searchParams }: { searchParams: SP 
 | Filtre uygulayınca sayfa 2'de boş liste | Filtre değişince \`sayfa\` 1'e dönmeli (form gönderimi \`sayfa\` taşımaz → 1) |
 | \`searchParams.ay\` tip hatası | Değer metin, metin dizisi ya da undefined olabilir; \`parseFilters\` ile daralt |
 | Tarih bir gün kaymış | Gösterimde saat dilimini UTC'ye sabitle |
+
+## Kendini sına
+
+~~~quiz
+Filtre durumunu neden URL'de (searchParams) tutarız?
+- Daha az güvenli olduğu için
++ Yenileme ve paylaşımda korunur, geri tuşu çalışır, sunucu bileşeni doğrudan okuyabilir
+- Zorunlu olduğu için
+- CSS gerektirmediği için
+~~~
+
+~~~quiz
+Erişilebilir tablo için hangisi gerekir?
+- Yalnızca renk
+- Tüm hücrelerde id
+- Hiçbir şey
++ caption ve sütun başlıklarında scope="col"
+~~~
+
+~~~exercise js Filtre bağlantısı üret
+--- başlangıç
+// { ay, tur, sayfa } → "?ay=2026-11&tur=EXPENSE&sayfa=2". Boş/undefined alanlar atlanır; sayfa 1 ise atlanır.
+// Hiç parametre yoksa "" döndür.
+function sorguYap({ ay, tur, sayfa }) {
+}
+--- test
+test("hepsi", () => assert.equal(sorguYap({ ay: "2026-11", tur: "EXPENSE", sayfa: 2 }), "?ay=2026-11&tur=EXPENSE&sayfa=2"));
+test("sayfa 1 atlanır", () => assert.equal(sorguYap({ ay: "2026-11", sayfa: 1 }), "?ay=2026-11"));
+test("boş", () => assert.equal(sorguYap({}), ""));
+test("boş string atlanır", () => assert.equal(sorguYap({ ay: "", tur: "INCOME" }), "?tur=INCOME"));
+--- ipucu
+URLSearchParams oluştur, koşullu set et; toString() boşsa '' döndür.
+--- çözüm
+function sorguYap({ ay, tur, sayfa }) {
+  const p = new URLSearchParams();
+  if (ay) p.set("ay", ay);
+  if (tur) p.set("tur", tur);
+  if (sayfa && sayfa > 1) p.set("sayfa", String(sayfa));
+  const s = p.toString();
+  return s ? "?" + s : "";
+}
+~~~
 
 ## Görevin
 Liste başlığına **sıralama** ekle (\`?sirala=tutar\`), değerini \`parseFilters\`'ta **beyaz listeyle** doğrula (yalnızca \`tarih\`/\`tutar\`), \`orderBy\`'a bağla.
@@ -1372,6 +1717,45 @@ export default async function KategorilerPage() {
 | Toplamı JS'te \`reduce\` ile hesaplamak | 10 bin satırı çekmek yerine \`groupBy\` + \`_sum\` |
 | Yalnızca renkle anlam | Metin/ikon da ekle |
 
+## Kendini sına
+
+~~~quiz
+Özet sayfasında 'ay' parametresi neden bir düzenli ifadeyle doğrulanır?
+- Daha güzel göründüğü için
+- SEO için
+- Zorunlu olmadığı için
++ URL kullanıcı girdisidir; geçersiz değer sorguyu bozmasın veya hata üretmesin diye
+~~~
+
+~~~quiz
+Bir ayın net tutarı nasıl hesaplanır?
+- Gelir + gider
+- Yalnızca gider
+- Ortalama
++ Toplam gelir − toplam gider (kuruş cinsinden)
+~~~
+
+~~~exercise js Aylık özet
+--- başlangıç
+// islemler: [{ tur: "INCOME" | "EXPENSE", tutar }]  (tutar kuruş, pozitif)
+// → { gelir, gider, net }
+function aylikOzet(islemler) {
+}
+--- test
+const l = [{ tur: "INCOME", tutar: 500000 }, { tur: "EXPENSE", tutar: 120050 }, { tur: "EXPENSE", tutar: 30000 }];
+test("özet", () => assert.deepEqual(aylikOzet(l), { gelir: 500000, gider: 150050, net: 349950 }));
+test("boş", () => assert.deepEqual(aylikOzet([]), { gelir: 0, gider: 0, net: 0 }));
+test("sadece gider", () => assert.equal(aylikOzet([{ tur: "EXPENSE", tutar: 100 }]).net, -100));
+--- ipucu
+Tek geçişte reduce veya for ile gelir ve gideri ayrı topla.
+--- çözüm
+function aylikOzet(islemler) {
+  let gelir = 0, gider = 0;
+  for (const i of islemler) { if (i.tur === "INCOME") gelir += i.tutar; else gider += i.tutar; }
+  return { gelir, gider, net: gelir - gider };
+}
+~~~
+
 ## Görevin
 Özet sayfasına **önceki ayla karşılaştırma** ekle ("Giderler geçen aya göre %12 arttı"). Sıfıra bölme ve "geçen ay veri yok" durumlarını tasarla; hesaplamayı **saf bir fonksiyona** çıkarıp testle.
 
@@ -1473,6 +1857,32 @@ Next.js 16'da eski \`middleware.ts\` **proxy.ts** oldu. Önemli ilke: proxy **ya
 | CSV tarayıcıda metin olarak açılıyor | \`Content-Disposition: attachment\` yok |
 | Giriş sayfası sonsuz yönlendirme | \`proxy\` matcher'ı \`giris\`'i dışlamıyor |
 | Anonim kullanıcı CSV istediğinde 401 yerine 307 | Proxy önce yakalar (beklenen); yine de rota kendi kontrolünü yapar |
+
+## Kendini sına
+
+~~~quiz
+CSV Route Handler'ında oturum yoksa hangi yanıt döner?
+- 200 boş dosya
++ 401 (Yetkisiz)
+- 500
+- 301 anasayfa
+~~~
+
+~~~quiz
+proxy.ts burada ne işe yarar?
+- Asıl güvenlik sınırıdır
+- Veritabanı sorgular
++ İyimser yönlendirme: oturumsuz kullanıcıyı hızlıca girişe göndermek (asıl yetki sayfa/DAL'de)
+- CSV üretir
+~~~
+
+~~~quiz
+Yetkilendirme denetiminde en kritik kontrol nedir?
+- Rotanın adını gizlemek
++ Her veri erişiminde kaynağın oturumdaki kullanıcıya ait olduğunu (sahiplik) doğrulamak
+- CSS ile gizlemek
+- Sadece GET yasaklamak
+~~~
 
 ## Görevin
 Güvenlik açığını **kendin dene**: \`deleteTransaction\`'daki \`deleteMany\`'yi geçici olarak \`delete({ where: { id } })\`'e çevir; ikinci bir kullanıcıyla birinci kullanıcının işlem id'sini forma elle yazıp gönder. Silinebildiğini gör (IDOR), sonra düzelt ve bunu yakalayan bir E2E testi yaz.
@@ -1625,6 +2035,32 @@ node e2e/smoke.mjs                       # öteki terminalde → "TÜM KONTROLLE
 | Testler birbirine bağlı | Her testin kendi verisini oluşturmalı |
 | CI'da geçip yerelde kalıyor | Zaman duyarlılık: sabit bekleme yerine koşul bekle |
 
+## Kendini sına
+
+~~~quiz
+Duman testi (smoke test) nedir?
+- Performans ölçümü
+- Tüm birim testleri
+- Güvenlik taraması
++ Kritik kullanıcı yolculuğunu uçtan uca hızlıca doğrulayan küçük test
+~~~
+
+~~~quiz
+Hangi test katmanı daha çok sayıda ve hızlı olmalıdır?
+- E2E testleri
++ Birim testleri
+- Manuel testler
+- Yük testleri
+~~~
+
+~~~quiz
+E2E testlerinde test kullanıcılarının her çalıştırmada benzersiz olmasının nedeni nedir?
+- Sunucu zorunlu kılar
++ Önceki çalıştırmadan kalan verinin testi bozmaması (yalıtım)
+- Daha hızlıdır
+- Şifre gerektirmez
+~~~
+
 ## Görevin
 Silme testini genişlet: **birinci kullanıcının işlem id'sini ikinci kullanıcı oturumuyla silmeyi dene** ve işlemin hâlâ durduğunu doğrula (IDOR regresyon testi).
 
@@ -1680,6 +2116,32 @@ Uygulamayı **canlıya almak**: Vercel + Neon (Postgres).
 | Çalışma zamanında \`DATABASE_URL\` hatası | Değişken yalnızca "Production" kapsamında; Preview'a da ekle |
 | \`migrate deploy\` hatası: şema uyuşmazlığı | Üretim veritabanına elle değişiklik yapılmış; migrasyon geçmişini kontrol et |
 
+## Kendini sına
+
+~~~quiz
+Build betiğindeki ¦prisma migrate deploy && next build¦ ne sağlar?
+- Veritabanını siler
+- Sadece test koşturur
++ Commit'lenmiş migrasyonları üretim veritabanına uygulayıp sonra derler
+- Yalnızca tipleri kontrol eder
+~~~
+
+~~~quiz
+Üretimde neden ¦prisma migrate dev¦ kullanılmaz?
+- Daha hızlıdır
+- Zorunludur
+- Yalnızca Windows'ta çalışır
++ Geliştirme içindir; veritabanını sıfırlayabilir ve yeni migrasyon üretir
+~~~
+
+~~~quiz
+Vercel'de DATABASE_URL nerede tanımlanır?
+- Kaynak kodda
+- README'de
+- public klasöründe
++ Proje ortam değişkenlerinde (panelde)
+~~~
+
 ## Görevin
 Bir PR aç; önizleme adresinde **kayıt → işlem ekle → CSV indir** akışını elle dene. Sonra \`e2e/smoke.mjs\`'i \`BASE_URL=<önizleme adresi>\` ile çalıştır.
 
@@ -1723,7 +2185,24 @@ Her görev için **kabul ölçütü**, **hangi dosyalara dokunacağın** ve **ha
 Bu tabloya "Evet" diyebiliyorsan, bir işte **kıdemsiz değil, bağımsız** bir geliştirici gibi çalışıyorsun.
 
 ## Bir sonraki adım
-Ana müfredattaki ilgili dersleri bu proje üzerinden tekrar oku: **Web Güvenliği**, **Test ve Performans**, **Next.js ve Full-Stack**. Artık her biri kendi yazdığın bir koda bağlanıyor.`,
+Ana müfredattaki ilgili dersleri bu proje üzerinden tekrar oku: **Web Güvenliği**, **Test ve Performans**, **Next.js ve Full-Stack**. Artık her biri kendi yazdığın bir koda bağlanıyor.
+
+## Kendini sına
+
+~~~reveal
+Yeni bir özelliği (ör. bütçe limiti) kendi başına eklerken hangi sırayı izlersin?
+--- cevap
+Kabul ölçütünü yaz → hangi dosyalara dokunacağını belirle → önce test → en küçük çalışan dilimi yaz → yetki ve girdi doğrulamasını ekle → migrasyon gerekiyorsa üretimde uygula → gözden geçir.
+~~~
+
+~~~quiz
+Genişletme görevinde 'başkasının işlemini düzenleyemem' kabul ölçütü hangi kontrolü gerektirir?
+- Yalnızca CSS
+- Rota gizleme
++ Sahiplik (userId) kontrolü ve bunun için test
+- Rastgele id
+~~~
+`,
     verification: `Görev tablosu bu derste yazılmış öneridir; her görevin çözümü referans projede **uygulanmadı** (bilerek: öğrencinin kendi yapması için). Arama için Prisma \`contains\`/\`mode: "insensitive"\` ve oturum sürüm alanı yaklaşımı genel bilgidir; kendi projende denenip doğrulanmalıdır.`,
   },
 };

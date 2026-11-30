@@ -7,9 +7,14 @@ import { reactFeBodiesA } from "./react-fe-a";
 import { reactFeBodiesB } from "./react-fe-b";
 import { reactNextBodies } from "./react-next";
 import { reactFeQuizzes } from "./react-fe-quiz";
+import { md } from "./md";
+
+/** Eski gövdelerde de ~~~ ve ¦ kısayolları çalışsın (etkileşimli bloklar için). */
+const withMd = (b: Record<string, { body: string; verification?: string }>) =>
+  Object.fromEntries(Object.entries(b).map(([k, v]) => [k, { ...v, body: md(v.body), verification: v.verification ? md(v.verification) : undefined }]));
 
 export const reactContent: ModuleContent = {
-  bodies: { ...reactBodiesA, ...reactBodiesB, ...reactAtolyeBodies, ...reactFeBodiesA, ...reactFeBodiesB, ...reactNextBodies },
+  bodies: { ...withMd(reactBodiesA), ...withMd(reactBodiesB), ...withMd(reactAtolyeBodies), ...reactFeBodiesA, ...reactFeBodiesB, ...reactNextBodies },
   quizzes: {
     ...reactAtolyeQuizzes,
     ...reactFeQuizzes,

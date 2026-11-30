@@ -346,6 +346,28 @@ export const reactModule: LearningModule = {
   ],
   projects: [
     {
+      id: "hizli-kanban",
+      title: "Hızlı Proje 1 — Görev Panosu (Kanban) · 7 gün",
+      level: "Başlangıç",
+      hours: 28,
+      description: "2 haftalık planın 1. haftası: Vite + React 19 + TypeScript ile sürükle-bırak görev panosu. Amaç: React çekirdeğini bir ürün üzerinde pekiştirmek ve canlıya almak.",
+      features: ["Sütun ve kart ekle / düzenle / sil (form + Zod doğrulaması)", "Sürükle-bırak ile taşıma + klavye ile taşıma", "localStorage ile kalıcılık (sayfa yenilense de veri durur)", "Arama (debounce) ve etiket filtresi", "boardReducer + testler, CI (lint, test, build)", "Açık/koyu tema, boş/yükleniyor/hata durumları"],
+      skills: ["useReducer", "özel hook'lar", "React Hook Form + Zod", "dnd-kit", "Testing Library", "a11y", "Vercel"],
+      steps: ["Gün 1: Vite + TS iskeleti, veri modeli tipleri", "Gün 2: statik arayüz, boardReducer", "Gün 3: localStorage hook'u, kart formu", "Gün 4: Tailwind arayüz, sürükle-bırak + klavye", "Gün 5: birim/bileşen testleri, CI", "Gün 6: arama/filtre, Profiler ölçümü, Vercel yayını", "Gün 7: kabul ölçütleri, durumlar, PR ve retrospektif"],
+      done: ["Sayfa yenilense de pano duruyor", "Tüm eylemler yalnızca klavyeyle yapılabiliyor", "Reducer testleri geçiyor, CI yeşil", "Canlı adres + README (ekran görüntüsü, 3 ADR)", "Lighthouse Erişilebilirlik ≥ 90 (ölçülmüş)"],
+    },
+    {
+      id: "hizli-finans",
+      title: "Hızlı Proje 2 — Finans Takipçisi (Next.js 16) · 7 gün",
+      level: "Orta",
+      hours: 38,
+      description: "2 haftalık planın 2. haftası: Atölye izindeki adımları izleyerek Next.js 16 + Prisma + Postgres ile kimlik doğrulamalı gelir/gider uygulaması; Neon + Vercel'de canlı.",
+      features: ["Kayıt / giriş / çıkış (bcrypt + imzalı httpOnly çerez)", "Gelir/gider işlemi ekleme (sunucu eylemi + Zod, kuruş cinsinden tutar)", "Filtrelenebilir, sayfalanabilir işlem listesi (URL'de durum)", "Aylık özet ve kategori yönetimi", "CSV dışa aktarma (CSV enjeksiyonuna karşı güvenli)", "Her sorguda sahiplik kontrolü, proxy ile iyimser yönlendirme", "Birim testleri + uçtan uca duman testi"],
+      skills: ["Next.js 16 App Router", "Server Actions", "Prisma 7", "Zod", "oturum yönetimi", "Playwright", "Neon + Vercel"],
+      steps: ["Gün 8: hikâyeler, veri modeli, kurulum", "Gün 9: para/doğrulama saf fonksiyonları (önce test)", "Gün 10: sorgular, kayıt/giriş/oturum, DAL", "Gün 11: sunucu eylemleri, işlem formu, liste", "Gün 12: özet, kategoriler, CSV, yetki denetimi", "Gün 13: duman testi, Neon + Vercel yayını", "Gün 14: 2 genişletme görevi, CV'ye ekleme"],
+      done: ["Yetkisiz kullanıcı başkasının verisine erişemiyor (test var)", "Para alanları ondalık hatası üretmiyor (kuruş)", "Birim testleri ve duman testi geçiyor", "Canlı adres çalışıyor, üretim migrasyonu uygulanmış", "README: kurulum, mimari kararlar, ekran görüntüleri"],
+    },
+    {
       id: "kanban",
       title: "Görev Panosu (Kanban)",
       level: "Başlangıç",

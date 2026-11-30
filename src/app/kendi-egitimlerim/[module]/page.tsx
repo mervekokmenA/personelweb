@@ -12,6 +12,7 @@ import { progressKey, getModule } from "@/lib/learning";
 import { topicOfModule, extraIdsForMain } from "@/lib/learning/extra/topics";
 import type { Resource } from "@/lib/learning/types";
 import { getPracticeMap } from "@/lib/learning/practice";
+import { PLANS, planKey } from "@/lib/learning/plans";
 import { scanItems } from "@/lib/learning/blocks";
 import { toggleProgress, addCustomLesson, saveModuleNotes, restoreLesson } from "../actions";
 
@@ -65,6 +66,24 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
         <h1 className="ag-title">{m.title}</h1>
         <p className="max-w-3xl text-sm ag-muted">{m.description}</p>
         {m.disclaimer && <p className="ag-quote-box max-w-3xl text-xs ag-muted">{m.disclaimer}</p>}
+        {PLANS[m.id] && (() => {
+          const plan = PLANS[m.id];
+          const lessonSet = new Map(m.tracks.flatMap((t) => t.units.flatMap((u) => u.lessons)).map((l) => [l.id, l]));
+          let total = 0, done = 0;
+          for (const d of plan.days) {
+            for (const id of d.lessons) if (lessonSet.has(id)) { total++; if (progress.get(progressKey(m.id, id))?.done) done++; }
+            for (const t of d.tasks) { total++; if (progress.get(planKey(plan, d.no, t.id))?.done) done++; }
+          }
+          return (
+            <Link href={`/kendi-egitimlerim/${m.id}/plan`} className="ag-panel flex flex-wrap items-center justify-between gap-3 hover:bg-white">
+              <span className="min-w-0">
+                <span className="block font-medium">📅 {plan.title}</span>
+                <span className="block text-sm ag-muted">14 günlük gün gün plan: dersler, proje görevleri ve gün sonu yoklaması · %{total ? Math.round((done / total) * 100) : 0} tamamlandı</span>
+              </span>
+              <span className="ag-btn ag-btn-dark">Planı aç</span>
+            </Link>
+          );
+        })()}
         {m.group === "dil" && (
           <div className="flex flex-wrap items-center gap-3">
             <Link href={`/dil/${m.id.replace("dil-", "")}`} className="ag-btn ag-btn-dark">Kartlara git (aralıklı tekrar)</Link>
@@ -252,7 +271,7 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
             const key = `project:${m.id}/${pr.id}`;
             const done = progress.get(key)?.done ?? false;
             return (
-              <details key={pr.id} className="ag-panel">
+              <details key={pr.id} id={`proje-${pr.id}`} className="ag-panel scroll-mt-4">
                 <summary className="flex cursor-pointer items-start gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">

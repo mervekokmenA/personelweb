@@ -130,7 +130,6 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     if (!measured) return;
     if (wasReached.current === null) { wasReached.current = reached; return; }
     if (reached && !wasReached.current) setGoalNotice(`Tebrikler! ${goalNum} ${GOAL_LABELS[goalType]} hedefine ulaştın.`);
-    if (!reached) setGoalNotice(null);
     wasReached.current = reached;
   }, [reached, measured, goalNum, goalType]);
 
@@ -189,7 +188,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
 
   return (
     <div className="flex flex-col gap-4">
-      {goalNotice && (
+      {goalNotice && reached && (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
           <span>🎉 {goalNotice}</span>
           <button type="button" onClick={() => setGoalNotice(null)} className="text-xs underline">Kapat</button>

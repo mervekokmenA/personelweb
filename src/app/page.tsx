@@ -21,6 +21,7 @@ import { getHomeLayout } from "@/lib/home-layout";
 import { HOME_SECTIONS } from "@/lib/home-sections";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { getDashboardExtra } from "@/lib/dashboard-extra";
 import {
   CalendarDays,
   Lightbulb,
@@ -28,6 +29,13 @@ import {
   Sparkles,
   HeartPulse,
   ListChecks,
+  PenLine,
+  Target,
+  Moon,
+  Puzzle,
+  Calculator,
+  SlidersHorizontal,
+  Settings,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +86,7 @@ export default async function DashboardPage() {
   const homeLayout = await getHomeLayout();
   const learningData = await getLearningWidgetData().catch(() => null);
   const langData = await getLangWidgetData().catch(() => null);
+  const extra = await getDashboardExtra();
 
   const countMap = Object.fromEntries(statusCounts.map((s) => [s.status, s._count]));
   const contentTotal = statusCounts.reduce((sum, s) => sum + s._count, 0);
@@ -190,6 +199,45 @@ export default async function DashboardPage() {
 
           <DashboardCard href="/astroloji" icon={Sparkles} title="Astroloji" accent="var(--accent-lilac)">
             Bugünün transit haritasını ve natal karşılaştırmasını gör.
+          </DashboardCard>
+
+          <DashboardCard href="/yazilarim" icon={PenLine} title="Yazılarım" accent="var(--accent-pink)">
+            {extra
+              ? extra.writings.count > 0
+                ? `${extra.writings.count} yazı, toplam ${extra.writings.words.toLocaleString("tr-TR")} kelime. Son: ${extra.writings.latestTitle}.`
+                : "Henüz yazı yok. İlk yazını başlat."
+              : "Yazılarını yaz, kelime/cümle/sayfa hedefi koy."}
+          </DashboardCard>
+
+          <DashboardCard href="/rutinim" icon={Target} title="Rutin & Hedefler" accent="var(--accent-yellow)">
+            {extra
+              ? [
+                  extra.life.goals > 0 && `${extra.life.goals} hedefin ${extra.life.goalsDone} tanesi tamam.`,
+                  extra.life.dreams > 0 && `${extra.life.dreams} hayalin ${extra.life.dreamsDone} tanesi gerçekleşti.`,
+                ].filter(Boolean).join(" ") || "Rutinlerini, hedeflerini ve hayallerini düzenle."
+              : "Rutinlerini, hedeflerini ve hayallerini düzenle."}
+          </DashboardCard>
+
+          <DashboardCard href="/ay-takvimi/dongu" icon={Moon} title="Ay Döngüsü" accent="var(--accent-lilac)">
+            Adet başlangıçlarının hangi Ay evresine denk geldiğini ve anlamını gör.
+          </DashboardCard>
+
+          <DashboardCard href="/yapboz" icon={Puzzle} title="Yapboz" accent="var(--accent-yellow)">
+            Bir görsel yükle, yazdırılabilir yapboza çevir.
+          </DashboardCard>
+
+          <DashboardCard href="/maliyet" icon={Calculator} title="Maliyet Hesaplama" accent="var(--accent-mint)">
+            {extra && extra.costProducts.count > 0
+              ? `${extra.costProducts.count} ürün: ${extra.costProducts.names.join(", ")}${extra.costProducts.count > extra.costProducts.names.length ? "…" : ""}`
+              : "Ürün maliyetini, kârını ve satış fiyatını hesapla."}
+          </DashboardCard>
+
+          <DashboardCard href="/parametreler" icon={SlidersHorizontal} title="Parametreler" accent="var(--accent-mint)">
+            Sayfaların içeriğini ve varsayılan değerlerini tek yerden düzenle.
+          </DashboardCard>
+
+          <DashboardCard href="/ayarlar" icon={Settings} title="Ayarlar" accent="var(--accent-pink)">
+            Ana sayfa düzeni, hedefler, yedek ve eğitim ilerlemesi.
           </DashboardCard>
         </div>
     ),

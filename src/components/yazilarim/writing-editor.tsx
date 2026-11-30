@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { saveWriting } from "@/app/yazilarim/actions";
 import {
-  PAGE_SIZES, buildDocumentHtml, countSentences, countWords, pageContentPx, pageSizeOf, safeFileName,
+  GOAL_LABELS, GOAL_TYPES, PAGE_SIZES, buildDocumentHtml, countSentences, countWords, pageContentPx, pageSizeOf, safeFileName,
 } from "@/lib/writing";
 
 const AUTOSAVE_MS = 5 * 60 * 1000;
@@ -21,6 +21,8 @@ interface Props {
   initialTitle: string;
   initialContent: string;
   initialPageSize: string;
+  initialGoalType: string;
+  initialGoalValue: number;
 }
 
 function download(name: string, mime: string, data: string) {
@@ -66,7 +68,7 @@ function ToolBtn({ label, active, onClick, children, disabled }: { label: string
   );
 }
 
-export function WritingEditor({ id, initialTitle, initialContent, initialPageSize }: Props) {
+export function WritingEditor({ id, initialTitle, initialContent, initialPageSize, initialGoalType, initialGoalValue }: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [pageSize, setPageSize] = useState(pageSizeOf(initialPageSize).id);
   const [stats, setStats] = useState({ pages: 1, words: 0, sentences: 0 });
@@ -75,9 +77,14 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const [goalType, setGoalType] = useState(GOAL_TYPES.includes(initialGoalType) ? initialGoalType : "");
+  const [goalValue, setGoalValue] = useState(initialGoalValue > 0 ? String(initialGoalValue) : "");
+  const [goalNotice, setGoalNotice] = useState<string | null>(null);
+  const wasReached = useRef<boolean | null>(null);
+  const [ready, setReady] = useState(false);
 
   const mirror = useRef<HTMLDivElement>(null);
-  const latest = useRef({ title, pageSize, stats });
+  const latest = useRef({ title, pageSize, stats, goalType, goalValue });
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
 
@@ -109,9 +116,23 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
       pages = Math.max(1, Math.ceil((el.scrollHeight - 1) / height));
     }
     setStats({ pages, words: countWords(text), sentences: countSentences(text) });
+    setReady(true);
   }, [editor]);
 
-  useEffect(() => { latest.current = { title, pageSize, stats }; }, [title, pageSize, stats]);
+  useEffect(() => { latest.current = { title, pageSize, stats, goalType, goalValue }; }, [title, pageSize, stats, goalType, goalValue]);
+
+  // Hedef: sayaç ve tamamlanınca bildirim (yalnızca "ulaşılmadı → ulaşıldı" geçişinde; sayfa açılışında tekrar göstermez)
+  const goalNum = Math.max(0, parseInt(goalValue, 10) || 0);
+  const current = goalType === "pages" ? stats.pages : goalType === "sentences" ? stats.sentences : goalType === "words" ? stats.words : 0;
+  const reached = !!goalType && goalNum > 0 && current >= goalNum;
+  const measured = ready;
+  useEffect(() => {
+    if (!measured) return;
+    if (wasReached.current === null) { wasReached.current = reached; return; }
+    if (reached && !wasReached.current) setGoalNotice(`Tebrikler! ${goalNum} ${GOAL_LABELS[goalType]} hedefine ulaştın.`);
+    if (!reached) setGoalNotice(null);
+    wasReached.current = reached;
+  }, [reached, measured, goalNum, goalType]);
 
   useEffect(() => { if (editor) measure(); }, [editor, pageSize, measure]);
 
@@ -119,8 +140,8 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     if (!editor || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
-    const { title: t, pageSize: ps, stats: s } = latest.current;
-    const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences });
+    const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv } = latest.current;
+    const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences, goalType: gt, goalValue: parseInt(gv, 10) || 0 });
     savingRef.current = false;
     setSaving(false);
     if (res.ok) {
@@ -168,6 +189,12 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
 
   return (
     <div className="flex flex-col gap-4">
+      {goalNotice && (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
+          <span>🎉 {goalNotice}</span>
+          <button type="button" onClick={() => setGoalNotice(null)} className="text-xs underline">Kapat</button>
+        </div>
+      )}
       <input
         value={title}
         onChange={(e) => { setTitle(e.target.value); dirtyRef.current = true; setDirty(true); }}
@@ -200,6 +227,38 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           Kelime sayısı
           <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.words}</span>
         </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2">
+        <span className="text-xs text-muted">Hedef</span>
+        <input
+          type="number"
+          min={0}
+          inputMode="numeric"
+          value={goalValue}
+          onChange={(e) => { setGoalValue(e.target.value); dirtyRef.current = true; setDirty(true); }}
+          placeholder="örn. 70"
+          aria-label="Hedef sayısı"
+          className="w-24 rounded-lg border border-black/10 bg-transparent px-2 py-1 text-sm outline-none focus:border-black/40"
+        />
+        <select
+          value={goalType}
+          onChange={(e) => { setGoalType(e.target.value); dirtyRef.current = true; setDirty(true); }}
+          aria-label="Hedef türü"
+          className="rounded-lg border border-black/10 bg-transparent px-2 py-1 text-sm outline-none"
+        >
+          <option value="">Hedef yok</option>
+          {GOAL_TYPES.map((g) => <option key={g} value={g}>{GOAL_LABELS[g]}</option>)}
+        </select>
+        {goalType && goalNum > 0 ? (
+          <div className="flex min-w-[10rem] flex-1 items-center gap-3" aria-live="polite">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10" role="progressbar" aria-valuemin={0} aria-valuemax={goalNum} aria-valuenow={Math.min(current, goalNum)}>
+              <div className={`h-full rounded-full ${reached ? "bg-emerald-500" : "bg-black"}`} style={{ width: `${Math.min(100, Math.round((current / goalNum) * 100))}%` }} />
+            </div>
+            <span className="whitespace-nowrap text-xs text-muted"><strong className="text-foreground">{current}</strong> / {goalNum} {GOAL_LABELS[goalType]}{reached ? " ✓" : ""}</span>
+          </div>
+        ) : (
+          <span className="text-xs text-muted">Örn. “70” + “cümle” ya da “10” + “sayfa”; ulaşınca üstte bildirim çıkar.</span>
+        )}
       </div>
       <p className="-mt-2 text-[11px] text-muted">
         Sayfa sayısı, seçili boyutta {size.margin} mm kenar boşluğu, 12 punto yazı ve 1,5 satır aralığıyla hesaplanır. Cümleler . ! ? işaretlerine göre sayılır (kısaltmalardaki noktalar ayrı cümle sayılabilir).

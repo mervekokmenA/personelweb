@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { PAGE_SIZES } from "@/lib/writing";
+import { GOAL_TYPES, PAGE_SIZES } from "@/lib/writing";
 
 const ID = /^[A-Za-z0-9]+$/;
 const MAX_CONTENT = 2_000_000; // ~2 MB
@@ -26,6 +26,8 @@ export interface SaveInput {
   pages: number;
   words: number;
   sentences: number;
+  goalType: string;
+  goalValue: number;
 }
 
 /** Yazıyı kaydeder (elle veya 5 dakikalık otomatik kayıt). Kayıt zamanını döndürür. */
@@ -43,6 +45,8 @@ export async function saveWriting(id: string, input: SaveInput): Promise<{ ok: b
         pages: clampInt(input.pages, 1, 100000),
         words: clampInt(input.words, 0, 10_000_000),
         sentences: clampInt(input.sentences, 0, 10_000_000),
+        goalType: GOAL_TYPES.includes(input.goalType) ? input.goalType : "",
+        goalValue: clampInt(input.goalValue, 0, 10_000_000),
       },
     });
     revalidatePath("/yazilarim");

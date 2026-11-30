@@ -559,6 +559,8 @@ model Writing {
   pages     Int      @default(1)
   words     Int      @default(0)
   sentences Int      @default(0)
+  goalType  String   @default("") // "" | pages | sentences | words
+  goalValue Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

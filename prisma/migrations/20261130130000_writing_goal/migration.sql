@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Writing" ADD COLUMN "goalType" TEXT NOT NULL DEFAULT '',
+ADD COLUMN "goalValue" INTEGER NOT NULL DEFAULT 0;

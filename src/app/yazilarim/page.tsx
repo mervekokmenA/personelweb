@@ -3,7 +3,7 @@ import { PenLine, Plus, FileText } from "lucide-react";
 import { prisma, hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { DeleteButton } from "@/components/ui/delete-button";
-import { htmlToPlainText, pageSizeOf } from "@/lib/writing";
+import { GOAL_LABELS, htmlToPlainText, pageSizeOf } from "@/lib/writing";
 import { createWriting, deleteWriting } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +63,10 @@ export default async function YazilarimPage() {
                   <span><strong className="text-foreground">{w.pages}</strong> sayfa ({pageSizeOf(w.pageSize).id})</span>
                   <span><strong className="text-foreground">{w.sentences}</strong> cümle</span>
                   <span><strong className="text-foreground">{w.words}</strong> kelime</span>
+                  {w.goalType && w.goalValue > 0 && (() => {
+                    const cur = w.goalType === "pages" ? w.pages : w.goalType === "sentences" ? w.sentences : w.words;
+                    return <span className={cur >= w.goalValue ? "font-medium text-emerald-700" : ""}>Hedef: {Math.min(cur, w.goalValue)}/{w.goalValue} {GOAL_LABELS[w.goalType]}{cur >= w.goalValue ? " ✓" : ""}</span>;
+                  })()}
                   <span className="ml-auto">{fmt.format(w.updatedAt)}</span>
                 </div>
               </li>

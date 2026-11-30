@@ -19,6 +19,9 @@ export const PAGE_SIZES: PageSize[] = [
   { id: "LEGAL", label: "Legal (216 × 356 mm)", w: 216, h: 356, margin: 25 },
 ];
 
+export const GOAL_TYPES = ["pages", "sentences", "words"];
+export const GOAL_LABELS: Record<string, string> = { pages: "sayfa", sentences: "cümle", words: "kelime" };
+
 export const pageSizeOf = (id: string): PageSize => PAGE_SIZES.find((p) => p.id === id) ?? PAGE_SIZES[0];
 
 export const MM_PX = 96 / 25.4;

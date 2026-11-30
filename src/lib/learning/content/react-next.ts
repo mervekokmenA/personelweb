@@ -54,6 +54,61 @@ Tip yardımcıları: ¦PageProps<'/urunler/[id]'>¦, ¦LayoutProps<'/dashboard'>
 ## Kısıt
 Aynı URL'ye çözülen iki sayfa (ör. iki farklı ¦(grup)/page.tsx¦ ¦/¦ olursa) derleme hatası verir.
 
+## Kendini sına
+
+~~~quiz
+Next.js 16'da page bileşeninde params nasıl kullanılır?
+- Senkron nesnedir
+- Global değişkendir
+- Çerezden gelir
++ Promise'tir; await params ile okunur
+~~~
+
+~~~quiz
+Bir klasör ne zaman herkese açık rota olur?
+- Klasör oluşturulduğunda
+- Adı 'public' ise
++ İçinde page veya route dosyası varsa
+- Yalnızca parantezli ise
+~~~
+
+~~~quiz
+(pazarlama) gibi parantezli klasör ne işe yarar?
++ Rota grubudur; URL'e girmeden dosyaları düzenler
+- Özel bir rota oluşturur
+- Sunucu bileşenini kapatır
+- Test koşturur
+~~~
+
+~~~exercise js Dinamik rota eşleştirme
+--- başlangıç
+// "/urunler/[id]" gibi bir desenle "/urunler/42" yolunu eşleştir; parametreleri döndür.
+// Eşleşmezse null döndür.
+function rotaEslestir(desen, yol) {
+}
+--- test
+test("tek parametre", () => assert.deepEqual(rotaEslestir("/urunler/[id]", "/urunler/42"), { id: "42" }));
+test("iki parametre", () => assert.deepEqual(rotaEslestir("/k/[kat]/[id]", "/k/fare/7"), { kat: "fare", id: "7" }));
+test("sabit yol", () => assert.deepEqual(rotaEslestir("/hakkimizda", "/hakkimizda"), {}));
+test("eşleşmez", () => assert.equal(rotaEslestir("/urunler/[id]", "/siparisler/42"), null));
+test("segment sayısı farklı", () => assert.equal(rotaEslestir("/urunler/[id]", "/urunler/42/x"), null));
+--- ipucu
+İkisini de '/' ile böl; segment sayısı eşit mi bak; [ad] biçimindekileri parametreye ata, diğerleri birebir eşit olmalı.
+--- çözüm
+function rotaEslestir(desen, yol) {
+  const d = desen.split("/").filter(Boolean);
+  const y = yol.split("/").filter(Boolean);
+  if (d.length !== y.length) return null;
+  const params = {};
+  for (let i = 0; i < d.length; i++) {
+    const m = /^\\[(.+)\\]$/.exec(d[i]);
+    if (m) params[m[1]] = y[i];
+    else if (d[i] !== y[i]) return null;
+  }
+  return params;
+}
+~~~
+
 ## Alıştırma
 Bir ürün listesi (¦/urunler¦), detay (¦/urunler/[id]¦) ve ortak bir ¦layout¦ ile menü kur; ¦searchParams¦ ile arama kutusunu çalıştır; olmayan id için ¦notFound()¦ çağır.`,
     DOC + `İlgili dosyalar: ¦01-getting-started/03-layouts-and-pages.md¦, ¦02-project-structure.md¦, ¦04-linking-and-navigating.md¦. ¦params¦/¦searchParams¦ nesnelerinin Promise olması ve ¦PageProps¦ yardımcısı bu dokümanlarda anlatılır. Kaynak: [Next.js App Router](https://nextjs.org/docs/app).`
@@ -108,6 +163,46 @@ Sunucuya özel kodun (DB, gizli anahtar) yanlışlıkla client'a girmesini önle
 
 ## Hydration
 Sunucudan gelen HTML görünür; React JS yüklenince olayları bağlar. Server ve client çıktısı farklıysa hata alırsın.
+
+## Kendini sına
+
+~~~quiz
+'use client' dosyanın tepesine yazılınca ne olur?
++ O dosya ve içe aktardıkları istemci paketinin parçası olur
+- Dosya sunucuda çalışır
+- Dosya silinir
+- TypeScript devre dışı kalır
+~~~
+
+~~~quiz
+Server Component'ten Client Component'e hangi props geçirilemez?
+- String
+- Dizi
++ Sıradan (Server Action olmayan) fonksiyonlar
+- Düz nesne
+~~~
+
+~~~quiz
+useState kullanan bir bileşen nerede çalışmalıdır?
+- Server Component olarak
++ Client Component olarak
+- Route Handler olarak
+- Proxy olarak
+~~~
+
+~~~quiz
+Sunucuya özel kodun yanlışlıkla istemciye girmesini önlemek için hangisi kullanılır?
+- import "client-only"
++ import "server-only"
+- use strict
+- export default
+~~~
+
+~~~reveal
+'use client' sınırını neden mümkün olduğunca yaprağa itmek gerekir?
+--- cevap
+Sınır, o dosyanın ve içe aktardıklarının istemci paketine girmesi demektir. Sınırı yaprağa (ör. yalnızca Beğen butonu) itersen sayfanın geri kalanı sunucuda kalır ve JavaScript paketi küçük olur.
+~~~
 
 ## Alıştırma
 Ürün sayfasında yalnızca "Beğen" butonu client olsun; paket boyutunu (¦next build¦ çıktısındaki First Load JS) tüm sayfayı ¦"use client"¦ yaptığın haliyle karşılaştır.`,
@@ -174,6 +269,56 @@ export const kullaniciGetir = cache(async (id: string) => prisma.user.findUnique
 - Server'dan ¦Promise¦ prop olarak geçir, client'ta ¦use(promise)¦ ile oku (Suspense gerekir).
 - Veya TanStack Query / SWR (etkileşimli, tekrar çekmeli veri için).
 
+## Kendini sına
+
+~~~quiz
+Birbirinden bağımsız iki veriyi çekerken waterfall'dan kaçınmak için ne yapılır?
+- Ardışık await yazmak
++ Promise.all ile paralel çekmek / ayrı Suspense sınırları kullanmak
+- Daha çok useEffect
+- Veriyi localStorage'a yazmak
+~~~
+
+~~~quiz
+loading.tsx neyi sağlar?
+- Sayfayı önbellekten siler
+- Hata yakalar
+- Metadata üretir
++ Rota segmenti için otomatik Suspense yükleme arayüzü
+~~~
+
+~~~quiz
+Aynı istek içinde tekrarlı veri çağrılarını tekilleştirmek için ne kullanılır?
+- localStorage
+- setTimeout
+- useId
++ React.cache
+~~~
+
+~~~exercise js Paralel veri çekme
+--- başlangıç
+// Bağımsız iki işlemi paralel çalıştır; ikisinin sonucunu [kullanici, siparisler] olarak döndür.
+async function panelVerisi(kullaniciGetir, siparisGetir) {
+}
+--- test
+const bekle = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
+test("sonuçları doğru döndürür", async () => {
+  const s = await panelVerisi(() => bekle(10, "k"), () => bekle(10, "s"));
+  assert.deepEqual(s, ["k", "s"]);
+});
+test("paralel çalışır (toplam süre ≈ en yavaş)", async () => {
+  const t0 = Date.now();
+  await panelVerisi(() => bekle(120, 1), () => bekle(120, 2));
+  assert.ok(Date.now() - t0 < 200, "Ardışık çalışıyor gibi görünüyor");
+});
+--- ipucu
+Promise.all([ ... ]) kullan.
+--- çözüm
+async function panelVerisi(kullaniciGetir, siparisGetir) {
+  return Promise.all([kullaniciGetir(), siparisGetir()]);
+}
+~~~
+
 ## Alıştırma
 Bir panele üç kart koy (hızlı, orta, yavaş sorgu). Önce hepsini ardışık await et, sonra paralel + ayrı Suspense ile akıt; tarayıcıda ilk içeriğin ne zaman göründüğünü karşılaştır.`,
     DOC + `İlgili dosya: ¦01-getting-started/06-fetching-data.md¦ (sunucuda fetch/ORM, streaming, loading.js, Suspense, ardışık/paralel, React.cache, use API). Bu sitede (¦src/app/page.tsx¦) birçok Prisma sorgusu ¦Promise.all¦ ile paralel çalışır.`
@@ -233,6 +378,53 @@ Her istekte taze olması gereken parçaya ¦"use cache"¦ koyma; **Suspense** il
 ## Serverless uyarısı
 ¦"use cache"¦ varsayılan olarak bellekte tutulur; sunucusuz ortamda isteklerarası kalıcı olmayabilir. Üretimde platform desteğini kontrol et.
 
+## Kendini sına
+
+~~~quiz
+Cache Components hangi ayarla açılır?
++ next.config içinde cacheComponents: true
+- package.json'da cache: true
+- Her dosyaya 'use client'
+- Vercel panelinden
+~~~
+
+~~~quiz
+'use cache' içinde cookies() okumak için doğru yaklaşım nedir?
+- İçeride doğrudan oku
++ Dışarıda oku, değeri argüman olarak geçir
+- Global değişkene ata
+- Hiç okuma
+~~~
+
+~~~quiz
+cacheLife('hours') profilinde revalidate süresi nedir?
+- 5 dakika
+- 1 hafta
++ 1 saat
+- Süresiz
+~~~
+
+~~~exercise js Önbellek durumu
+--- başlangıç
+// Bir önbellek girdisinin yaşına (saniye) göre durumunu döndür:
+//  yas < revalidate → "taze", revalidate <= yas < expire → "bayat", yas >= expire → "doldu"
+function onbellekDurumu(yas, revalidate, expire) {
+}
+--- test
+test("taze", () => assert.equal(onbellekDurumu(10, 60, 600), "taze"));
+test("bayat", () => assert.equal(onbellekDurumu(60, 60, 600), "bayat"));
+test("bayat 2", () => assert.equal(onbellekDurumu(599, 60, 600), "bayat"));
+test("doldu", () => assert.equal(onbellekDurumu(600, 60, 600), "doldu"));
+--- ipucu
+Üç koşulu sırayla kontrol et.
+--- çözüm
+function onbellekDurumu(yas, revalidate, expire) {
+  if (yas < revalidate) return "taze";
+  if (yas < expire) return "bayat";
+  return "doldu";
+}
+~~~
+
 ## Alıştırma
 Bir test projesinde ¦cacheComponents: true¦ aç; ürün listesini ¦"use cache"¦ + ¦cacheLife("minutes")¦ ile önbelleğe al; log yazdırarak kaç kez gerçekten çalıştığını gözle.`,
     DOC + `İlgili dosyalar: ¦01-getting-started/08-caching.md¦, ¦02-guides/caching-without-cache-components.md¦, ¦03-api-reference/01-directives/use-cache.md¦ (v16.0.0'da Cache Components ile etkin), ¦04-functions/cacheLife.md¦ (profil tablosu), ¦cacheTag.md¦. Önbellek ayrıntıları sürümlerle hızla değişir; kullandığın sürümün dokümanına bak.`
@@ -271,6 +463,24 @@ export async function gonderiOlustur(formData: FormData) {
 
 ## Bu sitedeki pratik
 Bu repo önceki modeli kullanır: Server Action'lar veritabanını yazdıktan sonra ¦revalidatePath¦ çağırır.
+
+## Kendini sına
+
+~~~quiz
+updateTag ile revalidateTag arasındaki fark nedir?
++ updateTag yalnızca Server Action'da çalışır ve önbelleği hemen geçersiz kılar (kendi yazdığını anında gör)
+- Aynıdırlar
+- updateTag yalnızca Route Handler'da çalışır
+- revalidateTag veriyi siler
+~~~
+
+~~~quiz
+revalidatePath yerine etiket tabanlı geçersiz kılmanın avantajı nedir?
+- Daha yavaştır
++ Daha hassastır; gereğinden fazla şeyi geçersiz kılmaz
+- Kod gerektirmez
+- Yalnızca statik sayfalarda çalışır
+~~~
 
 ## Alıştırma
 Bir "yazı ekle" formunda ¦revalidatePath¦ ile ¦updateTag¦ davranışını (Cache Components açık test projesinde) karşılaştır; ikisinde de liste ne zaman güncelleniyor, not al.`,
@@ -348,6 +558,32 @@ sequenceDiagram
 ## Yönlendirme ve sonuç
 ¦redirect()¦ action içinde çağrılır ve işlemi sonlandırır (try/catch dışında çağır). Beklenen hataları **dönüş değeri** olarak ver; istisna fırlatma.
 
+## Kendini sına
+
+~~~quiz
+Server Action'larda en kritik güvenlik kuralı hangisidir?
+- Butonu gizlemek
+- Action adını gizli tutmak
++ Her action içinde kimlik doğrulama/yetki ve girdi doğrulaması yapmak
+- Yalnızca istemcide doğrulamak
+~~~
+
+~~~quiz
+Formda action'ın dönüş durumunu ve bekleme bilgisini almak için hangi hook kullanılır?
++ useActionState
+- useMemo
+- useId
+- useLayoutEffect
+~~~
+
+~~~quiz
+Server Action'larla ilgili hangisi doğrudur?
+- Yalnızca arayüzden çağrılabilir
+- Güvenlik kontrolü gerektirmez
++ Doğrudan POST isteğiyle de çağrılabilirler, bu yüzden her zaman sunucuda kontrol gerekir
+- Yalnızca GET ile çalışır
+~~~
+
 ## Alıştırma
 "Yorum ekle" action'ı yaz: oturum kontrolü, Zod doğrulama, kayıt, ¦revalidatePath¦, hata durumunda formda mesaj. Ardından ¦curl¦ ile (oturumsuz) doğrudan çağırmayı dene ve reddedildiğini doğrula (yalnızca yerel ortamında).`,
     DOC + `İlgili dosyalar: ¦01-getting-started/07-mutating-data.md¦, ¦02-guides/server-actions.md¦ (CSRF kontrolü, 1MB sınırı), ¦02-guides/data-security.md¦ (doğrulama, yetki, DAL, dönüş değerlerini kontrol). Kod örneği öğretim amaçlıdır; ¦oturumuDogrula¦ projene özgü bir fonksiyondur.`
@@ -419,6 +655,32 @@ flowchart LR
 
 ## Backend-for-Frontend (BFF)
 Next.js'i, tarayıcı ile asıl API'ler arasında ince bir katman olarak kullanmak: gizli anahtarlar sunucuda kalır, yanıtlar arayüze göre biçimlenir.
+
+## Kendini sına
+
+~~~quiz
+Next.js 16'da 'middleware' dosyasının yeni adı nedir?
+- edge.ts
+- guard.ts
++ proxy.ts
+- gateway.ts
+~~~
+
+~~~quiz
+Proxy hangi iş için uygun DEĞİLDİR?
++ Yavaş veri çekme ve asıl yetkilendirme
+- Yönlendirme
+- Başlık ekleme
+- İyimser yetki kontrolü
+~~~
+
+~~~quiz
+Webhook alıcısı için hangisi uygundur?
+- Server Component
++ Route Handler
+- Client Component
+- CSS dosyası
+~~~
 
 ## Alıştırma
 Bir webhook uç noktası yaz (imza başlığını doğrula, geçersizse 401), ardından ¦proxy.ts¦ ile ¦/panel¦ altını oturumsuzken ¦/giris¦'e yönlendir; proxy'nin yalnızca iyimser kontrol olduğunu, asıl yetkinin sayfada/DAL'de verildiğini not et.`,
@@ -493,6 +755,38 @@ Veritabanı kaydını olduğu gibi döndürme; arayüzün ihtiyaç duyduğu alan
 ## Hazır çözümler
 Kendin yazmak yerine **Auth.js**, Clerk, Better Auth gibi kütüphaneleri değerlendir; yine de oturum/yetki mantığını anlaman gerekir.
 
+## Kendini sına
+
+~~~quiz
+Layout'ta oturum kontrolü neden tek başına yetmez?
+- Layout çalışmaz
+- Layout yasaktır
++ Layout gezinmede yeniden render edilmez; alt sayfaların veri erişimi kendi kontrolünü yapmalıdır
+- Layout yavaştır
+~~~
+
+~~~quiz
+Veri Erişim Katmanı (DAL) neyi sağlar?
+- CSS organizasyonu
+- Dosya sıkıştırma
++ Veri okuma/yazmanın tek yerde, her seferinde yetki kontrolüyle yapılması
+- Görsel boyutlandırma
+~~~
+
+~~~quiz
+Parola saklamak için doğru yaklaşım hangisidir?
+- Düz metin
+- Base64
++ argon2/bcrypt gibi yavaş, tuzlu özet
+- MD5
+~~~
+
+~~~reveal
+Proxy'de çerez kontrolü neden 'iyimser' bir kontroldür ve neden tek başına yeterli değildir?
+--- cevap
+Proxy yalnızca çereze bakıp hızlıca yönlendirir; çerez sahte, süresi dolmuş veya iptal edilmiş olabilir. Asıl yetki, veriyi okuyan DAL/Server Action/Route Handler içinde oturumun doğrulanmasıyla verilir.
+~~~
+
 ## Alıştırma
 Çerez tabanlı basit bir giriş yaz: kayıt (argon2/bcrypt), giriş, çıkış, ¦oturumuDogrula¦ DAL fonksiyonu ve rolü ¦ADMIN¦ olanlara özel bir sayfa; yetkisiz erişimde ¦forbidden/unauthorized¦ davranışını dene.`,
     DOC + `İlgili dosya: ¦02-guides/authentication.md¦ (kimlik doğrulama, stateless/DB oturumu, proxy ile iyimser kontrol, DAL, DTO, "Layouts and auth checks"), ¦data-security.md¦. Şifre özetleme önerileri OWASP Password Storage rehberine dayanır. Kaynak: [Auth.js](https://authjs.dev). Bu sitenin kimlik kapısı basit bir paylaşılan-parola + HMAC çerez örneğidir (¦src/lib/site-auth.ts¦, ¦src/proxy.ts¦).`
@@ -541,6 +835,32 @@ if (!urun) notFound();     // en yakın not-found.tsx gösterilir, 404 döner
 - Hataları günlüğe/izleme servisine gönder (¦instrumentation¦ ve Sentry benzeri araçlar).
 - Hata durumunu **test et**: bilerek hata fırlatan bir sayfa yaz.
 
+## Kendini sına
+
+~~~quiz
+Beklenen hatalar (örn. doğrulama) Server Action'da nasıl ele alınır?
++ Dönüş değeri olarak
+- throw ile
+- console.log ile
+- process.exit ile
+~~~
+
+~~~quiz
+error.tsx bileşeni ne tür bir bileşendir?
++ Client Component
+- Server Component
+- Route Handler
+- Proxy
+~~~
+
+~~~quiz
+Kök layout'taki hatayı yakalamak için hangi dosya kullanılır?
++ global-error.tsx
+- error.tsx
+- not-found.tsx
+- loading.tsx
+~~~
+
 ## Alıştırma
 Bir sayfada veritabanı hatasını simüle et; ¦error.tsx¦ ile "Tekrar dene" göster. Olmayan kaynak için ¦notFound()¦ ve özel ¦not-found.tsx¦ yaz.`,
     DOC + `İlgili dosya: ¦01-getting-started/10-error-handling.md¦ (beklenen hatalar, Server Functions, not found, iç içe error boundary, global errors). Hata izleme için bkz. ¦02-guides/instrumentation.md¦ ve ¦open-telemetry.md¦.`
@@ -588,6 +908,24 @@ Fontlar derleme zamanında indirilip kendi alan adından sunulur (ek istek ve ye
 ## SEO kontrol listesi
 Anlamlı ¦title¦/¦description¦, tek ¦h1¦, semantik HTML, kanonik URL, sitemap, yapısal veri (JSON-LD), hızlı sayfa (Core Web Vitals), mobil uyumluluk.
 
+## Kendini sına
+
+~~~quiz
+next/image'in sağladığı faydalardan biri nedir?
++ Otomatik boyutlandırma, modern format ve yerleşim kaymasını (CLS) önleme
+- Veritabanı bağlantısı
+- Şifreleme
+- Test
+~~~
+
+~~~quiz
+Dinamik sayfalarda başlık ve açıklamayı veri çekerek üretmek için hangi fonksiyon kullanılır?
+- useMetadata
++ generateMetadata
+- getTitle
+- setHead
+~~~
+
 ## Alıştırma
 Ürün detay sayfasına dinamik metadata, Open Graph görseli ve ¦sitemap.ts¦ ekle; Lighthouse SEO ve Performans skorlarını önce/sonra karşılaştır.`,
     DOC + `İlgili dosyalar: ¦01-getting-started/14-metadata-and-og-images.md¦, ¦12-images.md¦, ¦13-fonts.md¦, ¦02-guides/json-ld.md¦. Alt kümeler (¦latin-ext¦) Google Fonts'un standart alt küme adlarıdır.`
@@ -628,6 +966,32 @@ Yeni tabloyu kullanan kod yayına gitmeden **önce** ¦prisma migrate deploy¦ (
 
 ## Gözlemlenebilirlik
 Yapısal günlük, hata izleme, ¦instrumentation¦ + OpenTelemetry, ¦useReportWebVitals¦ ile gerçek kullanıcı metrikleri.
+
+## Kendini sına
+
+~~~quiz
+NEXT_PUBLIC_ ön ekli ortam değişkenleri hakkında hangisi doğrudur?
+- Gizlidir
+- Yalnızca sunucuda kalır
+- Şifrelenir
++ Derleme anında koda gömülür ve herkese görünür
+~~~
+
+~~~quiz
+Yeni tabloyu kullanan kodu yayına almadan önce ne yapılmalıdır?
++ Veritabanı geçişini (migrasyon) üretimde uygulamak
+- Hiçbir şey
+- Tabloyu elle silmek
+- Önbelleği temizlemek
+~~~
+
+~~~quiz
+Lighthouse performansı hangi derlemede ölçülmelidir?
++ Üretim (production) derlemesinde
+- Geliştirme (dev) sunucusunda
+- Hiçbirinde
+- Yalnızca testte
+~~~
 
 ## Alıştırma
 Kendi projen için kontrol listesini kopyala, her maddeyi "Tamam / Yapılmadı / Gerekmiyor" olarak işaretle; yapılmayanlar için bir bilet aç. Ardından aynı projeyi Docker imajı olarak derle ve yerelde çalıştır.`,

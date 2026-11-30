@@ -33,6 +33,32 @@ Render-engelleyici kaynakları azalt, kritik CSS'i erken ver, JS'i ¦defer¦ et,
 - Uzun listeler için sanallaştırma (¦@tanstack/react-virtual¦).
 - Next.js'te: ¦next/image¦, ¦next/font¦, Server Components ve akış (streaming) ilk yüklemeyi hafifletir.
 
+## Kendini sına
+
+~~~quiz
+LCP neyi ölçer?
+- Etkileşim gecikmesini
+- Yerleşim kaymasını
+- Sunucu belleğini
++ En büyük içeriğin görünme süresini
+~~~
+
+~~~quiz
+CLS'i azaltmak için ne yapılır?
++ Görsel/iframe için boyut ayırmak (width/height veya aspect-ratio)
+- Daha çok reklam eklemek
+- Fontları geç yüklemek
+- Animasyon eklemek
+~~~
+
+~~~quiz
+Performans çalışmasının doğru sırası nedir?
+- Tahmin et → uygula
++ Ölç → iyileştir → tekrar ölç
+- Her şeyi memoize et
+- Yalnızca paket küçült
+~~~
+
 ## Alıştırma
 Kendi sitende Lighthouse raporu al; en kötü metrik için bir hipotez yaz, bir değişiklik yap, tekrar ölç. Önce/sonra değerleri tabloya koy.`,
     `**Kaynaklar:** [web.dev — Core Web Vitals](https://web.dev/articles/vitals), [web.dev — Performans](https://web.dev/learn/performance), [MDN — Kritik render yolu](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path). Eşik değerleri (LCP 2,5 sn, INP 200 ms, CLS 0,1) web.dev'in "iyi" sınırlarıdır; Google bunları zaman içinde güncelleyebilir.`
@@ -72,6 +98,24 @@ const Harita = dynamic(() => import("./Harita"), { ssr: false, loading: () => <p
 - Her şeyi bölmek **çok sayıda küçük istek** demektir; kritik yol üzerindekileri bölme.
 - Tembel yüklenen bileşen için boyut ayır (CLS).
 - Bölme sonrası **ölç**: paket analizi ile (örn. ¦@next/bundle-analyzer¦ veya ¦next experimental-analyze¦ — sürüm dokümanını kontrol et) gerçek kazancı gör.
+
+## Kendini sına
+
+~~~quiz
+React.lazy ile hangi teknik uygulanır?
+- Sunucu render
++ Kod bölme (code splitting)
+- Test
+- Güvenlik başlığı
+~~~
+
+~~~quiz
+Ekran üstündeki ana (hero) görsel için hangisi doğrudur?
+- Mutlaka loading=lazy olmalı
+- Hiç optimize edilmemeli
++ Tembel yüklenmemeli; öncelik (priority) verilmeli
+- CSS ile gizlenmeli
+~~~
 
 ## Alıştırma
 Ağır bir kütüphaneyi (grafik, editör) yalnızca açıldığında yükleyen bir bileşen yaz; önce/sonra ilk yük boyutunu (First Load JS) karşılaştır.`,
@@ -116,6 +160,24 @@ Apollo Client normalize edilmiş önbellek tutar; mutasyon sonrası önbelleği 
 
 ## Güvenlik
 Sorgu derinliği/karmaşıklığı sınırı, hız sınırlama ve **alan düzeyinde yetkilendirme**; introspection'ı üretimde sınırlamayı düşün.
+
+## Kendini sına
+
+~~~quiz
+GraphQL'in REST'e göre temel farkı nedir?
+- Her zaman daha hızlıdır
+- Yalnızca mobilde çalışır
++ İstemci hangi alanları istediğini sorguda belirtir
+- Veritabanı gerektirmez
+~~~
+
+~~~quiz
+GraphQL'de N+1 problemini azaltmak için yaygın çözüm hangisidir?
++ DataLoader ile toplu yükleme
+- Daha çok resolver yazmak
+- Sorguyu büyütmek
+- Önbelleği kapatmak
+~~~
 
 ## Alıştırma
 Herkese açık bir GraphQL API'ye (ör. kendi kurduğun Apollo Server) üç alanlı bir sorgu at; aynı veriyi REST ile çekmek için kaç istek gerektiğini say.`,
@@ -164,6 +226,24 @@ service cloud.firestore {
 
 Bu sitede kullanılan Neon (PostgreSQL) + Prisma, ilişkisel veri için daha uygun bir tercihtir.
 
+## Kendini sına
+
+~~~quiz
+Firestore'da yetkilendirme nerede sağlanır?
+- İstemci kodunda gizlenerek
+- CSS'te
++ Güvenlik kurallarında (rules)
+- Hiçbir yerde gerekmez
+~~~
+
+~~~quiz
+'Test modu' (herkese açık) kurallarla yayına çıkmak neden tehlikelidir?
++ Herkes veriyi okuyup yazabilir
+- Uygulama yavaşlar
+- Derleme hatası verir
+- SEO bozulur
+~~~
+
 ## Alıştırma
 Firestore'da bir koleksiyon oluştur, yalnızca sahibinin okuyup yazabildiği bir kural yaz ve Firebase Emulator ile iki farklı kullanıcıyla dene.`,
     `**Kaynak:** [Firebase dokümantasyonu](https://firebase.google.com/docs). SDK ve kural sözdizimi örnekleri resmi dokümanın temel akışına dayanır; sürüm farkı olabileceğinden kurulumda güncel "Get started" sayfasını izle. Ücret ve kota bilgileri sık değiştiği için yazılmadı.`
@@ -210,6 +290,32 @@ Vitest, Jest ile benzer API sunar ve Vite/ESM ile hızlı çalışır; mevcut ku
 ## Neyi test etmeli?
 İş kuralları (hesaplama, doğrulama), kritik bileşen davranışları, hata durumları. Uygulama ayrıntısını (iç state adını) değil davranışı test et.
 
+## Kendini sına
+
+~~~quiz
+AAA test deseninin açılımı nedir?
+- Add, Apply, Add
+- Async, Await, Assert
+- Analyze, Apply, Archive
++ Arrange, Act, Assert
+~~~
+
+~~~quiz
+Testing Library'de öncelikli sorgu hangisidir?
+- getByTestId
++ getByRole
+- querySelector
+- getByClassName
+~~~
+
+~~~quiz
+Hangisi uygulama ayrıntısı değil, davranış testidir?
+- Bileşenin iç state değişkeninin adı
+- Fonksiyonun kaç kez çağrıldığı
++ Butona tıklayınca sepet sayısı 1 olur
+- CSS sınıf adının varlığı
+~~~
+
 ## Alıştırma
 Bir sepet toplamı fonksiyonu için 5 birim testi, bir "Sepete ekle" butonu için 2 bileşen testi yaz; bir hatayı bilerek koyup testin yakaladığını göster.`,
     `**Kaynaklar:** [Jest](https://jestjs.io/docs/getting-started), [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/). Sorgu önceliği Testing Library'nin resmi önerisidir.`
@@ -247,6 +353,24 @@ describe("giriş", () => {
 | Paralel koşu | Bulut/ücretli paralelleştirme ile kolaylaşır | Yerleşik paralel çalışma |
 
 Bu depoda E2E için Playwright kullanılıyor; kavramlar iki araçta da aynıdır.
+
+## Kendini sına
+
+~~~quiz
+E2E testlerinde sabit bekleme (cy.wait(2000)) yerine ne yapılmalıdır?
+- Daha uzun beklemek
++ Bir koşulu bekleyen doğrulama kullanmak
+- Testi atlamak
+- Rastgele beklemek
+~~~
+
+~~~quiz
+Testlerde seçici olarak CSS sınıfına bağlanmak neden kötü fikirdir?
++ Stil değişince testler gereksiz yere kırılır
+- Çalışmaz
+- Yasaktır
+- Yavaştır
+~~~
 
 ## Alıştırma
 Kritik bir akış için (ör. kayıt ol → giriş yap) bir E2E testi yaz; ağ yanıtını ¦intercept¦ ile sahteleyen bir hata senaryosu ekle.`,
@@ -297,6 +421,51 @@ Access-Control-Max-Age: 600
 ## Next.js'te
 Aynı origin'deki ¦/api¦ ve Server Actions için CORS gerekmez. Farklı origin'den kullanılacak Route Handler'a başlıkları kendin eklersin (veya ¦proxy.ts¦ ile).
 
+## Kendini sına
+
+~~~quiz
+Origin neyle tanımlanır?
+- Yalnızca alan adı
+- Yalnızca port
+- IP adresi
++ Şema + alan adı + port
+~~~
+
+~~~quiz
+CORS hakkında hangisi doğrudur?
++ Bir kimlik doğrulama değil; tarayıcının farklı origin yanıtını okuma politikasıdır
+- Sunucuyu saldırıdan korur
+- curl isteklerini de engeller
+- Şifreleme yöntemidir
+~~~
+
+~~~quiz
+Çerezli (credentials) CORS isteğinde Access-Control-Allow-Origin ne olmamalıdır?
++ Joker (*)
+- Belirli bir origin
+- https adresi
+- Alan adı
+~~~
+
+~~~exercise js Aynı origin mi?
+--- başlangıç
+function ayniOriginMi(a, b) {
+  // İki URL'nin şema + alan adı + port'u aynıysa true döndür. (URL sınıfını kullanabilirsin)
+}
+--- test
+test("aynı", () => assert.equal(ayniOriginMi("https://a.com/x", "https://a.com/y?q=1"), true));
+test("farklı alt alan adı", () => assert.equal(ayniOriginMi("https://a.com", "https://api.a.com"), false));
+test("farklı şema", () => assert.equal(ayniOriginMi("http://a.com", "https://a.com"), false));
+test("farklı port", () => assert.equal(ayniOriginMi("https://a.com:443/x", "https://a.com:8443/x"), false));
+test("varsayılan port aynı", () => assert.equal(ayniOriginMi("https://a.com:443", "https://a.com"), true));
+--- ipucu
+new URL(x).origin zaten şema+alan adı+port'tur.
+--- çözüm
+function ayniOriginMi(a, b) {
+  return new URL(a).origin === new URL(b).origin;
+}
+~~~
+
 ## Alıştırma
 İki farklı porttaki küçük Express uygulamasıyla bir CORS hatası üret; sonra izin başlıklarını yalnızca gereken origin ve yöntem için ekle.`,
     `**Kaynak:** [MDN — CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS). Preflight koşulları ve ¦credentials¦ kuralları MDN'deki tanımlarla uyumludur.`
@@ -340,6 +509,55 @@ sequenceDiagram
 
 ## Çerez öznitelikleri özeti
 ¦HttpOnly¦ (JS okuyamaz), ¦Secure¦ (yalnızca HTTPS), ¦SameSite¦ (siteler arası gönderim), ¦Path/Domain/Max-Age¦.
+
+## Kendini sına
+
+~~~quiz
+Çerezin JavaScript tarafından okunmasını engelleyen öznitelik hangisidir?
+- Secure
+- SameSite
++ HttpOnly
+- Path
+~~~
+
+~~~quiz
+CSRF'e karşı etkili savunma hangisidir?
+- Yalnızca HTTPS
+- CSS gizleme
++ SameSite çerez ve CSRF token / Origin kontrolü
+- Daha uzun şifre
+~~~
+
+~~~quiz
+React JSX'te kullanıcı girdisi varsayılan olarak nasıl işlenir?
+- Silinir
+- HTML olarak çalıştırılır
+- Şifrelenir
++ Metin olarak kaçışlanır (escape edilir)
+~~~
+
+~~~exercise js HTML kaçışlama
+--- başlangıç
+function kacisla(metin) {
+  // & < > " ' karakterlerini HTML varlıklarına çevir (&amp; &lt; &gt; &quot; &#39;)
+}
+--- test
+test("etiket", () => assert.equal(kacisla("<script>"), "&lt;script&gt;"));
+test("ve işareti önce", () => assert.equal(kacisla("a & b"), "a &amp; b"));
+test("tırnaklar", () => assert.equal(kacisla('"x" \\'y\\''), "&quot;x&quot; &#39;y&#39;"));
+test("çifte kaçış yok", () => assert.equal(kacisla("&lt;"), "&amp;lt;"));
+--- ipucu
+Önce & karakterini değiştir (yoksa diğer değişimlerdeki & tekrar kaçışlanır). replaceAll kullanabilirsin.
+--- çözüm
+function kacisla(metin) {
+  return metin
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+~~~
 
 ## Alıştırma (yalnızca kendi yerel uygulamanda)
 Bir yorum alanına ¦<img src=x onerror=alert(1)>¦ yaz; React ile metin olarak gösterildiğinde çalışmadığını, ¦dangerouslySetInnerHTML¦ ile çalıştığını gör ve ardından sanitizer ile engelle.`,
@@ -387,6 +605,24 @@ Next.js 16 dokümanında PWA rehberi var (¦progressive-web-apps.md¦): manifest
 ## Dikkat
 Service worker hataları "eski sürümde takılı kalma" yaratır; sürümleme ve temizleme stratejisi şart.
 
+## Kendini sına
+
+~~~quiz
+Bir PWA'nın üç ana bileşeni hangileridir?
++ HTTPS, web app manifest, service worker
+- Yalnızca manifest
+- Redux, Router, Axios
+- CSS, HTML, Canvas
+~~~
+
+~~~quiz
+'Stale-While-Revalidate' stratejisi ne yapar?
+- Her zaman ağı bekler
+- Hiç önbellek kullanmaz
++ Önbellekteki içeriği hızlıca gösterir, arkadan tazeler
+- Sayfayı siler
+~~~
+
 ## Alıştırma
 Uygulamana manifest ekle, Lighthouse "Installable" kontrolünü geçir; çevrimdışı sayfa göster.`,
     `**Kaynaklar:** [MDN — PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps), [web.dev — PWA Öğren](https://web.dev/learn/pwa); Next.js dokümanı ¦node_modules/next/dist/docs/01-app/02-guides/progressive-web-apps.md¦. Tarayıcı/platform kurulabilirlik ölçütleri zamanla değişir; Lighthouse sonucuna bak.`
@@ -422,6 +658,32 @@ Artık "sayfa SSR mi SSG mi?" yerine **bileşen düzeyinde** düşünürsün: Se
 1. Giriş gerekiyor mu, SEO önemli mi? → Gerekiyor/değil: CSR de olur; SEO önemliyse SSR/SSG.
 2. İçerik herkese aynı mı? → Statik/önbellekli.
 3. Kişiye özel mi? → İstek zamanı render (Suspense ile akış).
+
+## Kendini sına
+
+~~~quiz
+Hangisi hydration uyuşmazlığına yol açabilir?
+- Sabit metin
+- CSS sınıfı
+- Statik görsel
++ Server ve client çıktısını farklılaştıran Date.now()/Math.random() kullanımı
+~~~
+
+~~~quiz
+Statik blog/dokümantasyon için en uygun strateji hangisidir?
++ SSG (derleme zamanı üretim)
+- Her istekte SSR
+- Yalnızca CSR
+- WebSocket
+~~~
+
+~~~quiz
+Giriş gerektiren, SEO'su önemsiz bir panel için hangisi yeterli olabilir?
+- Zorunlu SSG
+- PDF üretimi
++ CSR (istemci tarafı render)
+- E-posta
+~~~
 
 ## Alıştırma
 Aynı sayfayı üç yöntemle düşün (CSR/SSR/statik); her biri için ilk bayt süresini, SEO'yu ve sunucu maliyetini tabloya yaz. Sonra hydration uyuşmazlığı üreten küçük bir bileşen yaz ve düzelt.`,

@@ -30,6 +30,38 @@ Analist, **iş ihtiyacını** (neden?) anlayıp **çözüm gereksinimine** (ne?)
 - **Yönetim**: Müşteri beklentisini, gereksinim değişimini ve geliştirici iletişimini yönetmek analistin işidir.
 - **Etkinlik ve verimlilik**: Doğru işi yapmak (etkinlik) ve işi doğru/kaynak harcamadan yapmak (verimlilik).
 
+## Kendini sına
+
+~~~quiz
+'Sayfa 2 saniyeden hızlı açılmalı' hangi tür gereksinimdir?
+- Fonksiyonel gereksinim
+- Varsayım
+- Risk
++ Fonksiyonel olmayan gereksinim
+~~~
+
+~~~quiz
+Doğru kabul edilen ama henüz doğrulanmamış bilgiye ne ad verilir?
+- Kısıt
+- Risk
+- Gereksinim
++ Varsayım
+~~~
+
+~~~quiz
+Bütçe, süre ve mevzuat gibi değiştirilemeyen sınırlara ne denir?
+- Varsayım
+- Hedef
++ Kısıt
+- Paydaş
+~~~
+
+~~~reveal
+Risk, kısıt ve varsayım arasındaki farkı bir örnekle açıkla.
+--- cevap
+**Risk**: olabilecek olumsuz bir olay (ödeme sağlayıcısı geç yanıt verebilir). **Kısıt**: değiştiremediğin sınır (proje 3 ayda bitmeli). **Varsayım**: doğru kabul ettiğin ama doğrulanmamış bilgi (kullanıcıların çoğu mobil kullanır). Üçünü de kayıt altına almak sürprizleri azaltır.
+~~~
+
 ## Alıştırma
 "Okulda kantin siparişi uygulaması" talebini al; paydaşları, hedefleri, 5 fonksiyonel + 3 fonksiyonel olmayan gereksinimi, 3 risk, 3 kısıt ve 3 varsayımı listele.`,
     `**Kaynak:** BT Akademi programındaki "İş ve Sistem Analizi ile Tanışma" konu başlıklarına göre hazırlanmış genel bir özettir; tanımlar BABOK/IIBA ve yaygın analiz literatürüyle uyumludur. Ek okuma: [UML (Wikipedia)](https://en.wikipedia.org/wiki/Unified_Modeling_Language). Ücretsiz eğitim bağlantıları (BOEN) ders ücretsiz, sertifika ücretlidir.`
@@ -56,6 +88,38 @@ Sürece "çağlayan" gibi bakma; **döngüsel** ilerler (yeni bilgi önceki adı
 
 ## İyi mülakat soruları
 "Bugün bu işi nasıl yapıyorsunuz?", "En çok zaman kaybettiren adım hangisi?", "Hata olursa ne olur?", "Başarıyı nasıl ölçersiniz?" — "evet/hayır" sorularından kaçın, "peki istisnalar?" diye sor.
+
+## Kendini sına
+
+~~~quiz
+Anlatılanla gerçekte yapılanı karşılaştırmak için en uygun analiz tekniği hangisidir?
+- Anket
++ Gözlem
+- Toplantı
+- Prototipleme
+~~~
+
+~~~quiz
+İyi bir mülakat sorusu hangisidir?
+- Bu ekran güzel mi, evet mi hayır mı?
+- Her şeyi bilen biri misiniz?
+- Hangi renk daha iyi?
++ Bugün bu işi nasıl yapıyorsunuz?
+~~~
+
+~~~quiz
+Prototiplemenin amacı nedir?
+- Veritabanını tasarlamak
+- Test yazmak
+- Dokümantasyonu bitirmek
++ Arayüz ve akış kararsızlıklarını kodlamadan önce hızlıca netleştirmek
+~~~
+
+~~~reveal
+Gereksinim analizi sürecinin neden döngüsel yürüdüğünü anlat.
+--- cevap
+Yeni bilgi (bir paydaşın yeni isteği, bir kısıt) önceki adımdaki varsayımları değiştirir. Bu yüzden talebi anlama, kapsam ve gereksinimleri kısa turlarda yineleyerek güncel tutarız.
+~~~
 
 ## Alıştırma
 Kantin uygulaması için bir mülakat rehberi (10 soru) ve bir kağıt prototip (3 ekran) hazırla; bir arkadaşını "kantin sorumlusu" olarak mülakat edip yeni üç gereksinim bul.`,
@@ -97,6 +161,46 @@ Performans, güvenlik, erişilebilirlik, kullanılabilirlik, yedekleme, KVKK/mev
 
 ### Kapsam mutabakatı
 Müşteri, teknik ekip, test ve proje yönetimi **aynı belgeyi** onaylar; onaylı kapsam **temel çizgi (baseline)** olur, sonraki değişiklikler **değişiklik yönetimi** ile ilerler.
+
+## Kendini sına
+
+~~~quiz
+İyi bir kullanıcı hikâyesi şablonu hangisidir?
++ Bir <rol> olarak <amaç> istiyorum ki <fayda>
+- Sistem şunu yapar
+- Tablo: musteri
+- Hata günlüğü: 500
+~~~
+
+~~~quiz
+Kapsam mutabakatından sonra onaylanan belge neye dönüşür?
+- Silinen taslağa
+- Test raporuna
+- Backlog'dan çıkarılan maddeye
++ Temel çizgi (baseline); sonraki değişiklikler değişiklik yönetimiyle ilerler
+~~~
+
+~~~quiz
+Bağlam (ortam) şemasının amacı nedir?
+- Veritabanı tablolarını göstermek
+- Sınıfları listelemek
+- Sprint planlamak
++ Sistemi tek kutu olarak gösterip dışındaki aktör ve sistemlerle veri akışını netleştirmek
+~~~
+
+~~~quiz
+Kullanıcı hikâyelerindeki INVEST ölçütünde 'T' neyi ifade eder?
+- Taşınabilir
++ Test edilebilir
+- Tekrarlanan
+- Tasarlanmış
+~~~
+
+~~~reveal
+'Rapor ekranı istiyoruz' talebinin arkasındaki iş problemini bulmak için hangi soruları sorarsın?
+--- cevap
+Raporu kim, hangi karar için kullanacak? Bugün bu bilgiyi nasıl buluyorlar ve ne kadar sürüyor? Rapor olmazsa ne kaybediliyor? Başarıyı nasıl ölçeriz? Cevaplar asıl problemi (ör. kararların geç alınması) ortaya çıkarır.
+~~~
 
 ## Alıştırma
 Kantin uygulaması için 8 kullanıcı hikâyesi + kabul ölçütleri, bir kullanım vakası şeması ve bir bağlam şeması çiz (Mermaid ile). Kapsam dışı 5 şeyi açıkça yaz.`,
@@ -142,6 +246,40 @@ stateDiagram-v2
 3. **Teknik uzmanlardan** uygulanabilirlik görüşü al.
 4. **Müşteriye aktar, onay al**; onaydan sonraki değişiklikler değişiklik yönetimiyle.
 
+## Kendini sına
+
+~~~quiz
+Bir varlığın (ör. randevu) Bekliyor → Onaylandı → Tamamlandı gibi aşamalarını göstermek için hangi diyagram uygundur?
++ Durum geçiş diyagramı
+- Kullanım vakası diyagramı
+- Bağlam şeması
+- Burndown grafiği
+~~~
+
+~~~quiz
+Veri sözlüğünde bir alan için tipik olarak ne yazılır?
+- Yalnızca rengi
+- Takım üyelerini
++ Ad, tip, zorunluluk ve örnek değer
+- Sprint hızını
+~~~
+
+~~~quiz
+Birden çok koşula bağlı karmaşık kuralları göstermek için hangi araç uygundur?
+- Gantt şeması
+- Tek bir paragraf
++ Karar tablosu/karar ağacı
+- Ekran görüntüsü
+~~~
+
+~~~quiz
+Analiz çalışması sonlandırılırken hangi adım atlanmamalıdır?
+- Belgeyi silmek
+- Backlog'u kapatmak
++ Doğrulama ve müşteri onayı
+- Test ortamını kaldırmak
+~~~
+
 ## Alıştırma
 Kantin uygulamasının "sipariş ver" kullanım vakasını tam akışlarıyla (ana + 3 alternatif), durum geçiş diyagramını ve veri sözlüğünü yaz; bir arkadaşından "belirsiz bir cümle" bulmasını iste ve düzelt.`,
     `**Kaynaklar:** [UML (Wikipedia)](https://en.wikipedia.org/wiki/Unified_Modeling_Language), [Mermaid](https://mermaid.js.org), [Fowler — Use Case](https://martinfowler.com/bliki/UseCase.html). Adım numaralandırması BT Akademi programının "İş ve Sistem Analizi" başlıklarını izler; içerik genel analiz uygulamalarıdır.`
@@ -183,6 +321,46 @@ flowchart LR
 ## Çevik sözleşme yönetimi
 Sabit kapsam/sabit fiyat yerine **sabit zaman + esnek kapsam**, aşamalı ödeme, her sprint sonunda çıkış noktası içeren sözleşmeler tartışılır.
 
+## Kendini sına
+
+~~~quiz
+Çevik Manifesto'daki değerlerden biri hangisidir?
+- Bireylerden çok süreç ve araçlar
+- Çalışan yazılımdan çok kapsamlı dokümantasyon
++ Plana uymaktan çok değişime yanıt vermek
+- İşbirliğinden çok sözleşme pazarlığı
+~~~
+
+~~~quiz
+Scrum'da ürünün önceliğini belirleyen rol hangisidir?
+- Scrum Master
++ Ürün Sahibi (Product Owner)
+- Tester
+- Proje müdürü
+~~~
+
+~~~quiz
+Günlük Scrum toplantısı yaklaşık ne kadar sürer?
+- 2 saat
++ 15 dakika
+- Tüm gün
+- 1 hafta
+~~~
+
+~~~quiz
+Hız (velocity) nedir ve ne için kullanılır?
+- Ekip üyelerinin performans notu
+- Hata sayısı
++ Sprintte tamamlanan hikâye puanları toplamı; kapasite tahmini için kullanılır
+- Sunucu hızı
+~~~
+
+~~~reveal
+Çevik yaklaşımın 'plan yapmamak' anlamına gelmediğini nasıl açıklarsın?
+--- cevap
+Çeviklik planı kaldırmaz, kısa döngülere böler ve her döngüde güncellenebilir tutar. Sprint planlama, backlog düzenleme ve gözden geçirme disiplinli bir planlama biçimidir; fark, değişime yanıt verebilmesidir.
+~~~
+
 ## Alıştırma
 Kendi çalışma düzenini 2 haftalık sprintlerle yönet: bir ürün hedefi koy, 10 maddelik backlog yaz, haftalık planlama + günlük kısa not + sprint sonu gözden geçirme/retro yap.`,
     `**Kaynaklar:** [Çevik Manifesto (Türkçe)](https://agilemanifesto.org/iso/tr/manifesto.html), [Manifesto ilkeleri](https://agilemanifesto.org/principles.html), [Scrum Kılavuzu](https://scrumguides.org/scrum-guide.html), [Atlassian — Scrum](https://www.atlassian.com/agile/scrum), [Scrum rolleri](https://www.atlassian.com/agile/scrum/roles). Sprint süresi ve olay isimleri Scrum Kılavuzu'nun güncel sürümüne göre kontrol edilmelidir.`
@@ -223,6 +401,40 @@ Kalan puan
      G1 G2 G3 G4 ...
 ~~~
 
+## Kendini sına
+
+~~~quiz
+Planning Poker'in asıl amacı nedir?
+- Kesin süre garantisi vermek
+- En hızlı kişiyi bulmak
+- Kumar oynamak
++ Ekibin işin büyüklüğü hakkında ortak bir anlayışa varması
+~~~
+
+~~~quiz
+Burndown grafiğinde çizgi uzun süre düz kalıyorsa bu ne gösterebilir?
+- Ekibin çok hızlı olduğunu
++ İşin büyük/engelli olduğunu veya işlerin geç 'bitirildiğini'
+- Sprintin bittiğini
+- Hiçbir şey
+~~~
+
+~~~quiz
+Retrospektifte genelde ne yapılır?
+- Müşteriye demo yapılır
++ Ne iyi/kötü gitti konuşulur ve bir sonraki sprint için somut bir iyileştirme seçilir
+- Backlog silinir
+- Kod incelemesi yapılır
+~~~
+
+~~~quiz
+Büyük bir hikâyeyi (epic) nasıl bölmek en iyidir?
+- Teknik katmanlara (yalnızca veritabanı, yalnızca arayüz)
++ Küçük ama uçtan uca çalışan dikey dilimler halinde
+- Rastgele
+- Hiç bölmeden
+~~~
+
 ## Alıştırma
 2 haftalık bir sprint kur: backlog (10 madde), planning poker (kendin için ağırlıklandır), günlük ilerlemeyi bir tabloya yaz, burndown çiz, retrospektif notu al. Sprint sonunda hız değerini hesapla.`,
     `**Kaynaklar:** [Atlassian — Backlog](https://www.atlassian.com/agile/scrum/backlogs), [Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker), [Tahmin](https://www.atlassian.com/agile/project-management/estimation), [Sprint](https://www.atlassian.com/agile/scrum/sprints), [Burndown](https://www.atlassian.com/agile/tutorials/burndown-charts), [Kanban](https://www.atlassian.com/agile/kanban).`
@@ -248,6 +460,32 @@ Net başlık ("Frontend Developer | React · Next.js · TypeScript"), profil fot
 - Pinli 4–6 depo: açıklayıcı ¦README¦ (ne, nasıl çalıştırılır, ekran görüntüsü, canlı bağlantı, mimari kararlar).
 - Anlamlı commit geçmişi, test ve CI rozeti.
 - Tek bir "mükemmel" proje, on yarım projeden iyidir.
+
+## Kendini sına
+
+~~~quiz
+CV'de bir projeyi anlatırken en etkili yapı hangisidir?
+- Yalnızca proje adı
+- Uzun bir paragraf
++ Ne yaptığın + teknoloji + ölçülebilir etki + bağlantı
+- Sadece teknoloji listesi
+~~~
+
+~~~quiz
+ATS (aday takip sistemi) dostu bir CV için hangisi doğrudur?
+- Çok sütunlu süslü tasarım
++ Sade biçim, standart başlıklar, tablo ve görselden kaçınma
+- Metni görsel olarak koymak
+- Başlıkları yaratıcı yazmak
+~~~
+
+~~~quiz
+GitHub profilinde en iyi vitrin hangisidir?
+- Yüzlerce yarım depo
+- Boş depolar
++ Açıklayıcı README'li, çalıştırılabilir, testli birkaç kaliteli proje
+- Yalnızca fork'lar
+~~~
 
 ## Alıştırma
 CV'ni yaz, bir meslektaşına/yazılımcı arkadaşına "6 saniye testi" yaptır (ne kaldı aklında?). Ardından aynı ilana hem genel hem **ilana özel uyarlanmış** CV hazırla ve farkı not et.`,
@@ -280,6 +518,38 @@ Yaş, medeni durum, hamilelik/çocuk planı, din, etnik köken, siyasi görüş,
 
 ## Maaş görüşmesi
 Piyasa verisini araştır, aralık ver, toplam paketi (yan haklar, eğitim bütçesi, uzaktan çalışma) birlikte değerlendir; ilk teklifi hemen kabul etme zorunluluğu yoktur.
+
+## Kendini sına
+
+~~~quiz
+Davranışsal mülakat cevaplarında yaygın kullanılan yöntem hangisidir?
+- SWOT
+- INVEST
++ STAR (Durum, Görev, Eylem, Sonuç)
+- SOLID
+~~~
+
+~~~quiz
+Mülakatta bilmediğin bir soruyla karşılaştığında en iyi yaklaşım nedir?
+- Uydurmak
+- Sessiz kalmak
+- Soruyu geçmek
++ Bilmediğini dürüstçe söyleyip nasıl düşüneceğini anlatmak
+~~~
+
+~~~quiz
+Kod yazma mülakatında ilk adım ne olmalıdır?
+- Hemen kodlamak
+- Çözümü ezberden yazmak
++ Soruyu netleştirmek ve örneklerle yaklaşımı anlatmak
+- Süre istemek
+~~~
+
+~~~reveal
+'Kendinden bahset' sorusuna 60 saniyelik bir cevap taslağı yaz.
+--- cevap
+Şimdiki durumun (ne yapıyorsun) → ilgili geçmişin (öne çıkan 1–2 proje/deneyim) → bu role neden başvurduğun. Yaklaşık 3 cümle; sonuna şirkete dair somut bir ilgi ekle.
+~~~
 
 ## Alıştırma
 Bir arkadaşınla (veya kayıt alarak) 30 dakikalık sahte mülakat yap: 3 davranışsal soru (STAR), 1 kodlama, 1 sistem sorusu; kaydı izleyip alışkanlıkları (dolgu sözcükleri, belirsizlik) not al.`,
@@ -318,6 +588,32 @@ Aynada ve kayıtla çalış; farklı muhataplara (teknik/İK) göre iki sürüm 
 ## Zaman yönetimi
 Önceliklendirme (Eisenhower: acil/önemli), derin çalışma blokları, haftalık planlama, tek seferde tek iş.
 
+## Kendini sına
+
+~~~quiz
+Asansör konuşması ne kadar sürer?
+- 10 dakika
++ Yaklaşık 30–60 saniye
+- 5 saniye
+- 30 dakika
+~~~
+
+~~~quiz
+Mentörle görüşmeye gelirken hangisi en verimli hazırlıktır?
+- Hiçbir şey hazırlamamak
+- Sadece iltifat etmek
++ Somut soru, denediğin şey ve geri bildirim isteğiyle gelmek
+- Yalnızca iş istemek
+~~~
+
+~~~quiz
+12 aylık bir öğrenme planında hangi sıra mantıklıdır?
++ Hedef → boşluk analizi → üç aylık plan → aylık ölçüm
+- Rastgele kurs → bırakmak
+- Sadece ilan okumak
+- Plansız çalışmak
+~~~
+
 ## Alıştırma
 Asansör konuşmanı yaz ve kaydet; sonra 12 aylık kariyer planını (hedef, 3 beceri, 2 proje, aylık kontrol noktaları) bir sayfaya çıkar ve bu sitenin "Rutin & Hedefler" bölümüne ekle.`,
     `**Kaynaklar:** [Tech Interview Handbook](https://www.techinterviewhandbook.org) (kariyer ve mülakat), BOEN dersleri (ders ücretsiz, sertifika ücretli): Zaman Yönetimi, Stres Yönetimi, Stratejik Düşünme. Psikolojik sağlık konusunda bu ders genel bilgidir, tıbbi/psikolojik tavsiye değildir; sürekli sıkıntıda bir uzmana başvur.`
@@ -347,6 +643,24 @@ Proje 4'te kullanılacak Next.js 16 konuları (App Router, Server Components, Se
 - Kritik akışlar testle korunuyor.
 - Mimari kararlar ve riskler belgelenmiş.
 - Kendi CV'ne bu projeleri ölçülebilir sonuçlarla ekledin.
+
+## Kendini sına
+
+~~~quiz
+Bitirme projesinde kodlamadan önce yapılması gereken çalışma nedir?
++ Gereksinim analizi: hikâyeler, kabul ölçütleri ve veri modeli
+- Yayına almak
+- Reklam vermek
+- Logo çizmek
+~~~
+
+~~~quiz
+Projenin 'bitti' sayılması için hangisi aranmaz?
+- Kritik akışların testle korunması
+- Çalışan canlı adres
++ Kodun satır sayısının çok olması
+- Belgelenmiş mimari kararlar
+~~~
 
 ## Alıştırma
 Projeler sekmesinden Proje 1'i seç; bu hafta için bir sprint planı (backlog, tahmin, hedef) yaz ve ilk sınıfı yazarak başla.`,

@@ -37,6 +37,38 @@ sequenceDiagram
 ## CDN
 Statik dosyaları kullanıcıya yakın sunuculardan verir; gecikmeyi (latency) azaltır. Vercel gibi platformlar bunu otomatik yapar.
 
+## Kendini sına
+
+~~~quiz
+DNS ne işe yarar?
+- Sayfayı şifreler
+- CSS'i derler
+- Çerezleri siler
++ Alan adını IP adresine çevirir
+~~~
+
+~~~quiz
+HTTP durum kodu 404 neyi ifade eder?
+- Sunucu hatası
+- Yönlendirme
+- Başarılı kayıt
++ İstenen kaynak bulunamadı
+~~~
+
+~~~quiz
+CDN'in temel faydası nedir?
+- Veritabanını yedeklemek
+- Kodu derlemek
++ Statik içeriği kullanıcıya yakın sunuculardan vererek gecikmeyi azaltmak
+- Şifre saklamak
+~~~
+
+~~~reveal
+Tarayıcıya bir adres yazdığında HTML ekrana gelene kadar hangi adımlar olur? Sırayla say.
+--- cevap
+DNS çözümleme → bağlantı kurma (HTTPS'te TLS el sıkışması) → HTTP isteği → sunucudan yanıt (HTML) → tarayıcı HTML'i işlerken CSS/JS/görsel için yeni istekler yapar → render.
+~~~
+
 ## Alıştırma
 1. DevTools → Network sekmesini aç, bir siteyi yenile. Bir isteğin **Headers** ve **Timing** bölümünü incele; DNS/bağlantı/TLS/ilk bayt (TTFB) sürelerini bul.
 2. ¦curl -I https://example.com¦ ile yalnızca başlıkları görüntüle.
@@ -71,6 +103,32 @@ flowchart LR
 ## React'le bağlantı
 React sanal bir ağaç kurar, farkı hesaplar ve DOM'u küçük parçalar halinde günceller. Yine de her güncelleme sonunda tarayıcı bu hattı çalıştırır; ağır bileşen ağaçları ve büyük DOM (binlerce düğüm) yavaşlığın tipik nedenidir.
 
+## Kendini sına
+
+~~~quiz
+Render hattının doğru sırası hangisidir?
+- Paint → layout → DOM
+- Composite → DOM → CSSOM
++ DOM + CSSOM → render tree → layout → paint → composite
+- JS → CSS → HTML
+~~~
+
+~~~quiz
+Layout thrashing nedir?
+- CSS dosyasının silinmesi
++ Döngüde ölçüp yazmanın yerleşimi tekrar tekrar hesaplatması
+- Görsel sıkıştırma
+- Önbellek temizliği
+~~~
+
+~~~quiz
+Render-engelleyici kaynakları azaltmak için script'lere ne eklenir?
++ defer (veya type=module)
+- async=false
+- hidden
+- block
+~~~
+
 ## Alıştırma
 1. DevTools → Performance sekmesinde kısa bir kayıt al; "Recalculate Style", "Layout", "Paint" bloklarını bul.
 2. Bir kutuyu önce ¦left¦, sonra ¦transform: translateX¦ ile animasyonla; Performance'ta farkı karşılaştır.`,
@@ -98,6 +156,24 @@ React sanal bir ağaç kurar, farkı hesaplar ve DOM'u küçük parçalar halind
 ¦git status¦, ¦git add -p¦, ¦git commit -m "..."¦, ¦git switch -c dal¦, ¦git log --oneline¦, ¦git diff¦, ¦git pull --rebase¦, ¦git push¦, ¦git stash¦, ¦git restore¦.
 
 Ayrıntı için ana müfredattaki **Git akışı, PR ve kod incelemesi** dersine bak.
+
+## Kendini sına
+
+~~~quiz
+DevTools'ta ağ isteklerinin süresini ve boyutunu gösteren sekme hangisidir?
+- Elements
+- Console
++ Network
+- Application
+~~~
+
+~~~quiz
+Sık kullanılan bir Git komutu olarak, değişikliklerden önce neyi görmek için git status çalıştırırsın?
+- Sunucunun hızını
+- CSS hatalarını
+- Paket sürümlerini
++ Hangi dosyaların değiştiğini ve sahneye alındığını
+~~~
 
 ## Alıştırma
 Bir repoyu klonla, dal aç, tek satır değiştir, anlamlı bir commit mesajı yaz (¦fix(ui): buton odak çerçevesi¦) ve geçmişte nasıl göründüğünü ¦git log --oneline¦ ile kontrol et.`,
@@ -145,6 +221,52 @@ Yalnızca renkle bilgi verme (ör. kırmızı = hata); ikon veya metin ekle. Kar
 }
 ~~~
 
+## Kendini sına
+
+~~~quiz
+Normal boyutlu metin için WCAG AA asgari kontrast oranı nedir?
++ 4,5 : 1
+- 2 : 1
+- 3 : 1
+- 7 : 1 (AA için zorunlu)
+~~~
+
+~~~quiz
+Hatayı yalnızca kırmızı renkle göstermek neden yetersizdir?
+- Kırmızı yasaktır
+- Performansı düşürür
++ Renk körü kullanıcılar fark edemeyebilir; ikon veya metin de gerekir
+- SEO'yu bozar
+~~~
+
+~~~exercise js Kontrast oranı
+--- başlangıç
+// WCAG göreli parlaklık ve kontrast oranı. Renkler [r, g, b] (0-255).
+function parlaklik([r, g, b]) {
+  // Her kanalı c/255 yap; c <= 0.03928 ise c/12.92, değilse ((c + 0.055) / 1.055) ** 2.4
+  // L = 0.2126*R + 0.7152*G + 0.0722*B
+}
+function kontrast(a, b) {
+  // (açık + 0.05) / (koyu + 0.05)
+}
+--- test
+test("siyah-beyaz 21", () => assert.equal(Math.round(kontrast([0,0,0],[255,255,255])), 21));
+test("sıra önemsiz", () => assert.equal(kontrast([255,255,255],[0,0,0]), kontrast([0,0,0],[255,255,255])));
+test("aynı renk 1", () => assert.equal(kontrast([120,120,120],[120,120,120]), 1));
+test("gri #777 beyazda ≈ 4.48", () => assert.equal(kontrast([119,119,119],[255,255,255]).toFixed(2), "4.48"));
+--- ipucu
+Önce parlaklik'i yaz; kontrast'ta iki parlaklığı karşılaştırıp büyüğünü bölünene koy (Math.max / Math.min).
+--- çözüm
+function parlaklik([r, g, b]) {
+  const f = (c) => { c = c / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function kontrast(a, b) {
+  const l1 = parlaklik(a), l2 = parlaklik(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+~~~
+
 ## Alıştırma
 Kendi projen için palet üret; tüm metin/zemin çiftlerini WebAIM kontrast denetleyicisiyle doğrula ve tabloya yaz.`,
     `**Kaynaklar:** [WebAIM kontrast denetleyici](https://webaim.org/resources/contrastchecker/), WCAG 2.x başarı ölçütü 1.4.3 (metin için 4,5:1; büyük metin için 3:1) ve 1.4.11 (arayüz bileşenleri için 3:1). 60-30-10 pratik bir tasarım kuralıdır, standart değildir.`
@@ -184,6 +306,24 @@ body { font-family: Inter, system-ui, sans-serif; font-size: 1rem; line-height: 
 h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); }
 ~~~
 
+## Kendini sına
+
+~~~quiz
+Paragraf okunabilirliği için yaklaşık ideal satır uzunluğu nedir?
+- 10–20 karakter
+- 120–150 karakter
+- Fark etmez
++ 45–75 karakter
+~~~
+
+~~~quiz
+font-display: swap neyi sağlar?
+- Fontu şifreler
++ Font inmeden de metnin yedek fontla görünmesini
+- Sayfayı hızlandırmaz
+- Fontu kalın yapar
+~~~
+
 ## Alıştırma
 Bir makale sayfasını yalnızca tipografiyle (renk ve görsel olmadan) okunaklı hale getir: ölçek, satır yüksekliği, satır uzunluğu. Önce/sonra ekran görüntüsü al.`,
     `**Kaynaklar:** [MDN — Metin biçimlendirme](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Text_styling), [Material Design tipografi](https://m3.material.io/styles/typography/overview). Karakter aralığı ve satır yüksekliği değerleri yaygın pratik önerilerdir; kesin kural değildir.`
@@ -213,6 +353,30 @@ Bir makale sayfasını yalnızca tipografiyle (renk ve görsel olmadan) okunakl�
 
 ## Tasarımdan koda
 Figma'da **Auto Layout** = Flexbox, **Variables/Styles** = CSS değişkenleri/tasarım belirteçleri (tokens), **Component/Variant** = React bileşeni + prop. Tasarımcıyla ortak sözlük kur: aynı isimlerle token ve bileşen.
+
+## Kendini sına
+
+~~~quiz
+Nielsen'in sezgilerinden 'sistem durumunun görünürlüğü' ne demektir?
++ Kullanıcıya ne olduğunu (yükleniyor, kaydedildi) bildirmek
+- Tüm kodu göstermek
+- Renkleri sabit tutmak
+- Reklam göstermek
+~~~
+
+~~~quiz
+Bir bileşeni tasarlarken hangi durumları düşünmelisin?
+- Yalnızca varsayılan
++ Varsayılan, hover, odak, devre dışı, yükleniyor, hata ve boş durum
+- Yalnızca hover
+- Sadece mobil
+~~~
+
+~~~reveal
+Bir giriş formu için kaç farklı durum tasarlanmalı? Birkaçını say.
+--- cevap
+En az: boş, odakta, dolu, hatalı (doğrulama), gönderiliyor, başarılı, sunucu hatası, devre dışı. Hepsinin tasarlanması 'sadece mutlu yol' tasarımlarından daha dayanıklı arayüz üretir.
+~~~
 
 ## Alıştırma
 Bir giriş formunun 8 durumunu (boş, odakta, dolu, hatalı, gönderiliyor, başarılı, sunucu hatası, devre dışı) çiz ve kodla.`,
@@ -258,6 +422,32 @@ p{color:gray}               /* etiket: en düşük */
 ## Özgüllük kuralları
 ¦inline > #id > .sınıf/[öznitelik]/:sözde-sınıf > etiket¦. ¦!important¦ son çaredir; kullandıysan neden gerektiğini yorumla.
 
+## Kendini sına
+
+~~~quiz
+BEM'de 'kart başlığı' elemanı nasıl adlandırılır?
+- kart-baslik-kart
+- KartBaslik()
+- #kart baslik
++ kart__baslik
+~~~
+
+~~~quiz
+CSS Modules'ün sağladığı temel fayda nedir?
+- CSS'i JavaScript'e çevirir
+- Animasyonları hızlandırır
+- Tema değiştirir
++ Dosya bazlı kapsam: sınıf adı çakışmalarını önler
+~~~
+
+~~~quiz
+Özgüllük sıralaması (yüksekten düşüğe) hangisidir?
+- etiket > sınıf > id
++ inline > id > sınıf > etiket
+- sınıf > inline > id
+- id > etiket > inline
+~~~
+
 ## Alıştırma
 Aynı kart bileşenini (1) BEM, (2) CSS Modules, (3) Tailwind ile yaz; avantaj/dezavantajları üç cümleyle karşılaştır.`,
     `**Kaynaklar:** [BEM](https://getbem.com/introduction/), [MDN — CSS](https://developer.mozilla.org/en-US/docs/Web/CSS), [web.dev — CSS](https://web.dev/learn/css). OOCSS ilkeleri (yapı/görünüm ayrımı, kap/içerik ayrımı) Nicole Sullivan'ın önerisidir.`
@@ -287,6 +477,24 @@ const Dugme = styled.button<{ $birincil?: boolean }>(
 ## Karar rehberi
 - Prop'a bağlı çok dinamik stil + istemci ağırlıklı uygulama → styled-components/Emotion kabul edilebilir.
 - App Router + sunucu bileşenleri ağırlıklı → CSS Modules/Tailwind/sıfır çalışma zamanlı.
+
+## Kendini sına
+
+~~~quiz
+Çalışma zamanlı CSS-in-JS kütüphaneleri Server Components ile neden sorun yaşar?
+- CSS desteklemezler
+- TypeScript yoktur
+- Çok yavaş derlenirler
++ Context/hook'a dayandıkları için istemci sınırı gerektirir
+~~~
+
+~~~quiz
+Hangisi sıfır çalışma zamanlı bir yaklaşımdır?
++ vanilla-extract
+- styled-components
+- Emotion
+- inline style
+~~~
 
 ## Alıştırma
 Bir "Rozet" bileşenini hem CSS Modules hem Tailwind ile yaz; ¦variant="basari|uyari|hata"¦ prop'unu ikisinde de uygula.`,
@@ -327,6 +535,24 @@ export function Tablo<T extends { id: string }>({ satirlar, kolonlar }: TabloPro
 ## Bu izdeki sonraki dersler ne ekliyor?
 Vue ve Angular'ı React ile eşleştirerek öğrenirsin: aynı kavramlar (bileşen, durum, yönlendirme, bağımlılık yönetimi) farklı isimlerle.
 
+## Kendini sına
+
+~~~quiz
+React'te bir butonun onClick olay tipi için doğru kalıp hangisidir?
+- Event
+- string
+- HTMLElement[]
++ React.MouseEvent<HTMLButtonElement>
+~~~
+
+~~~quiz
+Generic bileşen neden yazılır?
++ Farklı veri tipleriyle tip güvenliğini koruyarak yeniden kullanılabilmesi için
+- Daha hızlı render için
+- CSS için
+- Test için
+~~~
+
 ## Alıştırma
 Ana müfredattaki ürün tablosunu ¦Tablo<T>¦ generic bileşenine dönüştür.`,
     `**Kaynaklar:** [React — React'te Düşünmek](https://react.dev/learn/thinking-in-react), [TypeScript El Kitabı](https://www.typescriptlang.org/docs/handbook/intro.html). ¦use¦ ve ¦useActionState¦ React 19 API'leridir.`
@@ -364,6 +590,24 @@ Vue, değeri değiştirdiğinde hangi bileşenin kullandığını **izleyerek** 
 ## Vuex → Pinia
 Resmi öneri artık **Pinia**'dır; mutation kavramı yoktur, TypeScript desteği daha iyidir. Eski projelerde Vuex görebilirsin.
 
+## Kendini sına
+
+~~~quiz
+Vue'da ¦ref()¦ React'te en çok neye karşılık gelir?
+- useContext
+- useRouter
++ useState
+- React.memo
+~~~
+
+~~~quiz
+Vue için resmi önerilen durum yönetimi kütüphanesi hangisidir?
++ Pinia
+- Redux
+- MobX
+- Recoil
+~~~
+
 ## Alıştırma
 Sayaç + yapılacaklar listesini Vue 3 ile yaz, sonra aynısını React ile; kod uzunluğunu ve zihinsel modeli kıyasla.`,
     `**Kaynaklar:** [Vue.js Rehberi](https://vuejs.org/guide/introduction.html), [Vue Router](https://router.vuejs.org), [Pinia](https://pinia.vuejs.org). Pinia'nın resmi durum yönetimi önerisi olması Vue dokümanlarında belirtilmiştir. Eşleştirme tablosu öğrenme kolaylığı için yaklaşık karşılıklardır; birebir aynı değildir.`
@@ -400,6 +644,32 @@ export class UrunServisi {
 ## RxJS'e kısa giriş
 Observable = zamanla gelen değerler akışı. ¦map¦, ¦filter¦, ¦switchMap¦ (yeni istek eskisini iptal eder) gibi operatörlerle birleştirilir. Arama kutusu (debounce + iptal) örneğinde parlar.
 
+## Kendini sına
+
+~~~quiz
+Angular'da bağımlılık enjeksiyonu neyi sağlar?
+- Stilleri global yapmayı
++ Bileşenin ihtiyaç duyduğu servisin framework tarafından verilmesini
+- Sunucuda render etmeyi
+- Veritabanı bağlamayı
+~~~
+
+~~~quiz
+Angular'da zamanla gelen değer akışlarını yönetmek için yaygın kütüphane hangisidir?
+- Axios
+- Lodash
++ RxJS
+- Express
+~~~
+
+~~~quiz
+TypeScript hangi frameworkte zorunludur?
++ Angular
+- React
+- Vue
+- jQuery
+~~~
+
 ## Alıştırma
 Angular CLI ile ¦ng new¦ yapıp tek bileşen + tek servis yaz; ardından aynı ekranı React'te kur ve DI'nin React'teki karşılığının ne olduğunu not et.`,
     `**Kaynaklar:** [Angular dokümantasyonu](https://angular.dev), [RxJS](https://rxjs.dev). Angular'ın yeni kontrol akışı sözdizimi (¦@if¦, ¦@for¦) ve standalone bileşenler güncel sürümlerde standarttır; eski ¦*ngIf¦ ve NgModule projelerde hâlâ görülür.`
@@ -434,6 +704,46 @@ Angular CLI ile ¦ng new¦ yapıp tek bileşen + tek servis yaz; ardından aynı
 - ¦npm audit¦ ile bilinen açıkları denetle; körü körüne ¦--force¦ kullanma.
 - Bir paket eklemeden önce: son yayın tarihi, indirme sayısı, bakımcı sayısı, lisans, boyut (bundlephobia benzeri araçlar).
 - ¦npx¦ ile tek seferlik komut çalıştır; yerel olmayan kodu çalıştırmadan önce kaynağını sorgula.
+
+## Kendini sına
+
+~~~quiz
+¦^1.4.2¦ sürüm aralığı neyi kabul eder?
+- Yalnızca 1.4.2
++ 1.x.x (ana sürüm sabit, 1.4.2 ve üstü)
+- 2.x.x
+- Herhangi bir sürüm
+~~~
+
+~~~quiz
+CI'da bağımlılık kurulumu için hangisi tercih edilir?
++ npm ci
+- npm install --force
+- npm update
+- npm audit fix --force
+~~~
+
+~~~exercise js Semver uyumluluğu
+--- başlangıç
+// '^' aralığını kontrol et: ^1.4.2 → 1.4.2 ve üzeri, ama ana sürüm aynı (1.x.x)
+function uyumluMu(aralik, surum) {
+  // aralik "^1.4.2" biçiminde, surum "1.5.0" biçiminde
+}
+--- test
+test("minor yükseltme uyumlu", () => assert.equal(uyumluMu("^1.4.2", "1.5.0"), true));
+test("aynı sürüm uyumlu", () => assert.equal(uyumluMu("^1.4.2", "1.4.2"), true));
+test("daha eski patch uyumsuz", () => assert.equal(uyumluMu("^1.4.2", "1.4.1"), false));
+test("major yükseltme uyumsuz", () => assert.equal(uyumluMu("^1.4.2", "2.0.0"), false));
+--- ipucu
+Sürümleri split('.').map(Number) ile böl; ana sürüm eşit mi, ve [minor, patch] ikilisi alt sınırdan küçük değil mi kontrol et.
+--- çözüm
+function uyumluMu(aralik, surum) {
+  const [a1, a2, a3] = aralik.slice(1).split(".").map(Number);
+  const [s1, s2, s3] = surum.split(".").map(Number);
+  if (s1 !== a1) return false;
+  return s2 > a2 || (s2 === a2 && s3 >= a3);
+}
+~~~
 
 ## Alıştırma
 Yeni bir projede ¦npm ls¦ ile bağımlılık ağacına bak; bir bağımlılığın neden kurulduğunu ¦npm explain <paket>¦ ile bul.`,
@@ -482,6 +792,32 @@ module.exports = {
 
 ## Pratikte
 Yeni projede çoğunlukla bunu kendin yapılandırmazsın: Next.js (Turbopack/SWC) veya Vite hazır gelir. Yine de bir hatada "paketleyici ne yapıyor?" sorusunu cevaplayabilmen beklenir.
+
+## Kendini sına
+
+~~~quiz
+Tree shaking nedir?
++ Kullanılmayan dışa aktarımların paketten çıkarılması
+- Klasörleri ağaç yapısında dizmek
+- Test koşturmak
+- Görsel sıkıştırmak
+~~~
+
+~~~quiz
+Babel'in ana işlevi nedir?
+- Veritabanı sorgulamak
++ Yeni sözdizimini hedef tarayıcıların anladığı koda dönüştürmek (transpile)
+- CSS yazmak
+- Sunucu kurmak
+~~~
+
+~~~quiz
+Next.js 16'da geliştirme için varsayılan paketleyici hangisidir?
+- Webpack
+- Parcel
++ Turbopack
+- Rollup
+~~~
 
 ## Alıştırma
 Next.js veya Vite projesinde üretim derlemesi al; çıktıdaki paket boyutlarını ve parça (chunk) sayısını incele.`,

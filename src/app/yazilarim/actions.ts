@@ -3,10 +3,10 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { GOAL_TYPES, PAGE_SIZES } from "@/lib/writing";
+import { GOAL_TYPES, MAX_CONTENT_CHARS, PAGE_SIZES } from "@/lib/writing";
 
 const ID = /^[A-Za-z0-9]+$/;
-const MAX_CONTENT = 2_000_000; // ~2 MB
+const MAX_CONTENT = MAX_CONTENT_CHARS;
 
 const clampInt = (n: unknown, min: number, max: number) => {
   const v = Math.round(Number(n));

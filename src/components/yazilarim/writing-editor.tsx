@@ -11,8 +11,7 @@ import {
 } from "lucide-react";
 import { saveWriting } from "@/app/yazilarim/actions";
 import {
-  GOAL_LABELS, GOAL_TYPES, PAGE_SIZES, buildDocumentHtml, countSentences, countWords, pageContentPx, pageSizeOf, safeFileName,
-} from "@/lib/writing";
+  GOAL_LABELS, GOAL_TYPES, PAGE_SIZES, buildDocumentHtml, countSentences, countWords, pageContentPx, pageSizeOf, safeFileName, MAX_CONTENT_CHARS, CONTENT_WARN_RATIO } from "@/lib/writing";
 
 const AUTOSAVE_MS = 5 * 60 * 1000;
 
@@ -71,7 +70,7 @@ function ToolBtn({ label, active, onClick, children, disabled }: { label: string
 export function WritingEditor({ id, initialTitle, initialContent, initialPageSize, initialGoalType, initialGoalValue }: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [pageSize, setPageSize] = useState(pageSizeOf(initialPageSize).id);
-  const [stats, setStats] = useState({ pages: 1, words: 0, sentences: 0 });
+  const [stats, setStats] = useState({ pages: 1, words: 0, sentences: 0, chars: 0 });
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -110,12 +109,13 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     const text = editor.getText({ blockSeparator: "\n" });
     const el = mirror.current;
     let pages = 1;
+    const html = editor.getHTML();
     if (el) {
-      el.innerHTML = editor.getHTML();
+      el.innerHTML = html;
       const { height } = pageContentPx(pageSizeOf(latest.current.pageSize));
       pages = Math.max(1, Math.ceil((el.scrollHeight - 1) / height));
     }
-    setStats({ pages, words: countWords(text), sentences: countSentences(text) });
+    setStats({ pages, words: countWords(text), sentences: countSentences(text), chars: html.length });
     setReady(true);
   }, [editor]);
 
@@ -126,6 +126,8 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const current = goalType === "pages" ? stats.pages : goalType === "sentences" ? stats.sentences : goalType === "words" ? stats.words : 0;
   const reached = !!goalType && goalNum > 0 && current >= goalNum;
   const measured = ready;
+  const nearLimit = stats.chars >= MAX_CONTENT_CHARS * CONTENT_WARN_RATIO;
+  const overLimit = stats.chars > MAX_CONTENT_CHARS;
   useEffect(() => {
     if (!measured) return;
     if (wasReached.current === null) { wasReached.current = reached; return; }
@@ -137,6 +139,11 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
 
   const save = useCallback(async (auto = false) => {
     if (!editor || savingRef.current) return;
+    if (editor.getHTML().length > MAX_CONTENT_CHARS) {
+      setMessage("Yazı sınırı aştı, kaydedilemez. Bir bölümü ayrı yazıya taşı.");
+      setTimeout(() => setMessage(null), 5000);
+      return;
+    }
     savingRef.current = true;
     setSaving(true);
     const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv } = latest.current;
@@ -313,6 +320,18 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
 
         <div className="yz-editor px-4 py-4 sm:px-8 sm:py-6">
           <EditorContent editor={editor} />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-2xl border-t border-black/10 px-4 py-2 text-xs text-muted">
+          <span className={overLimit ? "font-medium text-red-600" : nearLimit ? "font-medium text-amber-700" : ""} role={nearLimit ? "alert" : undefined}>
+            {nearLimit
+              ? overLimit
+                ? "Sınır aşıldı: bu yazı kaydedilemez. Bir bölümü ayrı bir yazıya taşı."
+                : "Yazı boyut sınırına yaklaşıyor. Uzun yazıyı bölümlere ayırmayı düşün."
+              : "Karakter sayısı biçimlendirme dahil hesaplanır."}
+          </span>
+          <span className={overLimit ? "font-medium text-red-600" : nearLimit ? "font-medium text-amber-700" : ""}>
+            <strong>{stats.chars.toLocaleString("tr-TR")}</strong> / {MAX_CONTENT_CHARS.toLocaleString("tr-TR")} karakter
+          </span>
         </div>
       </div>
 

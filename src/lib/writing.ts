@@ -19,6 +19,11 @@ export const PAGE_SIZES: PageSize[] = [
   { id: "LEGAL", label: "Legal (216 × 356 mm)", w: 216, h: 356, margin: 25 },
 ];
 
+/** Bir yazının en fazla HTML uzunluğu (biçimlendirme etiketleri dahil). Sunucu eylemi tavanı next.config.ts'te 4 MB. */
+export const MAX_CONTENT_CHARS = 3_000_000;
+/** Bu orandan sonra uyarı gösterilir. */
+export const CONTENT_WARN_RATIO = 0.9;
+
 export const GOAL_TYPES = ["pages", "sentences", "words"];
 export const GOAL_LABELS: Record<string, string> = { pages: "sayfa", sentences: "cümle", words: "kelime" };
 

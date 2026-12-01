@@ -260,7 +260,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
         )}
       </div>
       <p className="-mt-2 text-[11px] text-muted">
-        Sayfa sayısı, seçili boyutta {size.margin} mm kenar boşluğu, 12 punto yazı ve 1,5 satır aralığıyla hesaplanır. Cümleler . ! ? işaretlerine göre sayılır (kısaltmalardaki noktalar ayrı cümle sayılabilir).
+        Sayfa sayısı, seçili boyutta {size.margin} mm kenar boşluğu, 12 punto yazı ve 1,5 satır aralığıyla hesaplanır. Cümleler . ! ? işaretlerine göre sayılır; sıra sayıları (34. sırada), tarih/saat/ondalık sayılar ve yaygın kısaltmalar (vb., vs., Dr., M.Ö.) cümle bitirmez.
       </p>
 
       <div className="rounded-2xl border border-black/10 bg-white">

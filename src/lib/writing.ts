@@ -37,14 +37,69 @@ export function countWords(text: string): number {
   return (text.match(/\p{N}+(?:[.,]\p{N}+)*|\p{L}[\p{L}\p{N}'’-]*/gu) ?? []).length;
 }
 
+/** Kendinden sonra gelen büyük harfli kelimeyle birleşen kısaltmalar: "Dr. Ayşe", "Prof. Ali", "örn. Ankara". Asla cümle bitirmez. */
+const PREFIX_ABBR = new Set([
+  "dr", "prof", "doç", "yrd", "av", "sn", "sy", "bkz", "örn", "no", "nr", "st", "hz", "gen", "alb", "kd", "ord", "müh",
+  "uzm", "op", "dt", "ecz", "vet", "mr", "mrs", "ms", "mt", "cad", "sok", "mah", "apt", "kat", "tel", "çev", "yay", "haz",
+  "bs", "md", "ltd", "şti", "s", "ss", "krş",
+]);
+/** Cümlenin sonunda da gelebilen kısaltmalar: "elma, armut vb. gibi" (devam eder) / "elma, armut vb. Sonra…" (biter). */
+const END_ABBR = new Set(["vb", "vs", "vd", "yy", "age"]);
+const MONTHS = /^(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/;
+
 /**
  * Cümle sayısı: nokta (. ! ? …) ile biten parçalar; sondaki noktasız metin de bir cümle sayılır.
- * Ondalık sayılardaki noktalar (3.5) ve ardışık noktalar (...) tek ayraç sayılır.
- * Kısaltmalardaki noktalar (Dr., vb.) ayrı cümle sayılabilir.
+ * Cümle bitirmeyen noktalar sayılmaz:
+ *  - ondalık/saat/tarih ve adres içi noktalar: 3.5, 10.30, 12.05.2024, site.com
+ *  - sıra sayıları: "34. sırada", "5. Mayıs", "XIX. yüzyıl", satır başındaki "1. Madde" liste işareti
+ *  - kısaltmalar: vb. vs. vd. Dr. Prof. örn. M.Ö. T.C. A.Ş. ve "A. Atatürk" gibi baş harfler
+ *  - küçük harfle devam eden üç nokta: "şey... sonra"
+ * Not: Bilinmeyen bir kısaltma yine ayrı cümle sayılabilir.
  */
 export function countSentences(text: string): number {
-  const t = text.replace(/(\d)[.,](\d)/g, "$1$2");
-  return t.split(/[.!?…]+/).filter((s) => /[\p{L}\p{N}]/u.test(s)).length;
+  let out = "";
+  let last = 0;
+  for (const m of text.matchAll(/[.!?…]+/g)) {
+    const i = m.index ?? 0;
+    const run = m[0];
+    out += text.slice(last, i);
+    last = i + run.length;
+    out += endsSentence(text, i, run) ? run : "";
+  }
+  out += text.slice(last);
+  return out.split(/[.!?…]+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
+}
+
+function endsSentence(text: string, i: number, run: string): boolean {
+  if (/[!?]/.test(run)) return true;
+  const after = text.slice(i + run.length);
+  const next = after.trimStart();
+  const spaced = after.length > 0 && /^\s/.test(after); // noktadan sonra boşluk/satır sonu var mı
+  const nextCh = next[0] ?? "";
+  const nextLower = nextCh !== "" && nextCh === nextCh.toLocaleLowerCase("tr") && /\p{L}/u.test(nextCh);
+
+  // Üç nokta / …: küçük harfle devam ediyorsa cümle bitmedi
+  if (run.length > 1 || run === "…") return !(nextLower);
+  // Noktanın hemen ardından harf/rakam: 3.5, site.com, M.Ö. içindeki iç noktalar
+  if (after.length > 0 && !spaced && /[\p{L}\p{N}]/u.test(after[0])) return false;
+
+  const before = text.slice(0, i);
+  const tok = /[\p{L}\p{N}.'’-]*$/u.exec(before)?.[0] ?? "";
+  const lineStart = before.slice(0, before.length - tok.length).split("\n").pop()!.trim() === "";
+  const low = tok.toLocaleLowerCase("tr");
+
+  if (/^\p{N}+$/u.test(tok)) {
+    if (lineStart) return false; // "1. Madde" liste işareti
+    if (nextLower) return false; // "34. sırada"
+    if (MONTHS.test(next.toLocaleLowerCase("tr"))) return false; // "5. Mayıs"
+    return true;
+  }
+  if (/^[IVXLCDM]+$/.test(tok) && nextLower) return false; // "XIX. yüzyıl"
+  if (/^\p{L}(?:\.\p{L})+$/u.test(tok)) return false; // M.Ö. T.C. A.Ş.
+  if (/^\p{Lu}$/u.test(tok)) return !(/\p{Lu}/u.test(nextCh)); // "A. Atatürk" baş harfi
+  if (PREFIX_ABBR.has(low)) return false;
+  if (END_ABBR.has(low)) return nextCh === "" || !nextLower;
+  return true;
 }
 
 export function htmlEntitiesDecode(s: string): string {

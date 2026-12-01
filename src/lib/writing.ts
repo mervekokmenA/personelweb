@@ -31,6 +31,14 @@ export const pageSizeOf = (id: string): PageSize => PAGE_SIZES.find((p) => p.id 
 
 export const MM_PX = 96 / 25.4;
 
+/** Yazı alanı (kenar boşlukları düşülmüş) mm². */
+const contentAreaMm = (s: PageSize) => (s.w - 2 * s.margin) * (s.h - 2 * s.margin);
+
+/** Seçili boyuttaki sayfa sayısını, aynı yazı tipiyle A4 sayfa karşılığına çevirir (yazı alanı oranıyla; kesirli döner). */
+export function a4Equivalent(pages: number, sizeId: string): number {
+  return (pages * contentAreaMm(pageSizeOf(sizeId))) / contentAreaMm(PAGE_SIZES[0]);
+}
+
 /** Yazı içeriği alanı (kenar boşlukları düşülmüş), CSS piksel. */
 export function pageContentPx(size: PageSize) {
   return { width: (size.w - 2 * size.margin) * MM_PX, height: (size.h - 2 * size.margin) * MM_PX };

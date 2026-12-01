@@ -3,7 +3,7 @@ import { PenLine, FileText } from "lucide-react";
 import { prisma, hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { DeleteButton } from "@/components/ui/delete-button";
-import { GOAL_LABELS, htmlToPlainText, pageSizeOf } from "@/lib/writing";
+import { GOAL_LABELS, a4Equivalent, htmlToPlainText, pageSizeOf } from "@/lib/writing";
 import { createWriting, deleteWriting } from "./actions";
 import { NewWritingButton } from "@/components/yazilarim/new-writing-button";
 
@@ -21,7 +21,8 @@ export default async function YazilarimPage() {
     );
   }
   const writings = await prisma.writing.findMany({ orderBy: { updatedAt: "desc" } });
-  const totals = writings.reduce((a, w) => ({ pages: a.pages + w.pages, words: a.words + w.words }), { pages: 0, words: 0 });
+  const totals = writings.reduce((a, w) => ({ a4: a.a4 + a4Equivalent(w.pages, w.pageSize), sentences: a.sentences + w.sentences }), { a4: 0, sentences: 0 });
+  const totalA4Pages = Math.max(writings.length ? 1 : 0, Math.ceil(totals.a4 - 1e-9));
 
   return (
     <div className="flex flex-col gap-6">
@@ -29,7 +30,7 @@ export default async function YazilarimPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold"><PenLine size={22} /> Yazılarım</h1>
           <p className="text-sm text-muted">
-            {writings.length > 0 ? `${writings.length} yazı · toplam ${totals.pages} sayfa · ${totals.words.toLocaleString("tr-TR")} kelime` : "Henüz yazı yok."}
+            {writings.length > 0 ? `${writings.length} yazı · toplam ${totalA4Pages} sayfa (A4) · ${totals.sentences.toLocaleString("tr-TR")} cümle` : "Henüz yazı yok."}
           </p>
         </div>
         <form action={createWriting}>
@@ -61,7 +62,6 @@ export default async function YazilarimPage() {
                 <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-1 text-xs text-muted">
                   <span><strong className="text-foreground">{w.pages}</strong> sayfa ({pageSizeOf(w.pageSize).id})</span>
                   <span><strong className="text-foreground">{w.sentences}</strong> cümle</span>
-                  <span><strong className="text-foreground">{w.words}</strong> kelime</span>
                   {w.goalType && w.goalValue > 0 && (() => {
                     const cur = w.goalType === "pages" ? w.pages : w.goalType === "sentences" ? w.sentences : w.words;
                     return <span className={cur >= w.goalValue ? "font-medium text-emerald-700" : ""}>Hedef: {Math.min(cur, w.goalValue)}/{w.goalValue} {GOAL_LABELS[w.goalType]}{cur >= w.goalValue ? " ✓" : ""}</span>;

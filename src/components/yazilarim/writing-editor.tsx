@@ -322,12 +322,12 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <EditorContent editor={editor} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-2xl border-t border-black/10 px-4 py-2 text-xs text-muted">
-          <span className={overLimit ? "font-medium text-red-600" : nearLimit ? "font-medium text-amber-700" : ""} role={nearLimit ? "alert" : undefined}>
+          <span className={overLimit ? "font-medium text-red-600" : "font-medium text-amber-700"} role={nearLimit ? "alert" : undefined}>
             {nearLimit
               ? overLimit
                 ? "Sınır aşıldı: bu yazı kaydedilemez. Bir bölümü ayrı bir yazıya taşı."
                 : "Yazı boyut sınırına yaklaşıyor. Uzun yazıyı bölümlere ayırmayı düşün."
-              : "Karakter sayısı biçimlendirme dahil hesaplanır."}
+              : ""}
           </span>
           <span className={overLimit ? "font-medium text-red-600" : nearLimit ? "font-medium text-amber-700" : ""}>
             <strong>{stats.chars.toLocaleString("tr-TR")}</strong> / {MAX_CONTENT_CHARS.toLocaleString("tr-TR")} karakter

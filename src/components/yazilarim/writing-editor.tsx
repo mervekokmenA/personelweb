@@ -83,6 +83,8 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const [ready, setReady] = useState(false);
 
   const mirror = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [barH, setBarH] = useState(0);
   const latest = useRef({ title, pageSize, stats, goalType, goalValue });
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
@@ -136,6 +138,15 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   }, [reached, measured, goalNum, goalType]);
 
   useEffect(() => { if (editor) measure(); }, [editor, pageSize, measure]);
+
+  // Üstte sabit duran hedef çubuğunun yüksekliği: araç çubuğu onun hemen altında yapışsın
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const save = useCallback(async (auto = false) => {
     if (!editor || savingRef.current) return;
@@ -234,6 +245,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.words}</span>
         </div>
       </div>
+      <div ref={barRef} className="z-30 -mx-1 bg-background px-1 pb-2 pt-2 md:sticky md:top-0 md:-mt-2">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2">
         <span className="text-xs text-muted">Hedef</span>
         <input
@@ -266,12 +278,22 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <span className="text-xs text-muted">Örn. “70” + “cümle” ya da “10” + “sayfa”; ulaşınca üstte bildirim çıkar.</span>
         )}
       </div>
+      </div>
+      {goalType && goalNum > 0 && (
+        <div className="sticky top-[3.7rem] z-30 -mx-1 -mt-2 flex items-center gap-3 bg-background px-1 py-1.5 md:hidden" aria-hidden>
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
+            <div className={`h-full rounded-full ${reached ? "bg-emerald-500" : "bg-black"}`} style={{ width: `${Math.min(100, Math.round((current / goalNum) * 100))}%` }} />
+          </div>
+          <span className="whitespace-nowrap text-xs text-muted"><strong className="text-foreground">{current}</strong> / {goalNum} {GOAL_LABELS[goalType]}</span>
+        </div>
+      )}
       <p className="-mt-2 text-[11px] text-muted">
         Sayfa sayısı, seçili boyutta {size.margin} mm kenar boşluğu, 12 punto yazı ve 1,5 satır aralığıyla hesaplanır. Cümleler . ! ? işaretlerine göre sayılır; sıra sayıları (34. sırada), tarih/saat/ondalık sayılar ve yaygın kısaltmalar (vb., vs., Dr., M.Ö.) cümle bitirmez.
       </p>
 
       <div className="rounded-2xl border border-black/10 bg-white">
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 rounded-t-2xl border-b border-black/10 bg-white/95 px-2 py-1.5 backdrop-blur">
+        <div className="z-20 flex flex-wrap items-center gap-1 rounded-t-2xl md:sticky md:top-[var(--bar-h)] border-b border-black/10 bg-white/95 px-2 py-1.5 backdrop-blur"
+          style={{ "--bar-h": `${barH}px` } as React.CSSProperties}>
           <ToolBtn label={saving ? "Kaydediliyor…" : "Kaydet (Ctrl+S)"} onClick={() => void save(false)} disabled={saving}><Save size={17} /></ToolBtn>
           <div className="relative">
             <ToolBtn label="İndir" onClick={() => setMenu((v) => !v)} active={menu}><Download size={17} /></ToolBtn>

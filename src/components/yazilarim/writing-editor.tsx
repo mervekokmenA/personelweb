@@ -87,6 +87,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const [barH, setBarH] = useState(0);
   const latest = useRef({ title, pageSize, stats, goalType, goalValue });
   const dirtyRef = useRef(false);
+  const editVersion = useRef(0); // her düzenlemede artar; kayıt sürerken yazılan değişiklik "kaydedildi" sayılmasın
   const savingRef = useRef(false);
 
   const editor = useEditor({
@@ -99,6 +100,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     content: initialContent,
     editorProps: { attributes: { class: "yz-prose yz-surface", "aria-label": "Yazı alanı" } },
     onUpdate: () => {
+      editVersion.current++;
       dirtyRef.current = true;
       setDirty(true);
       measure();
@@ -156,14 +158,17 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
       return;
     }
     savingRef.current = true;
+    const versionAtStart = editVersion.current;
     setSaving(true);
     const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv } = latest.current;
     const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences, goalType: gt, goalValue: parseInt(gv, 10) || 0 });
     savingRef.current = false;
     setSaving(false);
     if (res.ok) {
-      dirtyRef.current = false;
-      setDirty(false);
+      // Kayıt sürerken yazmaya devam edildiyse değişiklikler henüz kaydedilmedi: kirli kalsın, sonraki kayıtta gider
+      const editedMeanwhile = editVersion.current !== versionAtStart;
+      dirtyRef.current = editedMeanwhile;
+      setDirty(editedMeanwhile);
       setSavedAt(new Date(res.at ?? Date.now()));
       setMessage(auto ? "Otomatik kaydedildi" : "Kaydedildi");
     } else {
@@ -214,7 +219,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
       )}
       <input
         value={title}
-        onChange={(e) => { setTitle(e.target.value); dirtyRef.current = true; setDirty(true); }}
+        onChange={(e) => { setTitle(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
         placeholder="Başlık"
         aria-label="Yazı başlığı"
         maxLength={200}
@@ -226,7 +231,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           Sayfa boyutu
           <select
             value={pageSize}
-            onChange={(e) => { setPageSize(e.target.value); latest.current.pageSize = e.target.value; dirtyRef.current = true; setDirty(true); }}
+            onChange={(e) => { setPageSize(e.target.value); latest.current.pageSize = e.target.value; editVersion.current++; dirtyRef.current = true; setDirty(true); }}
             className="bg-transparent text-sm font-medium text-foreground outline-none"
           >
             {PAGE_SIZES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -253,14 +258,14 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           min={0}
           inputMode="numeric"
           value={goalValue}
-          onChange={(e) => { setGoalValue(e.target.value); dirtyRef.current = true; setDirty(true); }}
+          onChange={(e) => { setGoalValue(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
           placeholder="örn. 70"
           aria-label="Hedef sayısı"
           className="w-24 rounded-lg border border-black/10 bg-transparent px-2 py-1 text-sm outline-none focus:border-black/40"
         />
         <select
           value={goalType}
-          onChange={(e) => { setGoalType(e.target.value); dirtyRef.current = true; setDirty(true); }}
+          onChange={(e) => { setGoalType(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
           aria-label="Hedef türü"
           className="rounded-lg border border-black/10 bg-transparent px-2 py-1 text-sm outline-none"
         >

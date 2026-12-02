@@ -56,7 +56,8 @@ export async function saveWriting(id: string, input: SaveInput): Promise<{ ok: b
         goalValue: clampInt(input.goalValue, 0, 10_000_000),
       },
     });
-    revalidatePath("/yazilarim");
+    // revalidatePath burada bilinçli yok: kayıt (özellikle 5 dakikalık otomatik kayıt) yazarken sayfayı
+    // yenilememeli. Liste sayfası zaten dinamik; açıldığında güncel veriyi okur.
     return { ok: true, at: w.updatedAt.toISOString() };
   } catch {
     return { ok: false, error: "Kaydedilemedi" };

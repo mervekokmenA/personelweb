@@ -33,9 +33,12 @@ export default async function YazilarimPage() {
             {writings.length > 0 ? `${writings.length} yazı · toplam ${totalA4Pages} sayfa (A4) · ${totals.sentences.toLocaleString("tr-TR")} cümle` : "Henüz yazı yok."}
           </p>
         </div>
-        <form action={createWriting}>
-          <NewWritingButton />
-        </form>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/yazilarim/sayac" className="text-sm text-muted underline hover:text-foreground">Sayaç kontrolü</Link>
+          <form action={createWriting}>
+            <NewWritingButton />
+          </form>
+        </div>
       </div>
 
       {writings.length === 0 ? (

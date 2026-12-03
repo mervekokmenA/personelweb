@@ -69,18 +69,21 @@ const MONTHS = /^(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|e
  *  - küçük harfle devam eden üç nokta: "şey... sonra"
  * Not: Bilinmeyen bir kısaltma yine ayrı cümle sayılabilir.
  */
-export function countSentences(text: string): number {
-  let out = "";
-  let last = 0;
+export function splitSentences(text: string): string[] {
+  const out: string[] = [];
+  let start = 0;
   for (const m of text.matchAll(/[.!?…]+/g)) {
     const i = m.index ?? 0;
-    const run = m[0];
-    out += text.slice(last, i);
-    last = i + run.length;
-    out += endsSentence(text, i, run) ? run : "";
+    if (!endsSentence(text, i, m[0])) continue;
+    out.push(text.slice(start, i + m[0].length));
+    start = i + m[0].length;
   }
-  out += text.slice(last);
-  return out.split(/[.!?…]+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
+  out.push(text.slice(start));
+  return out.map((x) => x.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x));
+}
+
+export function countSentences(text: string): number {
+  return splitSentences(text).length;
 }
 
 function endsSentence(text: string, i: number, run: string): boolean {

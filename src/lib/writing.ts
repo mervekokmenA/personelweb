@@ -93,8 +93,13 @@ function endsSentence(text: string, i: number, run: string): boolean {
 
   // Üç nokta / …: küçük harfle devam ediyorsa cümle bitmedi
   if (run.length > 1 || run === "…") return !(nextLower);
-  // Noktanın hemen ardından harf/rakam: 3.5, site.com, M.Ö. içindeki iç noktalar
-  if (after.length > 0 && !spaced && /[\p{L}\p{N}]/u.test(after[0])) return false;
+  // Noktanın hemen ardından harf/rakam: 3.5, site.com, M.Ö. içindeki iç noktalar.
+  // İstisna: boşluk unutulmuş cümle sonu ("haber alabilir.Nihai noktada"): küçük harften sonra gelen büyük harf.
+  if (after.length > 0 && !spaced && /[\p{L}\p{N}]/u.test(after[0])) {
+    const prevCh = text[i - 1] ?? "";
+    const missedSpace = /\p{Lu}/u.test(after[0]) && /\p{Ll}/u.test(prevCh);
+    if (!missedSpace) return false;
+  }
 
   const before = text.slice(0, i);
   const tok = /[\p{L}\p{N}.'’-]*$/u.exec(before)?.[0] ?? "";

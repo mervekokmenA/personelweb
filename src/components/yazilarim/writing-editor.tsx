@@ -292,9 +292,6 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <span className="whitespace-nowrap text-xs text-muted"><strong className="text-foreground">{current}</strong> / {goalNum} {GOAL_LABELS[goalType]}</span>
         </div>
       )}
-      <p className="-mt-2 text-[11px] text-muted">
-        Sayfa sayısı, seçili boyutta {size.margin} mm kenar boşluğu, 12 punto yazı ve 1,5 satır aralığıyla hesaplanır. Cümleler . ! ? işaretlerine göre sayılır; sıra sayıları (34. sırada), tarih/saat/ondalık sayılar ve yaygın kısaltmalar (vb., vs., Dr., M.Ö.) cümle bitirmez.
-      </p>
 
       <div className="rounded-2xl border border-black/10 bg-white">
         <div className="z-20 flex flex-wrap items-center gap-1 rounded-t-2xl md:sticky md:top-[var(--bar-h)] border-b border-black/10 bg-white/95 px-2 py-1.5 backdrop-blur"

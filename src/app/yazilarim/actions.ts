@@ -7,6 +7,7 @@ import { GOAL_TYPES, MAX_CONTENT_CHARS, PAGE_SIZES } from "@/lib/writing";
 
 const ID = /^[A-Za-z0-9]+$/;
 const MAX_CONTENT = MAX_CONTENT_CHARS;
+const MAX_NOTE = 2000;
 
 const clampInt = (n: unknown, min: number, max: number) => {
   const v = Math.round(Number(n));
@@ -35,6 +36,7 @@ export interface SaveInput {
   sentences: number;
   goalType: string;
   goalValue: number;
+  note: string;
 }
 
 /** Yazıyı kaydeder (elle veya 5 dakikalık otomatik kayıt). Kayıt zamanını döndürür. */
@@ -54,6 +56,7 @@ export async function saveWriting(id: string, input: SaveInput): Promise<{ ok: b
         sentences: clampInt(input.sentences, 0, 10_000_000),
         goalType: GOAL_TYPES.includes(input.goalType) ? input.goalType : "",
         goalValue: clampInt(input.goalValue, 0, 10_000_000),
+        note: String(input.note ?? "").slice(0, MAX_NOTE),
       },
     });
     // revalidatePath burada bilinçli yok: kayıt (özellikle 5 dakikalık otomatik kayıt) yazarken sayfayı

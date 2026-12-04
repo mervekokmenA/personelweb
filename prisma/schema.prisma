@@ -561,6 +561,7 @@ model Writing {
   sentences Int      @default(0)
   goalType  String   @default("") // "" | pages | sentences | words
   goalValue Int      @default(0)
+  note      String   @default("") // yazının üstündeki kısa not alanı
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

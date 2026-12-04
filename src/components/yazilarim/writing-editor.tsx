@@ -6,7 +6,7 @@ import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import {
-  Save, Download, Bold, Italic, Underline as UnderlineIcon, Strikethrough, Heading1, Heading2, Heading3,
+  ChevronDown, StickyNote, Save, Download, Bold, Italic, Underline as UnderlineIcon, Strikethrough, Heading1, Heading2, Heading3,
   List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, AlignJustify, Undo2, Redo2, Minus, FileText, Printer, FileType,
 } from "lucide-react";
 import { saveWriting } from "@/app/yazilarim/actions";
@@ -22,6 +22,7 @@ interface Props {
   initialPageSize: string;
   initialGoalType: string;
   initialGoalValue: number;
+  initialNote: string;
 }
 
 function download(name: string, mime: string, data: string) {
@@ -67,7 +68,7 @@ function ToolBtn({ label, active, onClick, children, disabled }: { label: string
   );
 }
 
-export function WritingEditor({ id, initialTitle, initialContent, initialPageSize, initialGoalType, initialGoalValue }: Props) {
+export function WritingEditor({ id, initialTitle, initialContent, initialPageSize, initialGoalType, initialGoalValue, initialNote }: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [pageSize, setPageSize] = useState(pageSizeOf(initialPageSize).id);
   const [stats, setStats] = useState({ pages: 1, words: 0, sentences: 0, chars: 0 });
@@ -77,6 +78,8 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const [message, setMessage] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [goalType, setGoalType] = useState(GOAL_TYPES.includes(initialGoalType) ? initialGoalType : "");
+  const [note, setNote] = useState(initialNote);
+  const [noteOpen, setNoteOpen] = useState(initialNote.trim() !== ""); // notu olan yazıda açık başlar
   const [goalValue, setGoalValue] = useState(initialGoalValue > 0 ? String(initialGoalValue) : "");
   const [goalNotice, setGoalNotice] = useState<string | null>(null);
   const wasReached = useRef<boolean | null>(null);
@@ -85,7 +88,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const mirror = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [barH, setBarH] = useState(0);
-  const latest = useRef({ title, pageSize, stats, goalType, goalValue });
+  const latest = useRef({ title, pageSize, stats, goalType, goalValue, note });
   const dirtyRef = useRef(false);
   const editVersion = useRef(0); // her düzenlemede artar; kayıt sürerken yazılan değişiklik "kaydedildi" sayılmasın
   const savingRef = useRef(false);
@@ -123,7 +126,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     setReady(true);
   }, [editor]);
 
-  useEffect(() => { latest.current = { title, pageSize, stats, goalType, goalValue }; }, [title, pageSize, stats, goalType, goalValue]);
+  useEffect(() => { latest.current = { title, pageSize, stats, goalType, goalValue, note }; }, [title, pageSize, stats, goalType, goalValue, note]);
 
   // Hedef: sayaç ve tamamlanınca bildirim (yalnızca "ulaşılmadı → ulaşıldı" geçişinde; sayfa açılışında tekrar göstermez)
   const goalNum = Math.max(0, parseInt(goalValue, 10) || 0);
@@ -160,8 +163,8 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     savingRef.current = true;
     const versionAtStart = editVersion.current;
     setSaving(true);
-    const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv } = latest.current;
-    const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences, goalType: gt, goalValue: parseInt(gv, 10) || 0 });
+    const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv, note: nt } = latest.current;
+    const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences, goalType: gt, goalValue: parseInt(gv, 10) || 0, note: nt });
     savingRef.current = false;
     setSaving(false);
     if (res.ok) {
@@ -249,6 +252,32 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           Kelime sayısı
           <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.words}</span>
         </div>
+      </div>
+      <div className="rounded-xl border border-black/10 bg-white">
+        <button
+          type="button"
+          onClick={() => setNoteOpen((v) => !v)}
+          aria-expanded={noteOpen}
+          aria-controls="yazi-notu"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-muted"
+        >
+          <StickyNote size={14} />
+          <span className="font-medium">Not</span>
+          {!noteOpen && note.trim() && <span className="min-w-0 flex-1 truncate text-foreground/70">{note.trim().replace(/\s+/g, " ")}</span>}
+          <ChevronDown size={14} className={`ml-auto shrink-0 transition-transform ${noteOpen ? "rotate-180" : ""}`} />
+        </button>
+        {noteOpen && (
+          <textarea
+            id="yazi-notu"
+            value={note}
+            onChange={(e) => { setNote(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
+            maxLength={2000}
+            rows={3}
+            placeholder="Bu yazı için kısa not (kaynak, yapılacaklar, hatırlatma…)"
+            aria-label="Yazı notu"
+            className="block w-full resize-y rounded-b-xl border-t border-black/5 bg-transparent px-3 py-2 text-sm outline-none"
+          />
+        )}
       </div>
       <div ref={barRef} className="z-30 -mx-1 bg-background px-1 pb-2 pt-2 md:sticky md:top-0 md:-mt-2">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-black/10 bg-white px-3 py-2">

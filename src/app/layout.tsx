@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { DraftSync } from "@/components/yazilarim/draft-sync";
 import { Nav } from "@/components/nav";
 import { getNavOrder } from "@/lib/nav-order";
 
@@ -39,6 +40,7 @@ export default async function RootLayout({
       <body className="min-h-full">
         <div className="flex min-h-screen min-w-0 flex-col md:flex-row">
           <Nav order={navOrder} />
+          <DraftSync />
           <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
         </div>
       </body>

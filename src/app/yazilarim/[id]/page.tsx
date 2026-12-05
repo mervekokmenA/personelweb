@@ -18,7 +18,7 @@ export default async function YaziDetayPage({ params }: { params: Promise<{ id: 
       <Link href="/yazilarim" className="inline-flex w-fit items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft size={14} /> Yazılarım
       </Link>
-      <WritingEditor id={w.id} initialTitle={w.title} initialContent={w.content} initialPageSize={w.pageSize} initialGoalType={w.goalType} initialGoalValue={w.goalValue} initialNote={w.note} />
+      <WritingEditor id={w.id} initialTitle={w.title} initialContent={w.content} initialPageSize={w.pageSize} initialGoalType={w.goalType} initialGoalValue={w.goalValue} initialNote={w.note} initialUpdatedAt={w.updatedAt.toISOString()} />
     </div>
   );
 }

@@ -40,11 +40,21 @@ export interface SaveInput {
 }
 
 /** Yazıyı kaydeder (elle veya 5 dakikalık otomatik kayıt). Kayıt zamanını döndürür. */
-export async function saveWriting(id: string, input: SaveInput): Promise<{ ok: boolean; at?: string; error?: string }> {
+export async function saveWriting(
+  id: string,
+  input: SaveInput,
+  /** Yerel taslak gönderilirken: sunucudaki sürüm bundan yeniyse üzerine yazılmaz (conflict). */
+  baseUpdatedAt?: string,
+): Promise<{ ok: boolean; at?: string; error?: string; conflict?: boolean; gone?: boolean }> {
   if (!ID.test(id)) return { ok: false, error: "Geçersiz kimlik" };
   if (typeof input.content !== "string" || input.content.length > MAX_CONTENT) return { ok: false, error: "Yazı çok büyük" };
   const pageSize = PAGE_SIZES.some((p) => p.id === input.pageSize) ? input.pageSize : "A4";
   try {
+    if (baseUpdatedAt) {
+      const cur = await prisma.writing.findUnique({ where: { id }, select: { updatedAt: true } });
+      if (!cur) return { ok: false, gone: true, error: "Yazı bulunamadı" };
+      if (cur.updatedAt.getTime() > new Date(baseUpdatedAt).getTime()) return { ok: false, conflict: true, error: "Sunucuda daha yeni bir sürüm var" };
+    }
     const w = await prisma.writing.update({
       where: { id },
       data: {

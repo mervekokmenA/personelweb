@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -9,7 +9,8 @@ import {
   ChevronDown, StickyNote, Save, Download, Bold, Italic, Underline as UnderlineIcon, Strikethrough, Heading1, Heading2, Heading3,
   List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, AlignJustify, Undo2, Redo2, Minus, FileText, Printer, FileType,
 } from "lucide-react";
-import { saveWriting } from "@/app/yazilarim/actions";
+import { saveWriting, type SaveInput } from "@/app/yazilarim/actions";
+import { activeEditors, clearDraft, isNetworkError, loadDraft, saveDraft, type Draft } from "@/lib/writing-drafts";
 import {
   GOAL_LABELS, GOAL_TYPES, PAGE_SIZES, buildDocumentHtml, countSentences, countWords, pageContentPx, pageSizeOf, safeFileName, MAX_CONTENT_CHARS, CONTENT_WARN_RATIO } from "@/lib/writing";
 
@@ -23,6 +24,8 @@ interface Props {
   initialGoalType: string;
   initialGoalValue: number;
   initialNote: string;
+  /** Sunucudaki son kayıt zamanı (ISO): yerel taslağın güncel olup olmadığını anlamak için */
+  initialUpdatedAt: string;
 }
 
 function download(name: string, mime: string, data: string) {
@@ -68,7 +71,7 @@ function ToolBtn({ label, active, onClick, children, disabled }: { label: string
   );
 }
 
-export function WritingEditor({ id, initialTitle, initialContent, initialPageSize, initialGoalType, initialGoalValue, initialNote }: Props) {
+export function WritingEditor({ id, initialTitle, initialContent, initialPageSize, initialGoalType, initialGoalValue, initialNote, initialUpdatedAt }: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [pageSize, setPageSize] = useState(pageSizeOf(initialPageSize).id);
   const [stats, setStats] = useState({ pages: 1, words: 0, sentences: 0, chars: 0 });
@@ -92,6 +95,15 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   const dirtyRef = useRef(false);
   const editVersion = useRef(0); // her düzenlemede artar; kayıt sürerken yazılan değişiklik "kaydedildi" sayılmasın
   const savingRef = useRef(false);
+  const [offline, setOffline] = useState(false); // son kayıt bağlantı yüzünden gitmedi; bağlantı gelince otomatik denenir
+  const [conflictDraft, setConflictDraft] = useState<Draft | null>(null); // sunucuda daha yeni sürüm varken bulunan yerel taslak
+  const baseRef = useRef(initialUpdatedAt); // bilinen son sunucu sürümü
+  const draftOkRef = useRef(true); // son değişiklik yerel taslağa yazıldı mı
+  const draftAtRef = useRef(0);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchRef = useRef<() => void>(() => {});
+  const restoreRef = useRef<(ed: Editor) => void>(() => {});
+  const saveRef = useRef<(auto?: boolean) => Promise<void>>(async () => {});
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -103,11 +115,10 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     content: initialContent,
     editorProps: { attributes: { class: "yz-prose yz-surface", "aria-label": "Yazı alanı" } },
     onUpdate: () => {
-      editVersion.current++;
-      dirtyRef.current = true;
-      setDirty(true);
+      touchRef.current();
       measure();
     },
+    onCreate: ({ editor: ed }) => restoreRef.current(ed),
   });
 
   /** Sayım: metinden kelime/cümle; sayfa: aynı yazı tipiyle, seçili sayfa genişliğinde gizli bir kopyanın yüksekliğinden. */
@@ -127,6 +138,32 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
   }, [editor]);
 
   useEffect(() => { latest.current = { title, pageSize, stats, goalType, goalValue, note }; }, [title, pageSize, stats, goalType, goalValue, note]);
+
+  const buildInput = useCallback((): SaveInput | null => {
+    if (!editor) return null;
+    const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv, note: nt } = latest.current;
+    return { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences, goalType: gt, goalValue: parseInt(gv, 10) || 0, note: nt };
+  }, [editor]);
+
+  /** Değişiklikleri hemen tarayıcıya yedekler (internet gitse / sekme kapansa kaybolmasın). */
+  const writeDraft = useCallback(() => {
+    const input = buildInput();
+    if (!input) return;
+    const at = Date.now();
+    draftOkRef.current = saveDraft(id, { input, baseUpdatedAt: baseRef.current, at });
+    draftAtRef.current = at;
+  }, [buildInput, id]);
+
+  /** Her düzenlemede çağrılır: kirli işaretler, yerel taslağı kısa gecikmeyle yazar. */
+  const touch = useCallback(() => {
+    editVersion.current++;
+    dirtyRef.current = true;
+    draftOkRef.current = false;
+    setDirty(true);
+    if (draftTimer.current) clearTimeout(draftTimer.current);
+    draftTimer.current = setTimeout(writeDraft, 800);
+  }, [writeDraft]);
+  useEffect(() => { touchRef.current = touch; }, [touch]);
 
   // Hedef: sayaç ve tamamlanınca bildirim (yalnızca "ulaşılmadı → ulaşıldı" geçişinde; sayfa açılışında tekrar göstermez)
   const goalNum = Math.max(0, parseInt(goalValue, 10) || 0);
@@ -160,25 +197,84 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
       setTimeout(() => setMessage(null), 5000);
       return;
     }
+    const input = buildInput();
+    if (!input) return;
     savingRef.current = true;
     const versionAtStart = editVersion.current;
     setSaving(true);
-    const { title: t, pageSize: ps, stats: s, goalType: gt, goalValue: gv, note: nt } = latest.current;
-    const res = await saveWriting(id, { title: t, content: editor.getHTML(), pageSize: ps, pages: s.pages, words: s.words, sentences: s.sentences, goalType: gt, goalValue: parseInt(gv, 10) || 0, note: nt });
-    savingRef.current = false;
+    let res: Awaited<ReturnType<typeof saveWriting>> | null = null;
+    try {
+      res = await saveWriting(id, input);
+    } catch (e) {
+      // Sunucuya ulaşılamadı (çevrimdışı vb.): yazı kaybolmasın, yerel taslakta kalsın, bağlantı gelince tekrar denenir
+      if (isNetworkError(e)) res = null;
+      else res = { ok: false, error: "Kaydedilemedi" };
+    }
+    savingRef.current = false; // her durumda bırak: aksi halde bağlantı gelse de bir daha kaydedilemezdi
     setSaving(false);
-    if (res.ok) {
+    if (res === null) {
+      if (draftTimer.current) clearTimeout(draftTimer.current);
+      writeDraft();
+      setOffline(true);
+      setMessage(draftOkRef.current ? "Bağlantı yok: yazın bu cihazda saklandı, bağlantı gelince otomatik kaydedilecek" : "Bağlantı yok ve yerel yedek alınamadı. Sekmeyi kapatma, bağlantı gelince tekrar kaydet");
+    } else if (res.ok) {
       // Kayıt sürerken yazmaya devam edildiyse değişiklikler henüz kaydedilmedi: kirli kalsın, sonraki kayıtta gider
       const editedMeanwhile = editVersion.current !== versionAtStart;
       dirtyRef.current = editedMeanwhile;
       setDirty(editedMeanwhile);
+      setOffline(false);
+      if (res.at) baseRef.current = res.at;
+      if (!editedMeanwhile) { if (draftTimer.current) clearTimeout(draftTimer.current); clearDraft(id); draftOkRef.current = true; }
       setSavedAt(new Date(res.at ?? Date.now()));
       setMessage(auto ? "Otomatik kaydedildi" : "Kaydedildi");
     } else {
       setMessage(res.error ?? "Kaydedilemedi");
     }
-    setTimeout(() => setMessage(null), 3500);
-  }, [editor, id]);
+    setTimeout(() => setMessage(null), res === null ? 6000 : 3500);
+  }, [editor, id, buildInput, writeDraft]);
+  useEffect(() => { saveRef.current = save; }, [save]);
+
+  /** Yerel taslağı editöre yükler (sayfa açılışında ya da "taslağı yükle" ile). */
+  const applyDraft = useCallback((ed: Editor, d: Draft) => {
+    ed.commands.setContent(d.input.content);
+    setTitle(d.input.title);
+    setPageSize(pageSizeOf(d.input.pageSize).id);
+    setGoalType(GOAL_TYPES.includes(d.input.goalType) ? d.input.goalType : "");
+    setGoalValue(d.input.goalValue > 0 ? String(d.input.goalValue) : "");
+    setNote(d.input.note ?? "");
+    if ((d.input.note ?? "").trim()) setNoteOpen(true);
+    latest.current = { ...latest.current, title: d.input.title, pageSize: pageSizeOf(d.input.pageSize).id, goalType: d.input.goalType, goalValue: String(d.input.goalValue || ""), note: d.input.note ?? "" };
+    touch();
+    measure();
+  }, [touch, measure]);
+
+  // Editör kurulunca: bu cihazda kaydedilmemiş taslak varsa geri yükle (sunucuda daha yeni sürüm varsa üzerine yazmadan sor)
+  useEffect(() => {
+    restoreRef.current = (ed: Editor) => {
+      const d = loadDraft(id);
+      if (!d) return;
+      if (Date.parse(initialUpdatedAt) > Date.parse(d.baseUpdatedAt)) { setConflictDraft(d); return; }
+      applyDraft(ed, d);
+      setMessage("Kaydedilmemiş yerel taslağın geri yüklendi, kaydediliyor…");
+      setTimeout(() => { if (navigator.onLine !== false) void saveRef.current(true); else setOffline(true); }, 400);
+    };
+  }, [id, initialUpdatedAt, applyDraft]);
+
+  // Açık editör: arka plan senkronu bu yazıya dokunmasın
+  useEffect(() => {
+    activeEditors.add(id);
+    return () => { activeEditors.delete(id); if (draftTimer.current) { clearTimeout(draftTimer.current); } };
+  }, [id]);
+
+  // Bağlantı gelince bekleyen değişikliği hemen gönder; çevrimdışıyken 15 sn'de bir dene
+  useEffect(() => {
+    const onOnline = () => { if (dirtyRef.current) void save(true); };
+    const onOffline = () => setOffline(true);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    const t = offline ? setInterval(() => { if (dirtyRef.current) void save(true); }, 15_000) : null;
+    return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); if (t) clearInterval(t); };
+  }, [save, offline]);
 
   // 5 dakikada bir otomatik kayıt (yalnızca değişiklik varsa)
   useEffect(() => {
@@ -191,7 +287,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); void save(false); }
     };
-    const onUnload = (e: BeforeUnloadEvent) => { if (dirtyRef.current) { e.preventDefault(); e.returnValue = ""; } };
+    const onUnload = (e: BeforeUnloadEvent) => { if (dirtyRef.current && !draftOkRef.current) { e.preventDefault(); e.returnValue = ""; } }; // yerel yedek alındıysa kaybolmaz, sorma
     window.addEventListener("keydown", onKey);
     window.addEventListener("beforeunload", onUnload);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("beforeunload", onUnload); };
@@ -222,7 +318,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
       )}
       <input
         value={title}
-        onChange={(e) => { setTitle(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
+        onChange={(e) => { setTitle(e.target.value); touch(); }}
         placeholder="Başlık"
         aria-label="Yazı başlığı"
         maxLength={200}
@@ -234,7 +330,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           Sayfa boyutu
           <select
             value={pageSize}
-            onChange={(e) => { setPageSize(e.target.value); latest.current.pageSize = e.target.value; editVersion.current++; dirtyRef.current = true; setDirty(true); }}
+            onChange={(e) => { setPageSize(e.target.value); latest.current.pageSize = e.target.value; touch(); }}
             className="bg-transparent text-sm font-medium text-foreground outline-none"
           >
             {PAGE_SIZES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -253,6 +349,15 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <span className="text-lg font-semibold leading-none text-foreground" aria-live="polite">{stats.words}</span>
         </div>
       </div>
+      {conflictDraft && editor && (
+        <div role="alert" className="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p>Bu yazının sunucuda daha yeni bir sürümü var, ama bu cihazda internet yokken yazdığın kaydedilmemiş bir taslak da duruyor.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => { applyDraft(editor, conflictDraft); setConflictDraft(null); }} className="rounded-lg bg-black px-3 py-1 text-xs font-medium text-white">Taslağı yükle (sunucudakinin üzerine yazılır)</button>
+            <button type="button" onClick={() => { clearDraft(id); setConflictDraft(null); }} className="rounded-lg border border-black/20 px-3 py-1 text-xs">Taslağı sil</button>
+          </div>
+        </div>
+      )}
       <div className="rounded-xl border border-black/10 bg-white">
         <button
           type="button"
@@ -270,7 +375,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <textarea
             id="yazi-notu"
             value={note}
-            onChange={(e) => { setNote(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
+            onChange={(e) => { setNote(e.target.value); touch(); }}
             maxLength={2000}
             rows={3}
             placeholder="Bu yazı için kısa not (kaynak, yapılacaklar, hatırlatma…)"
@@ -287,14 +392,14 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           min={0}
           inputMode="numeric"
           value={goalValue}
-          onChange={(e) => { setGoalValue(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
+          onChange={(e) => { setGoalValue(e.target.value); touch(); }}
           placeholder="örn. 70"
           aria-label="Hedef sayısı"
           className="w-24 rounded-lg border border-black/10 bg-transparent px-2 py-1 text-sm outline-none focus:border-black/40"
         />
         <select
           value={goalType}
-          onChange={(e) => { setGoalType(e.target.value); editVersion.current++; dirtyRef.current = true; setDirty(true); }}
+          onChange={(e) => { setGoalType(e.target.value); touch(); }}
           aria-label="Hedef türü"
           className="rounded-lg border border-black/10 bg-transparent px-2 py-1 text-sm outline-none"
         >
@@ -367,7 +472,7 @@ export function WritingEditor({ id, initialTitle, initialContent, initialPageSiz
           <ToolBtn label="İki yana yasla" active={editor?.isActive({ textAlign: "justify" })} onClick={() => editor?.chain().focus().setTextAlign("justify").run()}><AlignJustify size={16} /></ToolBtn>
 
           <span className="ml-auto pr-2 text-xs text-muted" role="status">
-            {message ?? (saving ? "Kaydediliyor…" : dirty ? "Kaydedilmemiş değişiklik · her 5 dakikada otomatik kayıt" : savedAt ? `Kaydedildi ${savedAt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : "Değişiklik yok · her 5 dakikada otomatik kayıt")}
+            {message ?? (saving ? "Kaydediliyor…" : offline && dirty ? "Çevrimdışı · değişiklikler bu cihazda saklanıyor, bağlantı gelince kaydedilecek" : dirty ? "Kaydedilmemiş değişiklik · her 5 dakikada otomatik kayıt" : savedAt ? `Kaydedildi ${savedAt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : "Değişiklik yok · her 5 dakikada otomatik kayıt")}
           </span>
         </div>
 

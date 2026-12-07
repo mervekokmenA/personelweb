@@ -1,5 +1,6 @@
 "use server";
 
+import { oneOfOrNull } from "@/lib/validation";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
@@ -36,18 +37,18 @@ export async function updateContentIdeaNotes(formData: FormData) {
 
 export async function deleteContentIdea(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.contentIdea.delete({ where: { id } });
+  await prisma.contentIdea.deleteMany({ where: { id } });
   revalidatePath("/icerik");
 }
 
 function ideaFilter(formData: FormData) {
   const q = String(formData.get("q") ?? "").trim();
   const category = String(formData.get("category") ?? "");
-  const status = String(formData.get("status") ?? "");
+  const status = oneOfOrNull(formData.get("status"), ["NOT_STARTED", "IN_PROGRESS", "DONE"] as const);
   return {
     ...(q ? { title: { contains: q, mode: "insensitive" as const } } : {}),
     ...(category ? { category } : {}),
-    ...(status ? { status: status as "NOT_STARTED" | "IN_PROGRESS" | "DONE" } : {}),
+    ...(status ? { status } : {}),
   };
 }
 
@@ -134,6 +135,6 @@ export async function addContentTranscript(formData: FormData) {
 
 export async function deleteContentTranscript(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.contentTranscript.delete({ where: { id } });
+  await prisma.contentTranscript.deleteMany({ where: { id } });
   revalidatePath("/icerik");
 }

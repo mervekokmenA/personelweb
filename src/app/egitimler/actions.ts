@@ -3,20 +3,20 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { clampText, isId, oneOf, oneOfOrNull, optText, safeHttpUrl } from "@/lib/validation";
+
+const TYPES = ["FREE", "PAID"] as const;
+const STATUSES = ["PLANNED", "ONGOING", "COMPLETED", "PAUSED"] as const;
 
 export async function addTraining(formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim();
+  const name = clampText(formData.get("name"), 200);
   if (!name) return;
-  const provider = String(formData.get("provider") ?? "").trim() || null;
-  const url = String(formData.get("url") ?? "").trim() || null;
-  const type = String(formData.get("type") ?? "FREE") as "FREE" | "PAID";
-  const category = String(formData.get("category") ?? "").trim() || null;
-  const status = String(formData.get("status") ?? "PLANNED") as
-    | "PLANNED"
-    | "ONGOING"
-    | "COMPLETED"
-    | "PAUSED";
-  const description = String(formData.get("description") ?? "").trim() || null;
+  const provider = optText(formData.get("provider"), 200);
+  const url = safeHttpUrl(formData.get("url"));
+  const type = oneOf(formData.get("type"), TYPES, "FREE");
+  const category = optText(formData.get("category"), 100);
+  const status = oneOf(formData.get("status"), STATUSES, "PLANNED");
+  const description = optText(formData.get("description"), 5000);
 
   const count = await prisma.training.count();
   await prisma.training.create({
@@ -27,19 +27,15 @@ export async function addTraining(formData: FormData) {
 
 export async function updateTraining(formData: FormData) {
   const id = String(formData.get("id"));
-  const name = String(formData.get("name") ?? "").trim();
-  const provider = String(formData.get("provider") ?? "").trim() || null;
-  const url = String(formData.get("url") ?? "").trim() || null;
-  const type = String(formData.get("type") ?? "FREE") as "FREE" | "PAID";
-  const category = String(formData.get("category") ?? "").trim() || null;
-  const status = String(formData.get("status") ?? "PLANNED") as
-    | "PLANNED"
-    | "ONGOING"
-    | "COMPLETED"
-    | "PAUSED";
-  const description = String(formData.get("description") ?? "").trim() || null;
-  const paymentInfo = String(formData.get("paymentInfo") ?? "").trim() || null;
-  const instructor = String(formData.get("instructor") ?? "").trim() || null;
+  const name = clampText(formData.get("name"), 200);
+  const provider = optText(formData.get("provider"), 200);
+  const url = safeHttpUrl(formData.get("url"));
+  const type = oneOf(formData.get("type"), TYPES, "FREE");
+  const category = optText(formData.get("category"), 100);
+  const status = oneOf(formData.get("status"), STATUSES, "PLANNED");
+  const description = optText(formData.get("description"), 5000);
+  const paymentInfo = optText(formData.get("paymentInfo"), 1000);
+  const instructor = optText(formData.get("instructor"), 200);
 
   await prisma.training.update({
     where: { id },
@@ -51,7 +47,7 @@ export async function updateTraining(formData: FormData) {
 
 export async function deleteTraining(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.training.delete({ where: { id } });
+  await prisma.training.deleteMany({ where: { id } });
   revalidatePath("/egitimler");
   redirect("/egitimler");
 }
@@ -76,7 +72,7 @@ export async function addTrainingNote(formData: FormData) {
 export async function deleteTrainingNote(formData: FormData) {
   const id = String(formData.get("id"));
   const trainingId = String(formData.get("trainingId"));
-  await prisma.trainingNote.delete({ where: { id } });
+  await prisma.trainingNote.deleteMany({ where: { id } });
   revalidatePath(`/egitimler/${trainingId}`);
 }
 
@@ -84,14 +80,14 @@ export async function deleteTrainingNote(formData: FormData) {
 export async function deleteFilteredTrainings(formData: FormData) {
   const q = String(formData.get("q") ?? "").trim();
   const category = String(formData.get("category") ?? "");
-  const status = String(formData.get("status") ?? "");
-  const type = String(formData.get("type") ?? "");
+  const status = oneOfOrNull(formData.get("status"), STATUSES);
+  const type = oneOfOrNull(formData.get("type"), TYPES);
   await prisma.training.deleteMany({
     where: {
       ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
       ...(category ? { category } : {}),
-      ...(status ? { status: status as "PLANNED" | "ONGOING" | "COMPLETED" | "PAUSED" } : {}),
-      ...(type ? { type: type as "FREE" | "PAID" } : {}),
+      ...(status ? { status } : {}),
+      ...(type ? { type } : {}),
     },
   });
   revalidatePath("/egitimler");

@@ -22,7 +22,7 @@ export async function logReadingPages(formData: FormData) {
 
 export async function deleteReadingLog(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.readingLog.delete({ where: { id } });
+  await prisma.readingLog.deleteMany({ where: { id } });
   revalidatePath("/");
   revalidatePath("/kitap-okuma");
 }

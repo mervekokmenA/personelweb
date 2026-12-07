@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { dayKey } from "@/lib/date";
 import { revalidatePath } from "next/cache";
+import { intIn, numIn } from "@/lib/validation";
 
 function revalidateDay() {
   revalidatePath("/gunluk");
@@ -35,7 +36,7 @@ export async function toggleTimeBlock(formData: FormData) {
 
 export async function deleteTimeBlock(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.timeBlock.delete({ where: { id } });
+  await prisma.timeBlock.deleteMany({ where: { id } });
   revalidateDay();
 }
 
@@ -77,7 +78,7 @@ export async function toggleTodo(formData: FormData) {
 
 export async function deleteTodo(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.todoItem.delete({ where: { id } });
+  await prisma.todoItem.deleteMany({ where: { id } });
   revalidateDay();
 }
 
@@ -93,7 +94,7 @@ export async function addJournalNote(formData: FormData) {
 
 export async function deleteJournalNote(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.journalNote.delete({ where: { id } });
+  await prisma.journalNote.deleteMany({ where: { id } });
   revalidateDay();
 }
 
@@ -124,7 +125,7 @@ export async function updateFocusArea(formData: FormData) {
 
 export async function deleteFocusArea(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.focusArea.delete({ where: { id } });
+  await prisma.focusArea.deleteMany({ where: { id } });
   revalidatePath("/parametreler");
   revalidatePath("/gunluk");
 }
@@ -151,8 +152,7 @@ export async function toggleFocusAreaItem(formData: FormData) {
 export async function addRoutineTemplate(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim() || null;
-  const intervalDaysRaw = parseInt(String(formData.get("intervalDays") ?? ""), 10);
-  const intervalDays = Number.isFinite(intervalDaysRaw) && intervalDaysRaw > 0 ? intervalDaysRaw : 1;
+  const intervalDays = intIn(formData.get("intervalDays"), 1, 3650) ?? 1;
   if (!title) return;
   const count = await prisma.routineTemplate.count();
   await prisma.routineTemplate.create({ data: { title, description, intervalDays, order: count } });
@@ -164,8 +164,7 @@ export async function updateRoutineTemplate(formData: FormData) {
   const id = String(formData.get("id"));
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim() || null;
-  const intervalDaysRaw = parseInt(String(formData.get("intervalDays") ?? ""), 10);
-  const intervalDays = Number.isFinite(intervalDaysRaw) && intervalDaysRaw > 0 ? intervalDaysRaw : 1;
+  const intervalDays = intIn(formData.get("intervalDays"), 1, 3650) ?? 1;
   await prisma.routineTemplate.update({ where: { id }, data: { title, description, intervalDays } });
   revalidatePath("/parametreler");
   revalidatePath("/gunluk");
@@ -194,7 +193,7 @@ export async function toggleRoutineTrackCompletion(formData: FormData) {
 
 export async function deleteRoutineTemplate(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.routineTemplate.delete({ where: { id } });
+  await prisma.routineTemplate.deleteMany({ where: { id } });
   revalidatePath("/parametreler");
   revalidatePath("/gunluk");
 }
@@ -205,8 +204,8 @@ export async function deleteRoutineTemplate(formData: FormData) {
 export async function addGeneralTask(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const unit = String(formData.get("unit") ?? "HOURS") === "PAGES" ? "PAGES" : "HOURS";
-  const targetAmount = parseFloat(String(formData.get("targetAmount") ?? "").replace(",", "."));
-  if (!title || !Number.isFinite(targetAmount) || targetAmount <= 0) return;
+  const targetAmount = numIn(formData.get("targetAmount"), 0.01, 1_000_000);
+  if (!title || targetAmount === null) return;
   const count = await prisma.generalTask.count();
   await prisma.generalTask.create({ data: { title, unit, targetAmount, order: count } });
   revalidatePath("/parametreler");
@@ -216,8 +215,8 @@ export async function addGeneralTask(formData: FormData) {
 export async function logGeneralTaskAmount(formData: FormData) {
   const taskId = String(formData.get("taskId"));
   const date = String(formData.get("date"));
-  const amount = parseFloat(String(formData.get("amount") ?? "").replace(",", "."));
-  if (!date || !Number.isFinite(amount) || amount < 0) return;
+  const amount = numIn(formData.get("amount"), 0, 1_000_000);
+  if (!date || amount === null) return;
   const dKey = dayKey(date);
 
   await prisma.generalTaskLog.upsert({
@@ -256,7 +255,7 @@ export async function completeGeneralTask(formData: FormData) {
 
 export async function deleteGeneralTask(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.generalTask.delete({ where: { id } });
+  await prisma.generalTask.deleteMany({ where: { id } });
   revalidatePath("/parametreler");
   revalidateDay();
 }

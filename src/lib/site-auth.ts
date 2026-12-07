@@ -13,19 +13,33 @@ async function hmacHex(key: string, msg: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Parolaya bağlı oturum belirteci (parola değişince eski çerezler geçersiz olur). */
-export async function sessionToken(): Promise<string> {
-  return hmacHex(process.env.SITE_PASSWORD ?? "", "kisisel-panel-oturum-v1");
+/** Sabit zamanlı karşılaştırma (aynı uzunlukta hex metinler). */
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
-export async function isAuthenticated(cookieValue: string | undefined): Promise<boolean> {
+/**
+ * Oturum belirteci: `v2.<bitişZamanı>.<imza>`. İmza parolaya bağlıdır (parola değişince eski çerezler geçersiz olur)
+ * ve bitiş zamanını kapsar; sunucu süresi dolmuş belirteci, çerez saklansa bile kabul etmez.
+ */
+export async function sessionToken(now = Date.now()): Promise<string> {
+  const exp = now + AUTH_MAX_AGE * 1000;
+  const sig = await hmacHex(process.env.SITE_PASSWORD ?? "", `kisisel-panel-oturum-v2.${exp}`);
+  return `v2.${exp}.${sig}`;
+}
+
+export async function isAuthenticated(cookieValue: string | undefined, now = Date.now()): Promise<boolean> {
   if (!authEnabled()) return true;
-  if (!cookieValue) return false;
-  const expected = await sessionToken();
-  if (cookieValue.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= cookieValue.charCodeAt(i) ^ expected.charCodeAt(i);
-  return diff === 0;
+  if (!cookieValue || cookieValue.length > 200) return false;
+  const [ver, expRaw, sig] = cookieValue.split(".");
+  if (ver !== "v2" || !/^\d{10,16}$/.test(expRaw ?? "") || !sig) return false;
+  const exp = Number(expRaw);
+  if (!(exp > now) || exp > now + (AUTH_MAX_AGE + 60) * 1000) return false; // süresi dolmuş ya da uydurma uzak tarih
+  const expected = await hmacHex(process.env.SITE_PASSWORD ?? "", `kisisel-panel-oturum-v2.${exp}`);
+  return safeEqual(sig, expected);
 }
 
 /** Zamanlamaya dayanıklı parola karşılaştırması (uzunluk farkı da sızmasın diye özetler karşılaştırılır). */

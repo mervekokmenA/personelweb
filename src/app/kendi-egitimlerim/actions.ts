@@ -142,7 +142,7 @@ export async function restoreLesson(formData: FormData) {
   if (!existing) return;
   const { hidden: _hidden, ...rest } = (existing.data ?? {}) as Record<string, unknown>;
   void _hidden;
-  if (Object.keys(rest).length === 0) await prisma.learningEdit.delete({ where: { key } });
+  if (Object.keys(rest).length === 0) await prisma.learningEdit.deleteMany({ where: { key } });
   else await prisma.learningEdit.update({ where: { key }, data: { data: rest as object } });
   revalidatePath(BASE, "layout");
 }
@@ -266,7 +266,7 @@ export async function toggleBookmark(formData: FormData) {
   if (!/^[A-Za-z0-9-]+$/.test(lessonId)) return;
   const key = `bookmark:${moduleId}/${lessonId}`;
   const existing = await prisma.learningEdit.findUnique({ where: { key } });
-  if (existing) await prisma.learningEdit.delete({ where: { key } });
+  if (existing) await prisma.learningEdit.deleteMany({ where: { key } });
   else await prisma.learningEdit.create({ data: { key, data: {} } });
   revalidatePath(BASE, "layout");
 }

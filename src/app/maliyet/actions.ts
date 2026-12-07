@@ -37,7 +37,7 @@ export async function updateProduct(formData: FormData) {
 
 export async function deleteProduct(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.costProduct.delete({ where: { id } });
+  await prisma.costProduct.deleteMany({ where: { id } });
   revalidatePath("/maliyet");
 }
 
@@ -96,7 +96,7 @@ export async function updateCostItem(formData: FormData) {
 export async function deleteCostItem(formData: FormData) {
   const id = String(formData.get("id"));
   const productId = String(formData.get("productId"));
-  await prisma.costItem.delete({ where: { id } });
+  await prisma.costItem.deleteMany({ where: { id } });
   revalidatePath(`/maliyet/${productId}`);
   revalidatePath("/maliyet");
 }

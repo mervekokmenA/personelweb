@@ -3,23 +3,16 @@
 import { prisma } from "@/lib/prisma";
 import { dayKey, todayKey } from "@/lib/date";
 import { revalidatePath } from "next/cache";
+import { clampText, intIn, oneOf } from "@/lib/validation";
 
 export async function addHabit(formData: FormData) {
-  const title = String(formData.get("title") ?? "").trim();
+  const title = clampText(formData.get("title"), 200);
   if (!title) return;
-  const frequency = String(formData.get("frequency") ?? "MONTHLY") as
-    | "DAILY"
-    | "WEEKLY"
-    | "MONTHLY"
-    | "CUSTOM";
+  const frequency = oneOf(formData.get("frequency"), ["DAILY", "WEEKLY", "MONTHLY", "CUSTOM"] as const, "MONTHLY");
   const indefinite = formData.get("indefinite") === "on";
   const totalPeriodsRaw = String(formData.get("totalPeriods") ?? "").trim();
-  const totalPeriods = !indefinite && totalPeriodsRaw ? parseInt(totalPeriodsRaw, 10) : null;
-  const customIntervalDaysRaw = parseInt(String(formData.get("customIntervalDays") ?? ""), 10);
-  const customIntervalDays =
-    frequency === "CUSTOM" && Number.isFinite(customIntervalDaysRaw) && customIntervalDaysRaw > 0
-      ? customIntervalDaysRaw
-      : null;
+  const totalPeriods = !indefinite && totalPeriodsRaw ? intIn(totalPeriodsRaw, 1, 36500) : null;
+  const customIntervalDays = frequency === "CUSTOM" ? intIn(formData.get("customIntervalDays"), 1, 3650) : null;
 
   const count = await prisma.habit.count();
   await prisma.habit.create({
@@ -53,7 +46,7 @@ export async function toggleHabitDay(formData: FormData) {
 
 export async function deleteHabit(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.habit.delete({ where: { id } });
+  await prisma.habit.deleteMany({ where: { id } });
   revalidatePath("/aliskanliklar");
 }
 

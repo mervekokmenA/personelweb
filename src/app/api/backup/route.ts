@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
  * Neon dışında ayrı bir yedekleme mekanizması yok — bu route, kullanıcının
  * kendi verisini istediği an dışa alabilmesi için var.
  */
-export async function GET() {
+async function buildBackup() {
   if (!hasDatabaseUrl) {
     return new Response(JSON.stringify({ error: "Veritabanı bağlı değil." }), {
       status: 503,
@@ -120,6 +120,20 @@ export async function GET() {
     headers: {
       "Content-Type": "application/json",
       "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+export async function GET() {
+  try {
+    return await buildBackup();
+  } catch (e) {
+    console.error("[yedek] oluşturulamadı", e instanceof Error ? e.message : e);
+    return new Response(JSON.stringify({ error: "Yedek şu an oluşturulamadı." }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
 }

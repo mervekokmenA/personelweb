@@ -3,10 +3,11 @@
 import { prisma } from "@/lib/prisma";
 import { todayKey } from "@/lib/date";
 import { revalidatePath } from "next/cache";
+import { intIn } from "@/lib/validation";
 
 export async function updateReadingTarget(formData: FormData) {
-  const dailyReadingPageTarget = parseInt(String(formData.get("dailyReadingPageTarget")), 10);
-  if (!Number.isFinite(dailyReadingPageTarget) || dailyReadingPageTarget < 1) return;
+  const dailyReadingPageTarget = intIn(formData.get("dailyReadingPageTarget"), 1, 10000);
+  if (dailyReadingPageTarget === null) return;
 
   await prisma.appSettings.upsert({
     where: { id: "singleton" },

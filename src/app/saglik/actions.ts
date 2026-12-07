@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { intIn, numIn } from "@/lib/validation";
 
 function toDate(value: string): Date {
   return new Date(value + "T00:00:00.000Z");
@@ -24,7 +25,7 @@ export async function addPeriod(formData: FormData) {
 
 export async function deletePeriod(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.periodEntry.delete({ where: { id } });
+  await prisma.periodEntry.deleteMany({ where: { id } });
   revalidatePath("/saglik");
 }
 
@@ -39,50 +40,50 @@ export async function addLaserSession(formData: FormData) {
 
 export async function deleteLaserSession(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.laserSession.delete({ where: { id } });
+  await prisma.laserSession.deleteMany({ where: { id } });
   revalidatePath("/saglik");
 }
 
 export async function addWeightEntry(formData: FormData) {
   const date = String(formData.get("date") ?? "");
-  const weightKg = parseFloat(String(formData.get("weightKg") ?? "").replace(",", "."));
+  const weightKg = numIn(formData.get("weightKg"), 20, 500);
   const notes = String(formData.get("notes") ?? "").trim() || null;
-  if (!date || !Number.isFinite(weightKg)) return;
+  if (!date || weightKg === null) return;
   await prisma.weightEntry.create({ data: { date: toDate(date), weightKg, notes } });
   revalidatePath("/saglik");
 }
 
 export async function deleteWeightEntry(formData: FormData) {
   const id = String(formData.get("id"));
-  await prisma.weightEntry.delete({ where: { id } });
+  await prisma.weightEntry.deleteMany({ where: { id } });
   revalidatePath("/saglik");
 }
 
 export async function updateHealthSettings(formData: FormData) {
-  const avgCycleLengthDays = parseInt(String(formData.get("avgCycleLengthDays")), 10);
-  const avgPeriodLengthDays = parseInt(String(formData.get("avgPeriodLengthDays")), 10);
-  const laserIntervalDays = parseInt(String(formData.get("laserIntervalDays")), 10);
+  const avgCycleLengthDays = intIn(formData.get("avgCycleLengthDays"), 15, 120);
+  const avgPeriodLengthDays = intIn(formData.get("avgPeriodLengthDays"), 1, 30);
+  const laserIntervalDays = intIn(formData.get("laserIntervalDays"), 7, 365);
   const heightCmRaw = String(formData.get("heightCm") ?? "").replace(",", ".");
   const targetWeightKgRaw = String(formData.get("targetWeightKg") ?? "").replace(",", ".");
-  const heightCm = heightCmRaw ? parseFloat(heightCmRaw) : null;
-  const targetWeightKg = targetWeightKgRaw ? parseFloat(targetWeightKgRaw) : null;
+  const heightCm = heightCmRaw ? numIn(heightCmRaw, 80, 260) : null;
+  const targetWeightKg = targetWeightKgRaw ? numIn(targetWeightKgRaw, 20, 500) : null;
 
   await prisma.appSettings.upsert({
     where: { id: "singleton" },
     update: {
-      ...(Number.isFinite(avgCycleLengthDays) ? { avgCycleLengthDays } : {}),
-      ...(Number.isFinite(avgPeriodLengthDays) ? { avgPeriodLengthDays } : {}),
-      ...(Number.isFinite(laserIntervalDays) ? { laserIntervalDays } : {}),
-      heightCm: heightCm !== null && Number.isFinite(heightCm) ? heightCm : null,
-      targetWeightKg: targetWeightKg !== null && Number.isFinite(targetWeightKg) ? targetWeightKg : null,
+      ...(avgCycleLengthDays !== null ? { avgCycleLengthDays } : {}),
+      ...(avgPeriodLengthDays !== null ? { avgPeriodLengthDays } : {}),
+      ...(laserIntervalDays !== null ? { laserIntervalDays } : {}),
+      heightCm,
+      targetWeightKg,
     },
     create: {
       id: "singleton",
-      avgCycleLengthDays: Number.isFinite(avgCycleLengthDays) ? avgCycleLengthDays : 28,
-      avgPeriodLengthDays: Number.isFinite(avgPeriodLengthDays) ? avgPeriodLengthDays : 5,
-      laserIntervalDays: Number.isFinite(laserIntervalDays) ? laserIntervalDays : 42,
-      heightCm: heightCm !== null && Number.isFinite(heightCm) ? heightCm : null,
-      targetWeightKg: targetWeightKg !== null && Number.isFinite(targetWeightKg) ? targetWeightKg : null,
+      avgCycleLengthDays: avgCycleLengthDays ?? 28,
+      avgPeriodLengthDays: avgPeriodLengthDays ?? 5,
+      laserIntervalDays: laserIntervalDays ?? 42,
+      heightCm,
+      targetWeightKg,
     },
   });
   revalidatePath("/saglik");

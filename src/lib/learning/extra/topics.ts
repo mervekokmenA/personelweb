@@ -11,6 +11,12 @@ export interface ExtraTopic {
 
 export const EXTRA_TOPICS: ExtraTopic[] = [
   {
+    id: "mulakat",
+    title: "Teknik Mülakat Hazırlığı",
+    description: "Mülakatlarda sorulan temel yazılım konuları: anlatım, etkileşimli sorular, konu denemeleri ve karma deneme.",
+    moduleIds: ["ek-mulakat-yazilim-temelleri"],
+  },
+  {
     id: "okultizm",
     title: "Okültizm ve Maji",
     description: "Ritüel büyücülük, Kabala, Tarot ve okült gelenek kitapları — kaynak okuma ve eleştirel bağlam odaklı.",

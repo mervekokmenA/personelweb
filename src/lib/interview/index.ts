@@ -41,3 +41,11 @@ export function topicQuestionCount(t: InterviewTopic): number {
 export function flatQuestions(t: InterviewTopic): { key: string; categoryId: string; categoryTitle: string; q: InterviewQuestion }[] {
   return t.categories.flatMap((c) => c.questions.map((q) => ({ key: staticKey(t.id, q.id), categoryId: c.id, categoryTitle: c.title, q })));
 }
+
+/**
+ * Soru-cevap programının ders sistemindeki anlatımlı karşılığı: konu → modül kimliği.
+ * Anlatım + etkileşimli sorular + konu denemeleri + karma deneme orada; soru-cevap kartları burada.
+ */
+export const INTERVIEW_LEARN_MODULES: Record<string, { moduleId: string; finalUnitId: string }> = {
+  "yazilim-temelleri": { moduleId: "ek-mulakat-yazilim-temelleri", finalUnitId: "m6" },
+};

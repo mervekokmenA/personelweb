@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Briefcase, CalendarClock, CheckCircle2 } from "lucide-react";
-import { INTERVIEW_TOPICS, staticKey, topicQuestionCount } from "@/lib/interview";
+import { INTERVIEW_LEARN_MODULES, INTERVIEW_TOPICS, staticKey, topicQuestionCount } from "@/lib/interview";
 import { loadInterviewState } from "@/lib/interview/server";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +56,13 @@ export default async function MulakatPage() {
               <div className="mt-auto flex flex-col gap-2">
                 <div className="ag-progress"><span style={{ width: `${pct}%` }} /></div>
                 <p className="text-xs ag-muted"><strong className="text-[var(--ag-ink)]">%{pct}</strong> · {known}/{total} biliniyor · {review} tekrar{custom > 0 ? ` · ${custom} kendi sorun` : ""}</p>
+                {INTERVIEW_LEARN_MODULES[t.id] && (
+                  <ol className="flex flex-col gap-1.5 rounded-xl bg-white/60 p-3 text-sm">
+                    <li><Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[t.id].moduleId}`} className="font-medium underline">1 · Anlatım ve alıştırmalar</Link> <span className="ag-muted">— her konu için ders, etkileşimli sorular, kodlu alıştırma</span></li>
+                    <li><Link href={`/kendi-egitimlerim/mulakat/${t.id}`} className="font-medium underline">2 · Soru-cevap çalışması</Link> <span className="ag-muted">— sözlü anlatma, kart modu, notlar</span></li>
+                    <li><Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[t.id].moduleId}/test/${INTERVIEW_LEARN_MODULES[t.id].finalUnitId}`} className="font-medium underline">3 · Soru çöz: karma deneme</Link> <span className="ag-muted">— en sonda pekiştir (konu denemeleri ders sayfalarında)</span></li>
+                  </ol>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Link href={`/kendi-egitimlerim/mulakat/${t.id}`} className="ag-btn ag-btn-dark">Çalış</Link>
                   <Link href={`/kendi-egitimlerim/mulakat/${t.id}?mod=kart`} className="ag-btn ag-btn-outline">Kart modu</Link>

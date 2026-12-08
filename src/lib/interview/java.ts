@@ -105,5 +105,33 @@ Mendix nesnelerine **Mendix Java API** ile erişilir: ¦IContext¦ (oturum/işle
 `Mendix **Log** (logger) ile mesaj yaz; Studio Pro'dan **Eclipse için dağıtım** yapıp **uzaktan hata ayıklama (remote debug)** ile adım adım ilerle; hataları anlamlı **exception** mesajıyla microflow'a taşı ve microflow'da **error handling** ile ele al.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 2, "HashMap'e aynı anahtarla iki kez değer eklersek ne olur? Null anahtar olur mu?",
+`Aynı anahtarla ikinci ¦put¦ **eski değeri ezer** (ve **eski değeri döndürür**); anahtar tekrar etmez. **HashMap bir adet null anahtara** ve birden çok null değere izin verir (**Hashtable/ConcurrentHashMap** vermez).`),
+        Q("sik-2", 3, "Nesneyi HashMap'e koydum ama sonra bulamıyorum. Neden olabilir?",
+`1. **equals/hashCode override edilmemiş** (veya tutarsız): aynı içerikli nesne farklı kovaya düşer.
+2. **Anahtar nesne değiştirilmiş**: hashCode'u değişince eski kovada aranamaz → anahtarlar **immutable** olmalı (String, Integer gibi).
+3. hashCode **rastgele/değişken** alanlara bağlı.
+Çözüm: equals+hashCode'u **sabit alanlarla** birlikte yaz; anahtar olarak değişmez nesne kullan.`),
+        Q("sik-3", 2, "String pool nedir? new String(\"a\") ile \"a\" farkı nedir?",
+`**String pool**, aynı değerli string literal'lerin **tek kopyada** tutulduğu bellek alanıdır. ¦"a" == "a"¦ → **true** (aynı havuz nesnesi); ¦new String("a") == "a"¦ → **false** (yeni nesne). İçerik karşılaştırması için **equals**; ¦intern()¦ havuzdaki kopyayı döndürür.`),
+        Q("sik-4", 2, "Java 8'den sonra gelen modern özellikler nelerdir?",
+`**var** (10, yerel tür çıkarımı), **switch ifadeleri** (14), **text block** (15), **record** (16, değişmez veri sınıfı), **instanceof pattern matching** (16), **sealed class** (17), **virtual thread** (21, hafif iş parçacığı). Kullandığın sürümü ve **LTS** olanı (8, 11, 17, 21) bil.`),
+        Q("sik-5", 2, "Checked exception'ı ne zaman kullanırsınız?",
+`**Çağıranın makul şekilde kurtarabileceği** hatalar için (dosya yok, ağ hatası → yeniden dene/alternatif); programlama hataları (null, geçersiz argüman) için **unchecked** (RuntimeException). Gereksiz yere her şeyi checked yapmak kodu şişirir.`),
+        Q("sik-6", 2, "Özel (custom) exception nasıl yazılır?",
+`Uygun sınıftan (**Exception** ya da **RuntimeException**) türeyip anlamlı mesaj ve (gerekirse) **neden (cause)** verirsin:
+¦¦¦java
+public class YetersizBakiyeException extends Exception {
+    public YetersizBakiyeException(String mesaj) { super(mesaj); }
+    public YetersizBakiyeException(String mesaj, Throwable neden) { super(mesaj, neden); }
+}
+¦¦¦
+Fırlatırken: ¦throw new YetersizBakiyeException("Bakiye yetersiz");¦`),
+      ],
+    },
   ],
 };

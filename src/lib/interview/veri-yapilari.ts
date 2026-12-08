@@ -176,5 +176,48 @@ function palindrom(s) {
 `**Set** ile tekrarları kaldır: ¦[...new Set(dizi)]¦ (**O(n)**). En sık eleman: **Map/nesne ile sayım** (frekans tablosu) ve en büyüğü seçme (**O(n)**). Sıralayarak çözmek **O(n log n)**'dir.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 1, "Veri yapısı nedir? Neden önemlidir? Hangi türleri vardır?",
+`Veriyi **verimli saklama, erişme ve değiştirme** düzenidir. Seçim, işlemlerin **hızını ve bellek kullanımını** belirler. Türler: **doğrusal** (dizi, bağlı liste, yığın, kuyruk), **doğrusal olmayan** (ağaç, graf, heap), **hash tabloları**.`),
+        Q("sik-2", 2, "Dizi/string problemlerinde two pointers ve sliding window kalıpları nedir?",
+`- **Two pointers**: İki işaretçiyi **baştan-sondan** ya da **aynı yönde** ilerletmek (palindrom, sıralı dizide toplam bulma).
+- **Sliding window**: Sabit/değişken uzunlukta **pencereyi kaydırarak** her seferinde sıfırdan hesaplamamak.
+¦¦¦js
+// Boyutu k olan alt dizinin en büyük toplamı: O(n)
+function enBuyukToplam(a, k) {
+  let pencere = a.slice(0, k).reduce((x, y) => x + y, 0), en = pencere;
+  for (let i = k; i < a.length; i++) {
+    pencere += a[i] - a[i - k];   // yeni gireni ekle, çıkanı düş
+    en = Math.max(en, pencere);
+  }
+  return en;
+}
+¦¦¦`),
+        Q("sik-3", 1, "FizzBuzz'ı yazın.",
+`3'e bölünürse **Fizz**, 5'e bölünürse **Buzz**, ikisine de bölünürse **FizzBuzz**, aksi halde sayı. **Önce 15 (ikisi) kontrolü** yapılır.
+¦¦¦js
+for (let i = 1; i <= 100; i++) {
+  console.log(i % 15 === 0 ? "FizzBuzz" : i % 3 === 0 ? "Fizz" : i % 5 === 0 ? "Buzz" : i);
+}
+¦¦¦`),
+        Q("sik-4", 2, "Fibonacci'yi verimli nasıl hesaplarsınız?",
+`Saf özyineleme **O(2ⁿ)**'dir (aynı alt problemler tekrar hesaplanır). **Döngü** ile **O(n)** zaman, **O(1)** bellek:
+¦¦¦js
+function fib(n) {
+  let a = 0, b = 1;
+  for (let i = 0; i < n; i++) [a, b] = [b, a + b];
+  return a;
+}
+¦¦¦
+Alternatif: **memoization (dinamik programlama)**.`),
+        Q("sik-5", 3, "Böl-fethet algoritmalarının karmaşıklığı nasıl bulunur? (T(n) = 2T(n/2) + n)",
+`Her adımda problem **iki yarıya** bölünür (2T(n/2)) ve **birleştirme/ayırma** O(n) sürer. **Seviye sayısı log n**, her seviyede toplam iş **n** → **O(n log n)** (merge sort). Tek yarıya inen + sabit iş (**T(n) = T(n/2) + 1**) → **O(log n)** (ikili arama). Genel kural için **master teoremi** bilinir.`),
+        Q("sik-6", 3, "Karşılaştırmasız sıralamalar (counting/radix sort) nedir? Ne zaman kullanılır?",
+`Elemanları karşılaştırmak yerine **değer aralığını/basamakları** kullanır. **Counting sort**: küçük tamsayı aralığında **O(n + k)**. **Radix sort**: basamak basamak sıralama, **O(d·(n + k))**. Karşılaştırma tabanlı sıralamaların alt sınırı **O(n log n)**'dir; bunlar bu sınırı **veri kısıtlarıyla** aşar.`),
+      ],
+    },
   ],
 };

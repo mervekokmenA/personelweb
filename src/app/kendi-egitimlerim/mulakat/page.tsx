@@ -74,7 +74,7 @@ export default async function MulakatPage() {
         <p className="ag-muted">
           Her konudaki <strong>&quot;İnternette sık sorulanlar&quot;</strong> kategorisi, birden çok hazırlık sayfasında tekrar eden sorulardan derlendi
           (Mendix: igmguru, MindMajix, ACTE, JavaInUse; iş analizi: Simplilearn, TestGorilla, Guru99, DataCamp, Internshala, Robert Half;
-          JavaScript/React/OOP: DEV Community, Simplilearn, DataCamp ve benzeri). Cevapları kendi cümlelerimle yazdım; sayfaları birebir kopyalamadım.
+          JavaScript, React, OOP, Java, SDLC ve veri yapıları: DEV Community, Simplilearn, DataCamp, InterviewBit, GUVI ve benzeri hazırlık sayfaları). Cevapları kendi cümlelerimle yazdım; sayfaları birebir kopyalamadım.
           Bu sayfalar <strong>resmî kaynak değil</strong>, genel hazırlık içeriğidir: kritik ayrıntıları Mendix dokümantasyonuyla karşılaştır.
           Gerçek aday deneyimi sayfalarına (Glassdoor, Kariyer.net) erişilemediği için o kaynaklardan soru eklenmedi.
         </p>

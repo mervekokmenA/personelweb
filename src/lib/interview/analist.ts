@@ -2,6 +2,7 @@ import { Q, type InterviewTopic } from "./types";
 
 export const analist: InterviewTopic = {
   id: "analist",
+  group: "Mendix ve analistlik",
   title: "İş Analisti",
   description: "Gereksinim yönetimi, süreç modelleme, user story, Agile/Scrum, test/UAT, paydaş yönetimi ve analistin Mendix projesindeki rolü.",
   categories: [

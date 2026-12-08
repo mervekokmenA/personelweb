@@ -10,6 +10,7 @@ const PLAN = [
   { min: 20, title: "İş analisti çekirdeği", text: "Gereksinim türleri, user story + kabul kriteri, MoSCoW, BPMN, UAT. Bir user story'yi sesli yazmayı dene." },
   { min: 15, title: "Senaryo soruları", text: "Mendix → 'Senaryo / vaka soruları'. Sipariş modelini kâğıda çiz ve sesli anlat." },
   { min: 10, title: "SQL ve API hızlı tekrar", text: "JOIN türleri, WHERE/HAVING, HTTP kodları, REST–SOAP." },
+  { min: 20, title: "Yazılım temelleri (arkadaş notlarından)", text: "OOP–polimorfizm, SDLC, JavaScript–TypeScript farkı, React nedir, map/filter, event loop (tek iş parçacığı), sıralama algoritmaları ve ağaç/heap. Her konuda 'Temel' seviyeli soruları kart modunda geç." },
   { min: 15, title: "Kendini tanıt + STAR", text: "60-90 saniyelik tanıtımını sesli prova et; 2 STAR hikâyesi hazırla. Mülakatçıya soracağın 2 soruyu seç." },
 ];
 
@@ -23,6 +24,7 @@ export default async function MulakatPage() {
     const review = keys.filter((k) => state.progress[k]?.status === "review").length;
     return { t, total: topicQuestionCount(t) + customKeys.length, known, review, custom: customKeys.length };
   });
+  const groups = [...new Set(topics.map((t) => t.t.group))].map((title) => ({ title, items: topics.filter((t) => t.t.group === title) }));
   const totalMin = PLAN.reduce((n, p) => n + p.min, 0);
 
   return (
@@ -38,8 +40,11 @@ export default async function MulakatPage() {
         {state.degraded && <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Veritabanına şu an ulaşılamıyor: sorular açılır ama ilerleme kaydedilmeyebilir.</p>}
       </header>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {topics.map(({ t, total, known, review, custom }) => {
+      {groups.map((group) => (
+        <section key={group.title} className="flex flex-col gap-3" aria-label={group.title}>
+          <h2 className="text-lg font-medium">{group.title}</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+        {group.items.map(({ t, total, known, review, custom }) => {
           const pct = total ? Math.round((known / total) * 100) : 0;
           return (
             <div key={t.id} className="ag-stat min-h-[13rem]">
@@ -60,7 +65,9 @@ export default async function MulakatPage() {
             </div>
           );
         })}
-      </div>
+          </div>
+        </section>
+      ))}
 
       <section className="ag-panel flex flex-col gap-3">
         <h2 className="flex items-center gap-2 font-medium"><CalendarClock size={16} /> Bu akşam için ~{totalMin} dakikalık çalışma planı</h2>

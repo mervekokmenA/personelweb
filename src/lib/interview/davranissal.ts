@@ -2,6 +2,7 @@ import { Q, type InterviewTopic } from "./types";
 
 export const davranissal: InterviewTopic = {
   id: "davranissal",
+  group: "Mendix ve analistlik",
   title: "Kendini Tanıt ve Davranışsal",
   description: "Kendini tanıtma, STAR yöntemi, 'bilmiyorum' denince ne yapılır, mülakatçıya sorulacaklar. Kendi cümlelerinle doldur.",
   categories: [

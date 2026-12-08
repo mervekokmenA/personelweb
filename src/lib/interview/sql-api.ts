@@ -2,6 +2,7 @@ import { Q, type InterviewTopic } from "./types";
 
 export const sqlApi: InterviewTopic = {
   id: "sql-api",
+  group: "Mendix ve analistlik",
   title: "SQL, Veri ve API",
   description: "Analistlik ve low-code mülakatlarında sık çıkan SQL, veri modelleme, REST/JSON ve entegrasyon temelleri.",
   categories: [

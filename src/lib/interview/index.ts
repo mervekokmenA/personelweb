@@ -1,4 +1,9 @@
 import { analist } from "./analist";
+import { java } from "./java";
+import { javascript } from "./javascript";
+import { oopSdlc } from "./oop-sdlc";
+import { react } from "./react";
+import { veriYapilari } from "./veri-yapilari";
 import { davranissal } from "./davranissal";
 import { mendix } from "./mendix";
 import { sqlApi } from "./sql-api";
@@ -18,7 +23,7 @@ function normalize(topic: InterviewTopic): InterviewTopic {
   };
 }
 
-export const INTERVIEW_TOPICS: InterviewTopic[] = [mendix, analist, sqlApi, davranissal].map(normalize);
+export const INTERVIEW_TOPICS: InterviewTopic[] = [mendix, analist, sqlApi, davranissal, oopSdlc, javascript, react, java, veriYapilari].map(normalize);
 
 export const getInterviewTopic = (id: string) => INTERVIEW_TOPICS.find((t) => t.id === id);
 

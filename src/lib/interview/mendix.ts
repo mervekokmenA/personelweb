@@ -2,6 +2,7 @@ import { Q, type InterviewTopic } from "./types";
 
 export const mendix: InterviewTopic = {
   id: "mendix",
+  group: "Mendix ve analistlik",
   title: "Mendix (Low-Code)",
   description: "Platform, veri modeli, microflow/nanoflow/workflow, sayfalar, güvenlik, entegrasyon, performans, dağıtım ve senaryo soruları.",
   categories: [
@@ -315,6 +316,48 @@ Takımda **ortak standart** ve code review uygulanır.`),
 - **Metrikler**: CPU, bellek, istek süresi, oturum sayısı (Developer Portal / APM araçları).
 - **Alarm** tanımı (hata oranı, yanıt süresi).
 - Sorun anında önce **log + zaman damgası** ile ilgili isteği bul; sonra yerelde yeniden üret.`),
+      ],
+    },
+    {
+      id: "java-js",
+      title: "Java ve JavaScript aksiyonları",
+      questions: [
+        Q("java-js-1", 2, "Mendix'te Java action ve JavaScript action ne zaman yazılır?",
+`- **Java action** (sunucu): Microflow'dan çağrılır; kütüphane kullanımı, ağır işlem, standart aksiyonlarla yapılamayan iş. **Mendix Java API** (**IContext**, **IMendixObject**, **Core**) ile nesnelere erişir.
+- **JavaScript action** (istemci): Nanoflow'dan çağrılır; tarayıcı/cihaz API'leri ve istemci mantığı. **Promise** döndürür (asenkron).
+Kural: **Önce standart aksiyon ve Marketplace modülü**, yoksa özel kod; bakım ve yükseltme maliyetini unutma.`,
+"Bu soru Mendix mülakatlarında gelebilir. Java için 'JVM, koleksiyonlar, exception', JavaScript için 'closure, async, event loop' bilgin de sorulabilir; ilgili konulara bak."),
+        Q("java-js-2", 3, "Java action ile bir Mendix nesnesinin niteliğini nasıl güncellersiniz? (kavramsal)",
+`Java action parametresi olarak gelen **IMendixObject** üzerinde ¦setValue(context, "Nitelik", değer)¦ çağrılır, ardından **Core.commit(context, nesne)** ile kalıcı hale getirilir. Hata durumunda anlamlı bir **exception** fırlatılır; microflow'da bu hata **error handling** ile yakalanır. Toplu işlemde nesneleri **liste halinde** commit et.`),
+        Q("java-js-3", 3, "JavaScript action'da asenkron işlem nasıl yazılır?",
+`JavaScript action'lar **Promise** döndürür; ¦async/await¦ kullanılabilir. Nanoflow, action **bitene kadar bekler**. Hatada **reject/throw** ile nanoflow'daki hata dalına düşülür.
+¦¦¦js
+export async function KonumuAl() {
+  const pos = await new Promise((res, rej) =>
+    navigator.geolocation.getCurrentPosition(res, rej));
+  return pos.coords.latitude + "," + pos.coords.longitude;
+}
+¦¦¦`),
+      ],
+    },
+    {
+      id: "nanoflow-native",
+      title: "Nanoflow ve native mobil",
+      questions: [
+        Q("nanoflow-native-1", 2, "Mendix native mobil uygulama nedir? Web / PWA'dan farkı?",
+`**Native mobil** uygulama **React Native** tabanlı olarak çalışır; cihazın **native özelliklerine** (kamera, konum, bildirim, biyometrik giriş) erişir ve mağazaya (App Store / Google Play) yüklenir. **Web/PWA** ise tarayıcıda çalışır, daha sınırlı cihaz erişimi vardır. Native uygulamada **mantık nanoflow ile** yazılır.
+Geliştirme sırasında uygulamayı hızlı denemek için **Make It Native** test uygulaması, mağaza paketi için **native derleme (build)** süreci kullanılır.`),
+        Q("nanoflow-native-2", 2, "Native mobil uygulamada neden microflow yerine nanoflow kullanılır?",
+`Nanoflow **cihazda (istemcide)** çalışır: **sunucuya gitmeden** anında yanıt verir, **çevrimdışı** çalışabilir ve cihaz özelliklerine (JavaScript action / native aksiyonlar) erişebilir. Microflow ise sunucuda çalışır, çevrimdışıyken kullanılamaz.`),
+        Q("nanoflow-native-3", 3, "Çevrimdışı (offline-first) uygulama mantığı nasıl çalışır? Senkronizasyon?",
+`Çevrimdışı profilde veriler cihazdaki **yerel veritabanında** tutulur. Kullanıcı çevrimdışıyken **yerel verilerle** çalışır; bağlantı gelince **senkronizasyon** ile değişiklikler sunucuya gönderilir, sunucudaki güncellemeler alınır.
+Tasarım noktaları: **hangi veri cihaza inecek** (boyut), **çakışma yönetimi** (aynı kayıt iki yerde değişti), **senkronizasyon hataları**, **yetki** ve güvenlik (cihaz kaybolursa).`),
+        Q("nanoflow-native-4", 2, "Nanoflow'larda yapılamayanlar / sınırlar nelerdir?",
+`Nanoflow'da **Java action**, sunucuya özgü bazı aksiyonlar kullanılamaz; **transaction/rollback** davranışı microflow'dan farklıdır (istemci tarafı). Veritabanı işlemleri **runtime üzerinden** yapılır. Güvenlik gerektiren ve yetki kontrolü isteyen iş kuralları **microflow'da (sunucuda)** tutulmalıdır; istemci mantığına **güvenilmez**.`),
+        Q("nanoflow-native-5", 2, "Native mobil uygulamada cihaz özellikleri (kamera, konum, bildirim) nasıl kullanılır?",
+`Nanoflow'da hazır **native aksiyonlar** ve Marketplace/**Native Mobile Resources** modülü aksiyonları (konum alma, kamera, bildirim, biyometrik doğrulama, dosya) kullanılır; gerekirse **JavaScript action** yazılır. Kullanıcıdan **izin (permission)** istenir; reddedilirse ele alınmalıdır.`),
+        Q("nanoflow-native-6", 2, "Native mobil uygulamada sayfa ve widget'lar web'den nasıl farklıdır?",
+`Native sayfalar için **native widget'lar** kullanılır (web widget'ları native'de çalışmaz); stil **web CSS** yerine **native tema/stil özellikleri** ile yapılır. Sayfa **profili** (native) seçilerek tasarlanır.`),
       ],
     },
     {

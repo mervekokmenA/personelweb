@@ -38,7 +38,9 @@ test("soru anahtarı doğrulaması", () => {
   assert.equal(customIdOf("mendix/domain-1"), null);
 });
 
-test("içerik hacmi: dört konu, en az 100 soru", () => {
-  assert.equal(INTERVIEW_TOPICS.length, 4);
-  assert.ok(INTERVIEW_TOPICS.reduce((n, t) => n + topicQuestionCount(t), 0) >= 100);
+test("içerik hacmi: dokuz konu, en az 250 soru; konu kimlikleri DB kısıtına uyar", () => {
+  assert.equal(INTERVIEW_TOPICS.length, 9);
+  assert.ok(INTERVIEW_TOPICS.reduce((n, t) => n + topicQuestionCount(t), 0) >= 250);
+  for (const t of INTERVIEW_TOPICS) assert.match(t.id, /^[a-z0-9-]{1,40}$/); // CustomInterviewQuestion_topic_check ile aynı
+  assert.equal(new Set(INTERVIEW_TOPICS.map((t) => t.id)).size, INTERVIEW_TOPICS.length);
 });

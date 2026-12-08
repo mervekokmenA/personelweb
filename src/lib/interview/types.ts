@@ -18,6 +18,8 @@ export interface InterviewCategory {
 
 export interface InterviewTopic {
   id: string;
+  /** Özet sayfasında konuları gruplamak için başlık. */
+  group: string;
   title: string;
   description: string;
   categories: InterviewCategory[];

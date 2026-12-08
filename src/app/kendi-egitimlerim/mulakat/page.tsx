@@ -69,6 +69,17 @@ export default async function MulakatPage() {
         </section>
       ))}
 
+      <section className="ag-panel flex flex-col gap-2 text-sm" aria-label="Kaynaklar">
+        <h2 className="font-medium">Sorular nereden derlendi?</h2>
+        <p className="ag-muted">
+          Her konudaki <strong>&quot;İnternette sık sorulanlar&quot;</strong> kategorisi, birden çok hazırlık sayfasında tekrar eden sorulardan derlendi
+          (Mendix: igmguru, MindMajix, ACTE, JavaInUse; iş analizi: Simplilearn, TestGorilla, Guru99, DataCamp, Internshala, Robert Half;
+          JavaScript/React/OOP: DEV Community, Simplilearn, DataCamp ve benzeri). Cevapları kendi cümlelerimle yazdım; sayfaları birebir kopyalamadım.
+          Bu sayfalar <strong>resmî kaynak değil</strong>, genel hazırlık içeriğidir: kritik ayrıntıları Mendix dokümantasyonuyla karşılaştır.
+          Gerçek aday deneyimi sayfalarına (Glassdoor, Kariyer.net) erişilemediği için o kaynaklardan soru eklenmedi.
+        </p>
+      </section>
+
       <section className="ag-panel flex flex-col gap-3">
         <h2 className="flex items-center gap-2 font-medium"><CalendarClock size={16} /> Bu akşam için ~{totalMin} dakikalık çalışma planı</h2>
         <ol className="flex flex-col gap-2 text-sm">

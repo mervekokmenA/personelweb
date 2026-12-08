@@ -411,5 +411,55 @@ Uzun süren ve insan adımlı süreç → **workflow** tercih edilir.`),
 - Sayfa ve microflow erişimi de **rol bazlı** kapat; test et (farklı birimden kullanıcıyla).`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 1, "Mendix Cloud nedir? Hangi imkanları sağlar?",
+`**Mendix Cloud**, Mendix'in sunduğu **yönetilen barındırma** hizmetidir: uygulamanı tek tıkla **ortamlara** (test, kabul, üretim) dağıtırsın; **yedekleme, izleme, loglar, ölçekleme** ve yüksek erişilebilirlik hizmetin parçasıdır. Altyapıyı (sunucu, veritabanı, ağ) sen yönetmezsin.
+Alternatif: kendi bulutuna / sunucularına (Kubernetes, Azure, AWS, SAP BTP, on-premise) dağıtmak.`),
+        Q("sik-2", 1, "Mendix'in rakipleri kimlerdir? Mendix'i nasıl konumlandırırsınız?",
+`Low-code alanında: **OutSystems**, **Appian**, **Microsoft Power Apps**, **Salesforce**, **ServiceNow** gibi platformlar.
+Mendix'in öne çıkan yönleri: **kurumsal ölçekte** geliştirme, **güçlü model tabanlı** yaklaşım, **Java/JavaScript/React** ile genişletilebilirlik, çoklu bulut desteği ve **Siemens** altında yaygın kurumsal kullanım. Dürüst ol: Seçim ihtiyaca, mevcut ekosisteme ve lisansa bağlıdır.`),
+        Q("sik-3", 2, "Mendix uygulamaları nasıl ölçeklenir? Yatay ve dikey ölçekleme?",
+`- **Dikey**: Uygulama örneğine daha fazla **CPU/bellek** vermek.
+- **Yatay**: Aynı uygulamanın **birden çok örneğini** yük dengeleyici arkasında çalıştırmak (Mendix Cloud'da ve Kubernetes'te desteklenir).
+Ölçeklenebilir tasarım için: **sorguları verimli yaz** (XPath, index, sayfalama), **oturumda/bellekte gereksiz büyük veri tutma**, uzun işleri **arka planda** (task queue) çalıştır, yavaş entegrasyonları izole et. Veritabanı çoğu zaman ilk darboğazdır.`),
+        Q("sik-4", 2, "Performansı artırmak için hangi yöntemleri kullanırsınız?",
+`**Verimli XPath** ve doğru **index**, gereksiz **retrieve**'lerden kaçınma, **sayfalama/limit**, **non-persistable** entity'ler ile gereksiz veritabanı yazımını azaltma, **toplu commit**, **asenkron** (arka plan) microflow'lar, sayfada gereksiz widget/iç içe liste olmaması, **calculated attribute**'lardan kaçınma ve **ölçüm** (log, metrik, profil).`),
+        Q("sik-5", 2, "Microflow'da döngü (loop) nasıl çalışır? Break ve continue?",
+`**Loop** aksiyonu bir **listedeki her nesne** için içindeki akışı çalıştırır (**iterator** nesnesi her turda geçerli öğedir). **Break event** döngüyü **hemen bitirir**, **continue event** o turu **atlayıp** sonrakine geçer. Döngü içinde **commit/retrieve** yapma (toplu işlem tercih edilir).`),
+        Q("sik-6", 2, "Microflow'dan bir workflow nasıl başlatılır? Workflow'un temel öğeleri nelerdir?",
+`Microflow'da **Call workflow** aksiyonu kullanılır: **workflow** seçilir ve **workflow context** (süreci temsil eden nesne, örn. İzinTalebi) parametre olarak verilir.
+Workflow'un temel öğeleri: **Start/End**, **User task** (kullanıcı görevi + sayfası), **Decision** (karar), **Parallel split** (paralel dallar), **Jump to** (atlama), **Call microflow** (otomatik adım), **Wait for notification**. Yardımcı aksiyonlar: **Complete task**, **Retrieve workflow data**, **Show user task page**.`),
+        Q("sik-7", 2, "Gallery/List view'da arama, filtre, sıralama ve sayfalama nasıl yapılır?",
+`Modern **Gallery** ve **Data Grid 2** widget'larında **filtre (metin, açılır liste, tarih)**, **sıralama** ve **sayfalama** hazır gelir; veri **sunucu tarafında** (XPath ile) sorgulanır, yani tüm kayıtlar tarayıcıya inmez. Eski **List view** da arama ve sıralama sunar; yeni geliştirmelerde Gallery/Data Grid 2 tercih edilir.`),
+        Q("sik-8", 2, "Studio Pro'nun ana panelleri nelerdir? (Connector, Toolbox, Properties, Errors...)",
+`- **App Explorer**: Modüller ve içindeki öğeler.
+- **Toolbox**: Sayfaya/microflow'a sürüklenecek öğeler.
+- **Properties**: Seçili öğenin özellikleri.
+- **Errors / Warnings**: Tutarlılık hataları (**Consistency errors**).
+- **Console**: Çalıştırma/derleme çıktıları.
+- **Changes**: Sürüm kontrol değişiklikleri.
+- **Connector**: Entity'yi sayfadaki bir data view/grid'e sürükleyerek **hızlıca veri bağlama**.`),
+        Q("sik-9", 2, "PWA nedir? Mendix'te neler sağlar?",
+`**Progressive Web App**: Tarayıcıda çalışan ama **uygulama gibi** davranan web uygulaması. Özellikleri: **güvenilir** (çevrimdışı/zayıf ağda çalışabilir), **yüklenebilir** (ana ekrana eklenir), **yetenekli** (bildirim vb.). Mendix'te **PWA** ayarlarıyla yüklenebilir uygulama, **çevrimdışı** kullanım ve nanoflow mantığı mümkündür; mağaza gerektirmez. Native uygulamadan farkı: cihaz özelliklerine erişimi daha sınırlıdır.`),
+        Q("sik-10", 2, "Mendix'te KVKK/GDPR gibi veri koruma gereksinimleri nasıl karşılanır?",
+`**Veri minimizasyonu** (yalnızca gerekli kişisel veri), **erişim kontrolü** (rol + entity access), **şifreleme** (iletim HTTPS, hassas alanlar için şifreleme modülü), **denetim izi (audit trail)**, **saklama süresi ve silme** (unutulma hakkı için silme/anonimleştirme microflow'ları), **açık rıza** kaydı, log'a kişisel veri yazmama ve test ortamında **maskeleme**.`),
+        Q("sik-11", 2, "Mendix'te uygulama testi ve yük testi nasıl yapılır?",
+`**Unit test** (Unit Testing modülü), **entegrasyon ve UAT**, **UI testi** (Selenium/Cypress/Playwright). **Yük/performans testi** için **JMeter** gibi araçlarla gerçekçi kullanıcı senaryoları (giriş, liste açma, kayıt) çalıştırılır; yanıt süresi, hata oranı ve **kaynak kullanımı** izlenir, darboğaz (genelde **veritabanı/XPath**) iyileştirilir.`),
+        Q("sik-12", 2, "Uygulamayı üretimde nasıl yayınlar, sürüm yükseltmeyi nasıl yönetirsiniz?",
+`**CI/CD** hattı veya Developer Portal ile **paket oluştur → test ortamına dağıt → test/UAT → üretime dağıt**. Sürüm yükseltmede: **önce kopya/test ortamında dene**, Marketplace modül uyumluluğunu ve **kullanımdan kalkan** özellikleri kontrol et, **yedek al**, geri dönüş (rollback) planı hazırla, kullanıcıya bakım penceresi duyur.`),
+        Q("sik-13", 1, "Mendix deneyiminizi anlatın. (yapı: proje → rolünüz → yaptığınız → sonuç)",
+`Hazırlan: **Hangi projede, hangi sürümde, ekibin kaç kişi** olduğu; **senin sorumluluğun** (domain model, microflow, sayfa, entegrasyon, test); **somut çıktı** (örn. 'onay sürecini 5 günden 1 güne indirdik'). Deneyimin sınırlıysa dürüstçe belirt, **öğrenme hızını ve Mendix Academy/rozet** çalışmalarını göster.`,
+"Mendix deneyimin azsa 'Rapid Developer' eğitimi, küçük bir kişisel proje veya bu uygulamadaki gibi kendi çalışmalarını anlatabilirsin."),
+        Q("sik-14", 2, "Mendix'teki gelişmeleri nasıl takip edersiniz?",
+`**Release notes**, **Mendix Community forumu**, **Mendix Academy / Learning Paths**, Mendix blog ve etkinlikleri (MxCon vb.), Marketplace yeniliklerini inceleme ve küçük deneme projeleri. Hangi kaynağı **gerçekten** takip ediyorsan onu söyle.`),
+        Q("sik-15", 2, "Zorlu bir projeyi ve nasıl aştığınızı anlatın. (Mendix bağlamında)",
+`**STAR** kullan: **Durum** (örn. yavaş çalışan liste ekranı / karmaşık yetki gereksinimi) → **Görev** → **Eylem** (log ile darboğaz bulma, XPath ve index iyileştirme, sayfalama, test) → **Sonuç** (süre %…, kullanıcı memnuniyeti). Teknik terimleri **somut** kullan.`),
+        Q("sik-16", 2, "Birden çok projeyi/talebi aynı anda nasıl yönetirsiniz?",
+`**Etki ve aciliyete göre** önceliklendir, **net beklenti** kur (neyi ne zaman teslim edebileceğini söyle), işi **küçük parçalara** böl, **blokaj**ları erken yükselt, takip aracı (Jira/Mendix Stories) ve düzenli senkron toplantıları kullan.`),
+      ],
+    },
   ],
 };

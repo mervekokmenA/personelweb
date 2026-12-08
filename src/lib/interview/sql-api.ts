@@ -127,5 +127,19 @@ Her zaman **HTTPS**; gizli anahtarı kodda değil **yapılandırmada** tut.`),
 Uzun veya hataya açık işlerde asenkron; **dayanıklılık** ve kullanıcı bekletmeme avantajı.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 2, "Clustered ve non-clustered index farkı nedir?",
+`- **Clustered index**: Tablo verisinin **fiziksel sırasını** belirler; tabloda **yalnızca bir tane** olabilir (genelde birincil anahtar). Veri index'in yaprağındadır.
+- **Non-clustered index**: Verinin **ayrı bir dizini**dir; yaprakta satırı gösteren bir **işaretçi** bulunur; birden çok olabilir.
+Aralık sorgularında clustered, farklı sütunlarla aramada non-clustered faydalıdır (veritabanına göre ayrıntılar değişir).`),
+        Q("sik-2", 2, "Yüksek trafikli bir sistem için yük testi (load testing) nasıl yapılır?",
+`Gerçekçi **kullanıcı senaryoları** belirle, **JMeter/k6/Gatling** ile artan sanal kullanıcı yükü uygula; **yanıt süresi, hata oranı, işlem/sn, CPU-bellek-veritabanı** kullanımını izle. Darboğazı bul (çoğunlukla veritabanı), düzelt, **tekrar ölç**. Üretime benzer ortamda ve gerçekçi veriyle yap.`),
+        Q("sik-3", 2, "Veri tabanında transaction ve ACID nedir?",
+`**Transaction**: Ya hep birlikte başarılı olan ya da hiç uygulanmayan işlem grubu. **ACID**: **Atomicity** (bölünmezlik), **Consistency** (tutarlılık), **Isolation** (yalıtım), **Durability** (kalıcılık). Örn. havale: bir hesaptan düşme ve diğerine ekleme **birlikte** olmalı. Mendix microflow'ları da varsayılan olarak **transaction** içinde çalışır.`),
+      ],
+    },
   ],
 };

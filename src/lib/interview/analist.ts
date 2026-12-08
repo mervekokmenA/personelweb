@@ -207,5 +207,87 @@ Fayda: hız ve iş birimi sahipliği. Risk: standartsızlık, güvenlik, gölge 
 **Yönetişim**: kullanım kuralları, şablonlar, **merkezi review**, güvenlik/veri kuralları, eğitim.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 1, "Neden sizi işe almalıyız? / Neden iş analisti olmak istiyorsunuz?",
+`**2-3 önceliğe** odaklan: ilandaki beklentiyi seç, her biri için **somut örnek** ver (analiz yaptığın süreç, yazdığın gereksinim, çözdüğün sorun). Motivasyon: farklı sorunları çözmek, **iş ve teknik ekip arasında köprü** olmak, düşük kodla hızlı değer üretmek. Şirketin ihtiyacına bağla.`),
+        Q("sik-2", 1, "İş analisti ile veri analisti arasındaki fark nedir?",
+`- **İş analisti**: "**Neyi, neden değiştirmeliyiz?**" Süreç, gereksinim, paydaş ve çözüm odaklı.
+- **Veri analisti**: "**Veri ne söylüyor?**" Veriyi temizler, sorgular, görselleştirir, içgörü çıkarır.
+İş analisti de veriyi kullanır (SQL, raporlama), ama odak **ihtiyaç ve çözüm tasarımıdır**.`),
+        Q("sik-3", 1, "Başarılı bir iş analistinin temel becerileri nelerdir?",
+`**Analitik düşünme**, **iletişim ve dinleme**, **gereksinim yazma/modelleme**, **sektör ve teknik bilgi** (SQL, API, süreç), **paydaş yönetimi**, **problem çözme**, **müzakere** ve **detaylara dikkat**. Her birine tek cümlelik **örnek** hazırla.`),
+        Q("sik-4", 1, "Bir projenin aşamaları nelerdir?",
+`**Başlatma** (hedef, kapsam, paydaşlar) → **Planlama** (kapsam, takvim, bütçe, risk) → **Yürütme** → **İzleme ve kontrol** → **Kapanış** (teslim, dersler). Analist en çok **başlatma, planlama** ve **gereksinim/test** kısımlarında yer alır.`),
+        Q("sik-5", 2, "Fizibilite çalışması nedir?",
+`Fikrin yatırım yapmadan önce **uygulanabilir olup olmadığını** değerlendirme: **teknik** (yapılabilir mi), **ekonomik** (maliyet-fayda), **operasyonel** (kullanılır mı), **yasal**, **takvim** boyutları. Sonuç: **yap / yapma / değiştirerek yap** önerisi.`),
+        Q("sik-6", 2, "Gap (boşluk) analizi nasıl yapılır?",
+`**Mevcut durum (As-Is)** ile **hedef durumu (To-Be)** karşılaştırılır; **farklar** (süreç, sistem, beceri, veri) listelenir, her biri **etki/öncelik** ile sıralanır ve **kapatma aksiyonları** belirlenir.`),
+        Q("sik-7", 2, "Kano analizi ve benchmarking nedir?",
+`- **Kano**: Özellikleri müşteri memnuniyetine etkisine göre ayırır: **temel (olmazsa memnuniyetsiz)**, **performans (arttıkça memnuniyet artar)**, **heyecan verici (beklenmeyen artı)**.
+- **Benchmarking**: Performans, süreç ve kuralları **sektördeki en iyi uygulamalarla** karşılaştırıp iyileştirme alanı bulma.`),
+        Q("sik-8", 2, "İyi bir gereksinimi ve kullanılabilirlik/kalite ölçümünü nasıl değerlendirirsiniz?",
+`Gereksinim: **net, ölçülebilir, test edilebilir, tutarlı, izlenebilir**. Kullanılabilirlik: **etkinlik** (görevi tamamlama), **verimlilik** (süre/adım), **memnuniyet**. Kalite: **hata oranı**, kabul kriterlerinin karşılanması, test otomasyonu kapsamı, hata çözüm süresi.`),
+        Q("sik-9", 2, "BRD yazarken yapılan yaygın hatalar nelerdir?",
+`**Belirsiz ifadeler**, **ihtiyaç ile çözümü karıştırmak** (nasıl yapılacağını dayatmak), **kabul kriteri yazmamak**, **izlenebilirlik olmaması**, kapsamı net çizmemek, paydaş onayını almamak, gereksinimleri **öncelik/sürüm** bilgisiyle sınıflamamak.`),
+        Q("sik-10", 2, "Use case'te alternatif akış ile istisna akışı farkı nedir? Include ve extend?",
+`- **Alternatif akış**: Hedefe **başka bir yoldan** yine ulaşılır (örn. havale yerine kartla ödeme).
+- **İstisna akışı**: Hedefe **ulaşılamaz** (örn. bakiye yetersiz → işlem iptal).
+- **Include**: Ana use case'in **her zaman** çağırdığı alt davranış (zorunlu). **Extend**: **Koşullu / isteğe bağlı** ek davranış.`),
+        Q("sik-11", 2, "İyi bir use case nasıl yazılır?",
+`Aktörü ve **amacı** belirle; **ön koşul**, **ana akış** (adım adım), **alternatif/istisna akışları**, **son koşul** ve ilgili **iş kuralları/NFR**'leri yaz; paydaşla **gözden geçirip doğrula**. Tek bir hedefe odaklı ve test edilebilir olsun.`),
+        Q("sik-12", 2, "DFD (veri akış diyagramı) nedir?",
+`Verinin **dış varlıklar, süreçler, veri depoları ve akışlar** arasında nasıl hareket ettiğini gösterir. **Bağlam diyagramı (seviye 0)** sistemi tek süreç olarak, dış dünyayla ilişkisiyle gösterir; alt seviyeler ayrıntıya iner.`),
+        Q("sik-13", 2, "SQL komut türleri nelerdir? View nedir?",
+`- **DDL** (yapı): CREATE, ALTER, DROP. **DML** (veri): INSERT, UPDATE, DELETE. **DQL**: SELECT. **DCL** (yetki): GRANT, REVOKE. **TCL** (işlem): COMMIT, ROLLBACK.
+- **View**: Sorguyla tanımlanan **sanal tablo**; karmaşık JOIN'leri gizler, **satır/sütun erişimini kısıtlar**.`),
+        Q("sik-14", 3, "Her bölgede en çok satan 3 ürünü SQL ile nasıl bulursunuz?",
+`**Pencere fonksiyonu** ile bölge içinde sırala, ilk 3'ü al:
+¦¦¦sql
+SELECT bolge, urun, toplam FROM (
+  SELECT bolge, urun, SUM(tutar) AS toplam,
+         ROW_NUMBER() OVER (PARTITION BY bolge ORDER BY SUM(tutar) DESC) AS sira
+  FROM satislar
+  GROUP BY bolge, urun
+) t
+WHERE sira <= 3;
+¦¦¦
+Beraberlik önemliyse **RANK()**/**DENSE_RANK()** kullan.`),
+        Q("sik-15", 2, "Burndown grafiği ve Agile metrikleri nelerdir? Agile'da tahmin nasıl yapılır?",
+`**Burndown**: Sprint/proje boyunca **kalan işin** zamanla azalışı. Diğer metrikler: **velocity**, **lead/cycle time**, hata çözüm süresi. Tahmin: **story point**, **planning poker**, **T-shirt boyutları**; ekip öğrendikçe tahmin gerçeğe yaklaşır.`),
+        Q("sik-16", 2, "Kara kutu (black-box) ve beyaz kutu (white-box) test farkı nedir? Analist testlere nasıl katkı verir?",
+`- **Black-box**: İç yapıyı bilmeden **girdi-çıktı davranışı** test edilir (analist/kullanıcı açısından).
+- **White-box**: **Kod yapısı** bilinerek test edilir (geliştirici).
+Analist: gereksinimi netleştirir, **test senaryolarını gözden geçirir**, UAT'yi destekler, hataları **sınıflandırır** (hata / değişiklik talebi).`),
+        Q("sik-17", 2, "Paydaş ile son kullanıcı arasındaki fark nedir? Paydaşları nasıl önceliklendirirsiniz?",
+`- **Paydaş**: Projeden etkilenen/etkileyen herkes (sponsor, yönetim, denetim, destek). **Son kullanıcı**: Ürünü **kullanan** kişi.
+- **Güç–ilgi matrisi**: Yüksek güç + yüksek ilgi → **yakından yönet**; yüksek güç + düşük ilgi → **memnun tut**; düşük güç + yüksek ilgi → **bilgilendir**; ikisi de düşük → **izle**.`),
+        Q("sik-18", 2, "Şüpheci / zor bir paydaşı nasıl ikna edersiniz?",
+`**Endişesini dinle** (gerçek itiraz ne?), önerini **onun hedeflerine** bağla, **veri veya prototip** göster, riski **pilot / aşamalı geçiş** ile düşür, küçük kazanımlarla güveni artır, ilişkiyi koru.`),
+        Q("sik-19", 2, "Hangi araçları kullanırsınız? API'yi analist neden bilmeli?",
+`Araçlar: **Excel, SQL istemcisi, Visio/Lucidchart/draw.io, Jira/Azure DevOps, Confluence, Power BI/Tableau, Postman**. İlanda geçen araçları iyi bil.
+**API**: Sistemlerin veri alışverişi/işlem tetiklemesi için sözleşmedir; analist **uç noktaları, alanları, doğrulama kurallarını ve hata kodlarını** dokümante eder.`),
+        Q("sik-20", 2, "Projenin ortasında beklenmedik bir değişiklik geldi. Ne yaptınız? (STAR)",
+`**Durum**: Beklenmedik talep/kısıt. **Eylem**: Paydaşları hızla topla, **etki analizi** (kapsam, süre, maliyet, risk), önceliklendir, planı **kayıtlı** biçimde güncelle, ekibi bilgilendir. **Sonuç**: Teslim etkilendi mi, ne öğrendin.`),
+        Q("sik-21", 2, "Sınırlı bilgiyle başladığınız bir projeyi nasıl yönettiniz? Üst yönetici belirli bir çözümü dayatırsa?",
+`- **Sınırlı bilgi**: Boşlukları **listele**, görüşme/doküman/atölye ile doldur, **varsayımları yazıp doğrulat**, erken prototiple geri bildirim al.
+- **Yönetici çözümü dayatırsa**: Aciliyeti kabul et, **istenen sonuca ve kısıtlara** dön, önerilen çözümü **kanıtla** karşılaştır (maliyet, risk), seçenekleri sun, kararı kayıt altına al.`),
+        Q("sik-22", 3, "Vaka: E-ticaret sitesinde sepet terk oranı %70. Nasıl inceleyip iyileştirirsiniz?",
+`1. **Hedef/metrik**: Terk oranı için hedef belirle.
+2. **Huniyi parçala**: Sepet → adres → ödeme → onay; **nerede** kaybediliyor?
+3. **Segmentle**: Cihaz, trafik kaynağı, yeni/mevcut müşteri, ürün kategorisi.
+4. **Neden**: Kargo ücreti sürprizi, zorunlu üyelik, ödeme hataları, yavaş sayfa (veri + kullanıcı araştırması).
+5. **Hipotez ve A/B test**: Misafir ödeme, şeffaf kargo, hatırlatma e-postası.
+6. **Ölç ve tekrarla**.`),
+        Q("sik-23", 3, "Vaka: Hastanede randevulara gelmeme oranı %30. Nasıl düşürürsünüz?",
+`Önce **nedeni anla**: veri (gün/saat/doktor/bölüm), hasta ve personel görüşmeleri. Olası çözümler: **SMS/uygulama hatırlatma**, **kolay iptal/yeniden planlama**, uygun saat seçenekleri, **fazla randevu (overbooking) politikası** (dikkatli), randevu sürecini sadeleştirme. **Başlangıç değerini** ölç, pilotla dene, izle.`),
+        Q("sik-24", 3, "Vaka: Kredi onay sürecini otomatikleştirmek istiyoruz. Nasıl yaklaşırsınız?",
+`**As-Is** süreci çıkar (BPMN), darboğaz ve manuel adımları bul, **yasal/uyum** kontrol noktalarını erkenden belirle (KVKK, BDDK vb.), **To-Be** süreci tasarla, kural motoru/otomasyon adaylarını **değer-karmaşıklık** matrisiyle seç, **istisna ve insan onayı** adımlarını koru, pilotla başla, **KPI** (süre, hata, onay oranı) izle.`),
+        Q("sik-25", 3, "Vaka: 200 mağazalı bir perakendeciye sadakat programı planlayın.",
+`**Keşif**: Mağaza ve CRM verisi, mevcut müşteri davranışı, paydaş haritası (pazarlama, mağaza, BT, finans). **Hedef/KPI**: tekrar satın alma, sepet tutarı. **Gereksinimler**: üyelik, puan kuralları, entegrasyon (kasa, e-ticaret), KVKK izni. **Önceliklendirme (MoSCoW)**, **pilot mağazalar**, ölçme, ardından **kademeli yaygınlaştırma**.`),
+      ],
+    },
   ],
 };

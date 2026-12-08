@@ -116,5 +116,27 @@ Sebep: React hook'ları **çağrı sırasına** göre eşler.`),
 `React, JSX içindeki değerleri **varsayılan olarak kaçışlar** (escape). Tehlike: **dangerouslySetInnerHTML** ile ham HTML basmak (gerekirse **sanitize** et), kullanıcıdan gelen **URL**'leri (¦javascript:¦) doğrulamadan **href**'e koymak. Token'ı **localStorage** yerine mümkünse **HttpOnly cookie**'de tut.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 2, "Reconciliation (uzlaştırma) nasıl çalışır? Neden key önemli?",
+`React eski ve yeni sanal ağacı **karşılaştırır (diffing)**:
+- **Aynı tür** eleman → mevcut DOM düğümünü **günceller**.
+- **Farklı tür** → eski alt ağacı **söküp** yenisini kurar (state kaybolur).
+- **Listelerde key** ile hangi öğenin aynı olduğunu bulur; aksi halde yanlış eşleşme ve gereksiz yeniden oluşturma olur.`),
+        Q("sik-2", 3, "useEffect neden geliştirmede iki kez çalışır? Cleanup hataları nelerdir?",
+`**StrictMode** geliştirme modunda yan etkilerdeki hataları yakalamak için efekti **bir kez çalıştırıp temizleyip tekrar çalıştırır**. Cleanup eksikse **çift abonelik/zamanlayıcı** olur. Çözüm: Cleanup'ı doğru yaz (abonelikten çık, istek iptal et ¦AbortController¦), **bağımlılık dizisini** doğru ver. Üretimde bu çift çalışma yoktur.`),
+        Q("sik-3", 3, "React Compiler varken useMemo/useCallback hâlâ gerekli mi?",
+`**React Compiler**, bileşenleri derleme zamanında analiz edip **otomatik memoization** yapabilen bir araçtır; çoğu durumda elle ¦useMemo/useCallback¦ ihtiyacını azaltır. Yine de **tüm durumları kapsamaz**, bazı yerlerde (örn. kararlı referans gerektiren efekt bağımlılıkları) elle kullanım gerekebilir. Doğru yaklaşım: **önce ölç**, sonra optimize et; kullandığın sürüm ve araç zincirini söyle.`,
+"Kesin konuşma; 'projemde derleyiciyi kullanmadım ama mantığı şu' demek dürüst ve yeterlidir."),
+        Q("sik-4", 3, "Concurrent rendering, useTransition ve Suspense nedir?",
+`React 18+ ile **render işi kesilebilir ve önceliklendirilebilir**. **useTransition** / **useDeferredValue**, bir güncellemeyi **acil değil** (örn. büyük liste filtreleme) işaretler; yazma gibi **acil** etkileşimler akıcı kalır. **Suspense**, veri/kod hazır olana kadar **yedek arayüz (fallback)** gösterir (¦lazy¦, veri çekme kütüphaneleri).`),
+        Q("sik-5", 3, "Server Components nedir? Client Component'ten farkı?",
+`**Server Component**, yalnızca **sunucuda** çalışır; tarayıcıya **JS göndermez**, doğrudan veritabanı/dosya erişebilir (Next.js App Router'da varsayılan). **State, effect, tarayıcı API'si kullanamaz**. **Client Component** (¦"use client"¦) tarayıcıda çalışır, etkileşim ve state içindir. Etkileşimli kısımlar küçük client bileşenlerinde tutulur → **daha az JS, daha hızlı yükleme**.`),
+        Q("sik-6", 2, "Lifting state up nedir? Ne zaman context ya da state kütüphanesi?",
+`Kardeş bileşenlerin ortak durumu için state'i **ortak ebeveyne taşıyıp** props ile aşağı vermek. Çok katmanlı **prop drilling** oluyorsa **Context**; karmaşık/global durumda **Zustand/Redux**; **sunucu verisi** için **TanStack Query**.`),
+      ],
+    },
   ],
 };

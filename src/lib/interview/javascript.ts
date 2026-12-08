@@ -215,5 +215,50 @@ function uzunluk(x: string | string[]) {
 - **strict**: Sıkı tip denetimini açar (**strictNullChecks, noImplicitAny** vb.); yeni projelerde **açık** olmalı.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 2, "Döngüde var ile setTimeout kullanınca neden hep aynı sayı çıkıyor? Nasıl düzeltilir?",
+`**var** fonksiyon kapsamlıdır: üç callback **aynı i değişkenini** paylaşır; çalıştıklarında döngü bitmiş ve **i = 3** olmuştur.
+¦¦¦js
+for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0); // 3, 3, 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j), 0); // 0, 1, 2
+¦¦¦
+Çözüm: **let** (her turda **yeni bağlama**) ya da callback'i bir **IIFE/closure** içinde sarmak.`,
+"Closure sorusunun en sık hâli bu; çıktıyı ve nedenini söyleyebil."),
+        Q("sik-2", 2, "İç içe diziyi düzleştirin (flatten). Ve Array.prototype.map'i kendiniz yazın (polyfill).",
+`¦¦¦js
+// Yerleşik: [1,[2,[3]]].flat(Infinity)   // [1,2,3]
+function flatten(a) {
+  return a.reduce((r, x) => r.concat(Array.isArray(x) ? flatten(x) : x), []);
+}
+
+// map polyfill
+Array.prototype.benimMap = function (fn, thisArg) {
+  const sonuc = [];
+  for (let i = 0; i < this.length; i++) sonuc.push(fn.call(thisArg, this[i], i, this));
+  return sonuc;
+};
+¦¦¦
+Mülakatta önce yerleşik çözümü söyle, sonra elle yazılışı anlat.`),
+        Q("sik-3", 2, "Veri gizleme (encapsulation) için closure nasıl kullanılır? Modül deseni?",
+`Closure ile **private** değişkenler tutulur; yalnızca döndürülen fonksiyonlar bunlara erişir:
+¦¦¦js
+function hesap(baslangic) {
+  let bakiye = baslangic;           // dışarıdan erişilemez
+  return {
+    yatir: (x) => (bakiye += x),
+    bakiye: () => bakiye,
+  };
+}
+¦¦¦
+Modern JS'te **ES modülleri** ve **#private alanlar** da aynı amaca hizmet eder.`),
+        Q("sik-4", 2, "Callback'ler, event handler'lar ve modüller (import/export, CommonJS) nedir?",
+`- **Callback**: Başka fonksiyona geçirilen, sonra çağrılan fonksiyon.
+- **Event handler**: Olay (tıklama vb.) olunca çalışan callback.
+- **Modül**: Kodu dosyalara bölme. **ES modules** (¦import/export¦, tarayıcı + modern Node) ve **CommonJS** (¦require/module.exports¦, eski Node).`),
+      ],
+    },
   ],
 };

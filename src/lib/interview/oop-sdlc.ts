@@ -129,5 +129,27 @@ Diğer türler: **sistem, kabul (UAT), regresyon, performans, güvenlik**. Amaç
 Her adımda **kim sorumlu, çıktı ne** olduğunu söyle; kendi projenden örnek ver.`),
       ],
     },
+    {
+      id: "sik",
+      title: "İnternette sık sorulanlar (çok kaynakta geçenler)",
+      questions: [
+        Q("sik-1", 2, "Gerçek bir projeden polimorfizm örneği verin. (ödeme)",
+`Tek bir **ödeme arayüzü**, farklı yöntemler (kredi kartı, havale, dijital cüzdan):
+¦¦¦ts
+interface Odeme { ode(tutar: number): string }
+class KrediKarti implements Odeme { ode(t: number) { return "Kart ile " + t; } }
+class Havale implements Odeme { ode(t: number) { return "Havale ile " + t; } }
+
+function tahsilEt(o: Odeme, tutar: number) { return o.ode(tutar); } // hangi yöntem olduğunu bilmez
+¦¦¦
+Yeni bir ödeme yöntemi eklemek **mevcut kodu değiştirmez** (Open/Closed).`),
+        Q("sik-2", 1, "Soyutlama (abstraction) ve kapsülleme (encapsulation) farkı nedir?",
+`- **Abstraction**: **Ne yaptığı** (arayüz) ön planda; **ayrıntı gizlenir** (tasarım düzeyi).
+- **Encapsulation**: **Veriyi ve davranışı bir arada tutup** erişimi kısıtlama (private alan + metot) (uygulama düzeyi).
+Soyutlama **neyi göstereceğini**, kapsülleme **nasıl koruyacağını** belirler.`),
+        Q("sik-3", 2, "Interface mi abstract class mı? Gerçek bir örnekle açıklayın.",
+`**Interface**: Birbiriyle ilgisiz sınıflara ortak yetenek (**Yazdirilabilir**, **Odenebilir**). **Abstract class**: İlgili sınıfların ortak kodunu ve durumunu paylaştığı taban (**Hayvan** → Kedi, Köpek). Karar: "**yapabilir (can-do)**" → interface; "**bir tür (is-a)** + ortak kod" → abstract class.`),
+      ],
+    },
   ],
 };

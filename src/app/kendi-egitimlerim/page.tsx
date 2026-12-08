@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Code2, Eye, Moon, Hammer, BookOpen, ArrowUpRight, Library, Search, StickyNote, Layers, XCircle } from "lucide-react";
+import { Code2, Eye, Moon, Hammer, BookOpen, ArrowUpRight, Library, Search, StickyNote, Layers, XCircle, Briefcase } from "lucide-react";
 import { hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { getAllResolvedModules } from "@/lib/learning/resolve";
@@ -8,6 +8,8 @@ import { EXTRA_TOPICS } from "@/lib/learning/extra/topics";
 import { getLearningStats } from "@/lib/learning/stats";
 import { getReviewCounts } from "@/lib/learning/review";
 import { findLesson } from "@/lib/learning";
+import { loadInterviewState } from "@/lib/interview/server";
+import { INTERVIEW_TOPICS, topicQuestionCount, staticKey } from "@/lib/interview";
 import { TempoPanel, type BookmarkItem, type WeakQuiz } from "@/components/learning/tempo-panel";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,11 @@ export default async function KendiEgitimlerimPage() {
   const [modules, progress, quizStats] = await Promise.all([getAllResolvedModules(), getProgressMap(), getQuizStats()]);
 
   const [stats, review] = await Promise.all([getLearningStats(modules, progress), getReviewCounts(modules, progress)]);
+  // Teknik mülakat hazırlık özeti (veritabanı okunamazsa kart yine görünür, sayı 0 gösterilir)
+  const interview = await loadInterviewState();
+  const ivTotal = INTERVIEW_TOPICS.reduce((n, t) => n + topicQuestionCount(t), 0);
+  const ivKnown = INTERVIEW_TOPICS.reduce((n, t) => n + t.categories.reduce((m, c) => m + c.questions.filter((q) => interview.progress[staticKey(t.id, q.id)]?.status === "known").length, 0), 0);
+  const ivPct = ivTotal ? Math.round((ivKnown / ivTotal) * 100) : 0;
   const byModule = new Map(modules.map((m) => [m.id, m]));
   const bookmarks: BookmarkItem[] = stats.bookmarks.flatMap((b) => {
     const m = byModule.get(b.moduleId);
@@ -65,6 +72,19 @@ export default async function KendiEgitimlerimPage() {
           <Link href="/kendi-egitimlerim/notlar" className="ag-btn ag-btn-outline"><StickyNote size={14} /> Notlarım</Link>
         </div>
       </header>
+
+      <Link href="/kendi-egitimlerim/mulakat" className="ag-stat group min-h-0 hover:bg-white">
+        <div className="flex items-start justify-between gap-3">
+          <span className="ag-stat-icon"><Briefcase size={18} /></span>
+          <span className="ag-icon-btn opacity-70 group-hover:opacity-100"><ArrowUpRight size={14} /></span>
+        </div>
+        <h2 className="text-xl font-medium">Teknik Mülakatlar</h2>
+        <p className="text-sm ag-muted">Mendix, İş Analisti, SQL/API ve davranışsal sorular: örnek cevaplar, kart modu, kendi notların ve kendi soruların.</p>
+        <div className="flex flex-col gap-2">
+          <div className="ag-progress"><span style={{ width: `${ivPct}%` }} /></div>
+          <span className="text-xs ag-muted"><strong className="text-[var(--ag-ink)]">%{ivPct}</strong> hazır · {ivKnown}/{ivTotal} soru biliniyor</span>
+        </div>
+      </Link>
 
       <TempoPanel stats={stats} bookmarks={bookmarks} weak={weak} />
 

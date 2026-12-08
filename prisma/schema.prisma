@@ -567,3 +567,30 @@ model Writing {
 
   @@index([updatedAt])
 }
+
+// ---------------------------------------------------------------------------
+// TEKNİK MÜLAKATLAR (hazır sorular kodda: src/lib/interview; burada çalışma durumu, notlar ve kendi sorular)
+// ---------------------------------------------------------------------------
+
+// Hazır sorular için çalışma durumu + kişisel not. questionKey = "<konu>/<soru>" (örn. "mendix/domain-1") ya da "custom:<id>".
+model InterviewProgress {
+  id          String   @id @default(cuid())
+  questionKey String   @unique
+  status      String   @default("review") // known | review  (kaydı olmayan soru = henüz çalışılmadı)
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Kullanıcının kendi eklediği mülakat soruları.
+model CustomInterviewQuestion {
+  id        String   @id @default(cuid())
+  topicId   String // mendix | analist | sql-api | davranissal
+  category  String   @default("Kendi sorularım")
+  question  String
+  answer    String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([topicId, createdAt])
+}

@@ -38,9 +38,17 @@ test("soru anahtarı doğrulaması", () => {
   assert.equal(customIdOf("mendix/domain-1"), null);
 });
 
-test("içerik hacmi: dokuz konu, en az 250 soru; konu kimlikleri DB kısıtına uyar", () => {
-  assert.equal(INTERVIEW_TOPICS.length, 9);
-  assert.ok(INTERVIEW_TOPICS.reduce((n, t) => n + topicQuestionCount(t), 0) >= 250);
+test("içerik hacmi: beş program, en az 300 soru; konu kimlikleri DB kısıtına uyar", () => {
+  assert.equal(INTERVIEW_TOPICS.length, 5);
+  assert.ok(INTERVIEW_TOPICS.reduce((n, t) => n + topicQuestionCount(t), 0) >= 300);
   for (const t of INTERVIEW_TOPICS) assert.match(t.id, /^[a-z0-9-]{1,40}$/); // CustomInterviewQuestion_topic_check ile aynı
   assert.equal(new Set(INTERVIEW_TOPICS.map((t) => t.id)).size, INTERVIEW_TOPICS.length);
+});
+
+test("Yazılım Temelleri tek programda beş alan içerir ve alan adları dolu", () => {
+  const yt = INTERVIEW_TOPICS.find((x) => x.id === "yazilim-temelleri");
+  assert.ok(yt);
+  const areas = new Set(yt.categories.map((c) => c.area));
+  assert.equal(areas.size, 5);
+  for (const c of yt.categories) assert.ok(c.area && c.title.startsWith(c.area + ": "));
 });

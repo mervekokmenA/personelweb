@@ -13,6 +13,8 @@ export interface InterviewQuestion {
 export interface InterviewCategory {
   id: string;
   title: string;
+  /** Büyük konuların içinde alan (örn. React, Java); çalışma ekranında alan filtresi için. */
+  area?: string;
   questions: InterviewQuestion[];
 }
 

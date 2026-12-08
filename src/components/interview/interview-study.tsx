@@ -15,13 +15,14 @@ export interface StudyTopic {
   id: string;
   title: string;
   description: string;
-  categories: { id: string; title: string; questions: StudyQuestion[] }[];
+  categories: { id: string; title: string; area?: string; questions: StudyQuestion[] }[];
 }
 
 interface Item {
   key: string;
   categoryId: string;
   categoryTitle: string;
+  area?: string;
   q: string;
   a: string;
   tip?: string;
@@ -65,6 +66,7 @@ export function InterviewStudy({
   const [custom, setCustom] = useState(initialCustom);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(initialFilter);
+  const [areaFilter, setAreaFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState<0 | 1 | 2 | 3>(0);
   const [search, setSearch] = useState("");
@@ -83,7 +85,7 @@ export function InterviewStudy({
 
   const items: Item[] = useMemo(() => {
     const fixed = topic.categories.flatMap((c) =>
-      c.questions.map((q) => ({ key: `${topic.id}/${q.id}`, categoryId: c.id, categoryTitle: c.title, q: q.q, a: q.a, tip: q.tip, level: q.level })),
+      c.questions.map((q) => ({ key: `${topic.id}/${q.id}`, categoryId: c.id, categoryTitle: c.title, area: c.area, q: q.q, a: q.a, tip: q.tip, level: q.level })),
     );
     const own = custom
       .filter((c) => c.topicId === topic.id)
@@ -93,15 +95,22 @@ export function InterviewStudy({
 
   const statusOf = useCallback((key: string): "new" | InterviewStatus => progress[key]?.status ?? "new", [progress]);
 
+  const areas = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const it of items) if (it.area) map.set(it.area, (map.get(it.area) ?? 0) + 1);
+    return [...map.entries()].map(([name, count]) => ({ name, count }));
+  }, [items]);
+
   const categories = useMemo(() => {
     const map = new Map<string, { id: string; title: string; count: number }>();
     for (const it of items) {
+      if (areaFilter !== "all" && it.area !== areaFilter) continue;
       const c = map.get(it.categoryId) ?? { id: it.categoryId, title: it.categoryTitle, count: 0 };
       c.count++;
       map.set(it.categoryId, c);
     }
     return [...map.values()];
-  }, [items]);
+  }, [items, areaFilter]);
 
   const counts = useMemo(() => {
     let known = 0, review = 0;
@@ -112,13 +121,14 @@ export function InterviewStudy({
   const filtered = useMemo(() => {
     const q = norm(search.trim());
     return items.filter((it) => {
+      if (areaFilter !== "all" && it.area !== areaFilter) return false;
       if (categoryFilter !== "all" && it.categoryId !== categoryFilter) return false;
       if (levelFilter && it.level !== levelFilter) return false;
       if (statusFilter !== "all" && statusOf(it.key) !== statusFilter) return false;
       if (q && !norm(`${it.q} ${it.a} ${progress[it.key]?.note ?? ""}`).includes(q)) return false;
       return true;
     });
-  }, [items, categoryFilter, levelFilter, statusFilter, search, statusOf, progress]);
+  }, [items, areaFilter, categoryFilter, levelFilter, statusFilter, search, statusOf, progress]);
 
   const cardList = useMemo(() => (seed > 1 ? shuffled(filtered, seed) : filtered), [filtered, seed]);
   const idx = Math.min(cardIdx, Math.max(0, cardList.length - 1));
@@ -314,10 +324,19 @@ export function InterviewStudy({
       )}
 
       <section className="flex flex-col gap-3" aria-label="Filtreler">
+        {areas.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Alan">
+            <span className="text-xs ag-muted">Alan:</span>
+            <button onClick={() => { setAreaFilter("all"); setCategoryFilter("all"); setCardIdx(0); }} className={`ag-pill ${areaFilter === "all" ? "ag-pill-green" : ""}`}>Hepsi ({items.length})</button>
+            {areas.map((a) => (
+              <button key={a.name} onClick={() => { setAreaFilter(a.name); setCategoryFilter("all"); setCardIdx(0); }} className={`ag-pill ${areaFilter === a.name ? "ag-pill-green" : ""}`}>{a.name} ({a.count})</button>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setCategoryFilter("all")} className={`ag-pill ${categoryFilter === "all" ? "ag-pill-green" : ""}`}>Tüm kategoriler ({items.length})</button>
+          <button onClick={() => setCategoryFilter("all")} className={`ag-pill ${categoryFilter === "all" ? "ag-pill-green" : ""}`}>Tüm kategoriler ({areaFilter === "all" ? items.length : areas.find((a) => a.name === areaFilter)?.count ?? 0})</button>
           {categories.map((c) => (
-            <button key={c.id} onClick={() => { setCategoryFilter(c.id); setCardIdx(0); }} className={`ag-pill ${categoryFilter === c.id ? "ag-pill-green" : ""}`}>{c.title} ({c.count})</button>
+            <button key={c.id} onClick={() => { setCategoryFilter(c.id); setCardIdx(0); }} className={`ag-pill ${categoryFilter === c.id ? "ag-pill-green" : ""}`}>{areaFilter !== "all" ? c.title.replace(`${areaFilter}: `, "") : c.title} ({c.count})</button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">

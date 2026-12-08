@@ -24,7 +24,7 @@ export default async function MulakatKonuPage({
     id: topic.id,
     title: topic.title,
     description: topic.description,
-    categories: topic.categories.map((c) => ({ id: c.id, title: c.title, questions: c.questions })),
+    categories: topic.categories.map((c) => ({ id: c.id, title: c.title, area: c.area, questions: c.questions })),
   };
 
   return (

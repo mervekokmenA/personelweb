@@ -326,7 +326,7 @@ Takımda **ortak standart** ve code review uygulanır.`),
 `- **Java action** (sunucu): Microflow'dan çağrılır; kütüphane kullanımı, ağır işlem, standart aksiyonlarla yapılamayan iş. **Mendix Java API** (**IContext**, **IMendixObject**, **Core**) ile nesnelere erişir.
 - **JavaScript action** (istemci): Nanoflow'dan çağrılır; tarayıcı/cihaz API'leri ve istemci mantığı. **Promise** döndürür (asenkron).
 Kural: **Önce standart aksiyon ve Marketplace modülü**, yoksa özel kod; bakım ve yükseltme maliyetini unutma.`,
-"Bu soru Mendix mülakatlarında gelebilir. Java için 'JVM, koleksiyonlar, exception', JavaScript için 'closure, async, event loop' bilgin de sorulabilir; ilgili konulara bak."),
+"Mendix mülakatında Java için JVM, koleksiyonlar, exception; JavaScript için closure, async, event loop bilgin de sorulabilir. Bunların kısa açıklamaları hemen aşağıdaki 6 soruda; derin hâli için Yazılım Temelleri konusundaki Java ve JavaScript sorularına bak."),
         Q("java-js-2", 3, "Java action ile bir Mendix nesnesinin niteliğini nasıl güncellersiniz? (kavramsal)",
 `Java action parametresi olarak gelen **IMendixObject** üzerinde ¦setValue(context, "Nitelik", değer)¦ çağrılır, ardından **Core.commit(context, nesne)** ile kalıcı hale getirilir. Hata durumunda anlamlı bir **exception** fırlatılır; microflow'da bu hata **error handling** ile yakalanır. Toplu işlemde nesneleri **liste halinde** commit et.`),
         Q("java-js-3", 3, "JavaScript action'da asenkron işlem nasıl yazılır?",
@@ -338,6 +338,54 @@ export async function KonumuAl() {
   return pos.coords.latitude + "," + pos.coords.longitude;
 }
 ¦¦¦`),
+        Q("java-js-4", 1, "JVM nedir? Kısaca nasıl çalışır?",
+`**JVM**, Java **bytecode**'unu çalıştıran sanal makinedir. ¦javac¦ ¦.java¦ kodunu bytecode'a çevirir; JVM bunu çalıştığı işletim sistemine uygun şekilde çalıştırır. Bu yüzden Java kodu **bir kez yazılır, her yerde çalışır**.
+- **Bellek**: **heap** (nesneler) ve **stack** (metot çağrıları, yerel değişkenler).
+- **Garbage Collector**: Kullanılmayan nesneleri otomatik temizler.
+- **JDK** = geliştirme araçları + JRE; **JRE** = JVM + kütüphaneler.
+**Mendix bağlantısı:** Mendix Runtime Java üzerinde çalışır; yazdığın Java action da aynı JVM'de koşar.`),
+        Q("java-js-5", 1, "Java koleksiyonları: List, Set ve Map ne zaman seçilir?",
+`- **List** (¦ArrayList¦): **Sıralı**, tekrar eden elemana izin verir; indeksle erişim hızlıdır.
+- **Set** (¦HashSet¦): **Tekrarsız** eleman; "var mı?" kontrolü hızlıdır.
+- **Map** (¦HashMap¦): **Anahtar → değer**; anahtarla hızlı erişim (ortalama **O(1)**).
+Seçim kuralı: sıra / indeks lazımsa **List**, tekrar istemiyorsan **Set**, anahtarla bulacaksan **Map**.
+**Mendix bağlantısı:** Java action'a nesne listesi ¦List<IMendixObject>¦ olarak gelir.`),
+        Q("java-js-6", 1, "Java'da exception (istisna) nedir? Nasıl yönetilir?",
+`**Exception**, programın normal akışını bozan hata durumudur; ¦try / catch / finally¦ ile yönetilir, ¦throw¦ ile fırlatılır.
+- **Checked** (ör. ¦IOException¦): Derleyici yakalamayı veya bildirmeyi **zorunlu** kılar.
+- **Unchecked** (¦RuntimeException¦, ör. ¦NullPointerException¦): Zorunlu değil, genelde programlama hatasıdır.
+- ¦finally¦ ve **try-with-resources** kaynakları (dosya, bağlantı) her durumda kapatır.
+İyi pratik: hatayı **yutma**; logla ya da anlamlı bir exception fırlat.
+**Mendix bağlantısı:** Java action'dan fırlayan exception, microflow'da **error handling** ile yakalanır.`),
+        Q("java-js-7", 1, "JavaScript'te closure nedir?",
+`**Closure**: Bir iç fonksiyonun, tanımlandığı dış kapsamdaki değişkenleri dış fonksiyon bittikten sonra bile **hatırlayıp** kullanabilmesidir.
+¦¦¦js
+function sayac() {
+  let n = 0;
+  return () => ++n; // n dışarıdan erişilemez ama hatırlanır
+}
+const s = sayac(); s(); // 1
+s();                    // 2
+¦¦¦
+Kullanım: **veri gizleme**, callback ve event handler'lar, ¦debounce¦. Klasik tuzak: ¦var¦ ile döngüde ¦setTimeout¦ hep aynı değeri görür; ¦let¦ her turda yeni değişken yaratır.
+**Mendix bağlantısı:** JavaScript action'larda callback ve handler'lar closure ile dış değişkenleri kullanır.`),
+        Q("java-js-8", 1, "JavaScript'te asenkron programlama nedir? Promise ve async/await?",
+`**Asenkron**: Uzun süren iş (ağ isteği, zamanlayıcı) beklenirken ana akış **bloklanmaz**. Gelişim sırası: **callback → Promise → async/await**.
+- **Promise**: İşin sonucunu temsil eder; durumları **pending, fulfilled, rejected**; ¦.then()¦ / ¦.catch()¦ ile bağlanır.
+- **async/await**: Promise'i **senkron gibi okunur** yazmanı sağlar; hata ¦try/catch¦ ile yakalanır.
+- ¦Promise.all¦: İşleri **paralel** çalıştırır, biri reddedilirse hepsi reddedilir.
+**Mendix bağlantısı:** JavaScript action Promise döndürür; nanoflow o bitene kadar bekler.`),
+        Q("java-js-9", 2, "Event loop nedir? JavaScript tek thread'le nasıl asenkron çalışır?",
+`JavaScript **tek thread**'lidir (aynı anda tek iş yürütür). Asenkronluğu **event loop** sağlar: **call stack** boşalınca kuyruklardaki işleri sırayla alır.
+- **Microtask kuyruğu** (Promise ¦.then¦, ¦await¦): **önce** çalışır.
+- **Task (macrotask) kuyruğu** (¦setTimeout¦, olaylar): sonra çalışır.
+¦¦¦js
+console.log(1);
+setTimeout(() => console.log(2), 0);
+Promise.resolve().then(() => console.log(3));
+console.log(4); // çıktı: 1 4 3 2
+¦¦¦
+**Mendix bağlantısı:** Ağır işi JavaScript action'da yaparsan arayüz donar; ağır işi sunucuda microflow / Java action'a bırak.`),
       ],
     },
     {

@@ -5,6 +5,7 @@ import { hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { AutoSubmitCheckbox } from "@/components/ui/auto-submit-checkbox";
 import { Markdown } from "@/components/learning/markdown";
+import { SummaryBox } from "@/components/learning/summary-box";
 import { getResolvedModule } from "@/lib/learning/resolve";
 import { getProgressMap, getQuizStats, moduleProgress, unitProgress } from "@/lib/learning/progress";
 import { bookAccessAllowed, countChapters } from "@/lib/learning/books";
@@ -160,6 +161,17 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
           </p>
         </details>
       </section>}
+
+      <SummaryBox title="Modül özeti — her parçanın kısa özeti (aç / kapat)">
+        {m.tracks.flatMap((t) => t.units).map((u) => (
+          <div key={u.id} className="flex flex-col gap-1">
+            <p className="font-medium">{u.title.replace(/^\d+\.\s*/, "")}</p>
+            <ul className="ag-ul flex list-disc flex-col gap-1 pl-5">
+              {u.lessons.filter((l) => l.summary).map((l) => <li key={l.id}><strong>{l.title}:</strong> {l.summary}</li>)}
+            </ul>
+          </div>
+        ))}
+      </SummaryBox>
 
       <section className="flex flex-col gap-6">
         <h2 className="text-xl font-medium">Programlar</h2>

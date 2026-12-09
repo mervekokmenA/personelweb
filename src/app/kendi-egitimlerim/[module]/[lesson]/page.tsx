@@ -7,6 +7,8 @@ import { AutoSubmitCheckbox } from "@/components/ui/auto-submit-checkbox";
 import { SaveToast } from "@/components/ui/save-toast";
 import { Markdown } from "@/components/learning/markdown";
 import { LessonPlayer } from "@/components/learning/lesson-player";
+import { SummaryBox, DigestList } from "@/components/learning/summary-box";
+import { lessonDigest } from "@/lib/learning/digest";
 import { getPractice } from "@/lib/learning/practice";
 import { scanItems } from "@/lib/learning/blocks";
 import { getResolvedModule } from "@/lib/learning/resolve";
@@ -112,6 +114,16 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
         <AutoSubmitCheckbox action={toggleProgress} hidden={{ key, moduleId: m.id }} checked={info?.done ?? false}
           label={info?.done ? "Tamamlandı (geri al)" : "Bu parçayı tamamladım"} />
       </header>
+
+      {l.body && (() => {
+        const digest = lessonDigest(l.body);
+        return digest.length > 0 ? (
+          <SummaryBox title={`Bu dersin özeti (${digest.length} bölüm) — aç / kapat`}>
+            <DigestList items={digest} />
+            <p className="text-xs ag-muted">Özet, dersin bölümlerinden otomatik çıkarılır; ayrıntı ve örnekler için dersi çalış.</p>
+          </SummaryBox>
+        ) : null;
+      })()}
 
       {l.objectives && l.objectives.length > 0 && (
         <section className="ag-panel">

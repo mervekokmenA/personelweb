@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { INTERVIEW_LEARN_MODULES, getInterviewTopic } from "@/lib/interview";
 import { loadInterviewState } from "@/lib/interview/server";
+import { SummaryBox } from "@/components/learning/summary-box";
+import { answerDigest } from "@/lib/learning/digest";
 import { InterviewStudy, type StudyTopic } from "@/components/interview/interview-study";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +42,20 @@ export default async function MulakatKonuPage({
           </div>
         )}
       </header>
+      <SummaryBox title={`Konu özeti — hızlı tekrar (${topic.categories.reduce((n, c) => n + c.questions.length, 0)} soru) — aç / kapat`}>
+        {topic.categories.map((c) => (
+          <details key={c.id} className="rounded-xl bg-[var(--ag-card)] px-3 py-2">
+            <summary className="cursor-pointer font-medium">{c.title} ({c.questions.length})</summary>
+            <ul className="ag-ul mt-2 flex list-disc flex-col gap-2 pl-5">
+              {c.questions.map((q) => {
+                const short = answerDigest(q.a);
+                return short ? <li key={q.id}><strong>{q.q}</strong> {short}</li> : null;
+              })}
+            </ul>
+          </details>
+        ))}
+        <p className="text-xs ag-muted">Özet, cevapların ilk cümlelerinden otomatik çıkarılır; tam cevap aşağıdaki sorularda.</p>
+      </SummaryBox>
       <InterviewStudy
         topic={study}
         initialProgress={state.progress}

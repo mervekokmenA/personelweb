@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { narrateQuestion, narrateQuestions, narrateStep, narrateText, narrateLesson, plain, rankVoices, splitSentences, verbalize } from "./speech";
+import { narrateStep, narrateText, narrateLesson, plain, rankVoices, splitSentences, verbalize } from "./speech";
 
 const texts = (s: string) => narrateText(s).map((c) => c.text);
 
@@ -79,24 +79,4 @@ test("rankVoices: yalnızca Türkçe, doğal sesler önde", () => {
   ]);
   assert.equal(v.length, 2);
   assert.ok(v[0].name.includes("Natural"));
-});
-
-test("narrateQuestion: soru → düşünme → cevap → ipucu", () => {
-  const cs = narrateQuestion({ q: "Mendix nedir?", a: "- Low-code platform\n- Hızlı teslimat", tip: "Tanımla başla." }, 3);
-  const all = cs.map((c) => c.text).join(" | ");
-  assert.ok(all.startsWith("Soru 3."));
-  assert.ok(all.includes("Mendix nedir?") && all.includes("Cevap:") && all.includes("Birincisi: Low-code platform") && all.includes("Mülakat ipucu: Tanımla başla."));
-  assert.ok(cs.some((c) => c.pause >= 2500));
-  assert.ok(cs.every((c) => c.text.length <= 205));
-});
-
-test("narrateQuestion: cevapsız özel soru", () => {
-  assert.ok(narrateQuestion({ q: "Soru?", a: "" }).map((c) => c.text).join(" ").includes("henüz cevap yazılmamış"));
-});
-
-test("narrateQuestions: sorular numaralanır ve arada ara bırakılır", () => {
-  const cs = narrateQuestions([{ q: "A?", a: "b" }, { q: "C?", a: "d" }]);
-  assert.ok(cs.some((c) => c.text === "Soru 2."));
-  const idx = cs.findIndex((c) => c.text === "Soru 2.");
-  assert.ok(cs[idx - 1].pause >= 1200);
 });

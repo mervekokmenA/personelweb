@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, Layers, List, Pencil, Plus, RotateCcw, Shuffle, StickyNote, Trash2, X } from "lucide-react";
 import { Markdown } from "@/components/learning/markdown";
-import { LessonAudio } from "@/components/learning/lesson-audio";
-import { SpeakButton } from "@/components/learning/speak-button";
-import { narrateQuestion, narrateQuestions } from "@/lib/learning/speech";
 import {
   addCustomQuestion, deleteCustomQuestion, resetTopicProgress, saveQuestionNote, setQuestionStatus, updateCustomQuestion,
 } from "@/app/kendi-egitimlerim/mulakat/actions";
@@ -136,8 +133,6 @@ export function InterviewStudy({
   const cardList = useMemo(() => (seed > 1 ? shuffled(filtered, seed) : filtered), [filtered, seed]);
   const idx = Math.min(cardIdx, Math.max(0, cardList.length - 1));
   const current = cardList[idx];
-  const listChunks = useMemo(() => narrateQuestions(mode === "list" ? filtered : []), [filtered, mode]);
-  const cardChunks = useMemo(() => (mode === "card" && current ? narrateQuestion(current) : []), [current, mode]);
 
   async function mark(key: string, status: InterviewStatus) {
     const prev = progress[key];
@@ -244,7 +239,6 @@ export function InterviewStudy({
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
-          <SpeakButton build={() => narrateQuestion(it)} label="Soruyu ve cevabı sesli dinle" onError={(m) => notify(m, true)} />
           <button onClick={() => setOpen((o) => toggle(o, it.key))} className="ag-btn ag-btn-dark">
             {isOpen ? <><EyeOff size={14} /> Cevabı gizle</> : <><Eye size={14} /> Cevabı göster</>}
           </button>
@@ -359,12 +353,6 @@ export function InterviewStudy({
         </div>
         <p className="text-xs ag-muted">{filtered.length} soru gösteriliyor{mode === "card" ? " · Kısayollar: ← → gezin, Boşluk cevabı göster, K biliyorum, R tekrar" : ""}</p>
       </section>
-
-      {filtered.length > 0 && (mode === "list" ? (
-        <LessonAudio chunks={listChunks} canNext={false} playLabel="Listeyi baştan sona dinle" hint="Her sorunun yanındaki hoparlör simgesi yalnızca o soruyu anlatır." />
-      ) : (
-        <LessonAudio chunks={cardChunks} canNext={idx < cardList.length - 1} onNext={() => setCardIdx(idx + 1)} playLabel="Bu kartı dinle" hint="“Otomatik geç” açıkken kartlar arka arkaya anlatılır; tercih ettiğin zaman kapat." />
-      ))}
 
       {filtered.length === 0 ? (
         <p className="ag-panel text-sm ag-muted">Bu filtreyle soru yok. Filtreleri temizle ya da kendi sorunu ekle.</p>

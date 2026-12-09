@@ -8,6 +8,7 @@ import { SaveToast } from "@/components/ui/save-toast";
 import { Markdown } from "@/components/learning/markdown";
 import { LessonPlayer } from "@/components/learning/lesson-player";
 import { SummaryBox, DigestList } from "@/components/learning/summary-box";
+import { AstroReadings } from "@/components/learning/astro-readings";
 import { lessonDigest } from "@/lib/learning/digest";
 import { getPractice } from "@/lib/learning/practice";
 import { scanItems } from "@/lib/learning/blocks";
@@ -149,6 +150,7 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
               <div className="flex flex-col gap-3 text-[0.95rem] leading-relaxed">{astro.body.split("\n").map((p, i) => <p key={i}>{p}</p>)}</div>
             </div>
             <div className="ag-quote-box"><p className="mb-1 text-sm font-medium">Kaynak okuma</p><Markdown source={astro.reading} /></div>
+            <AstroReadings n={astro.n} />
             <div className="ag-quote-box"><p className="mb-1 text-sm font-medium">Harita / araştırma uygulaması</p><Markdown source={astro.practice} /></div>
             <div>
               <h2 className="mb-2 text-lg font-medium">Kontrol soruları</h2>

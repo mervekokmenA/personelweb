@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Headphones, Pause, Play, SkipBack, SkipForward, Square } from "lucide-react";
 import { rankVoices, type SpeechChunk } from "@/lib/learning/speech";
+import { RATES, claimSpeech, onSpeechClaimed, storePrefs, useSpeechEnv, type Prefs } from "./speech-engine";
 
 interface Props {
   /** Seslendirilecek anlatı parçaları (adım değişince yenilenir). */
@@ -10,65 +11,18 @@ interface Props {
   /** Sonraki adıma geçilebiliyorsa çağrılır (otomatik devam açıkken). */
   onNext?: () => void;
   canNext: boolean;
+  /** Başlat düğmesi etiketi (varsayılan: "Bu bölümü dinle"). */
+  playLabel?: string;
+  /** Alt not; boş metin verilirse gizlenir. */
+  hint?: string;
 }
 
 type Status = "idle" | "playing" | "paused";
 
-const PREF_KEY = "ag-lesson-audio-v1";
-const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
-
-interface Prefs { rate: number; voiceURI: string; autoNext: boolean }
-
-const DEFAULT_PREFS: Prefs = { rate: 0.9, voiceURI: "", autoNext: false };
-
-function loadPrefs(): Prefs {
-  try {
-    const p = JSON.parse(localStorage.getItem(PREF_KEY) ?? "{}") as Partial<Prefs>;
-    return {
-      rate: RATES.includes(Number(p.rate)) ? Number(p.rate) : DEFAULT_PREFS.rate,
-      voiceURI: typeof p.voiceURI === "string" ? p.voiceURI.slice(0, 300) : "",
-      autoNext: p.autoNext === true,
-    };
-  } catch {
-    return DEFAULT_PREFS;
-  }
-}
-
-// Tercihler: tarayıcıda (localStorage) saklanan küçük dış depo — SSR ile uyumlu okunur.
-let prefCache: Prefs | null = null;
-const prefListeners = new Set<() => void>();
-const getPrefs = () => (prefCache ??= loadPrefs());
-const subscribePrefs = (l: () => void) => { prefListeners.add(l); return () => { prefListeners.delete(l); }; };
-function storePrefs(p: Prefs) {
-  prefCache = p;
-  try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch { /* özel pencere / kapalı depolama: sessizce geç */ }
-  prefListeners.forEach((l) => l());
-}
-
-// Destek ve ses listesi (voiceschanged ile gelir)
-const supportsSpeech = () => "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-const noopSubscribe = () => () => {};
-const NO_VOICES: SpeechSynthesisVoice[] = [];
-let voiceCache: SpeechSynthesisVoice[] = [];
-let voiceKey = "";
-function getVoiceList(): SpeechSynthesisVoice[] {
-  if (!supportsSpeech()) return voiceCache;
-  const list = rankVoices(window.speechSynthesis.getVoices());
-  const key = list.map((v) => v.voiceURI).join("|");
-  if (key !== voiceKey) { voiceKey = key; voiceCache = list; }
-  return voiceCache;
-}
-const subscribeVoices = (l: () => void) => {
-  if (!supportsSpeech()) return () => {};
-  window.speechSynthesis.addEventListener?.("voiceschanged", l);
-  return () => window.speechSynthesis.removeEventListener?.("voiceschanged", l);
-};
-
-export function LessonAudio({ chunks, onNext, canNext }: Props) {
-  const support = useSyncExternalStore(noopSubscribe, () => (supportsSpeech() ? "yes" : "no"), () => "pending");
+export function LessonAudio({ chunks, onNext, canNext, playLabel = "Bu bölümü dinle", hint = "Ekran kilitlenirse veya sekme arka plana giderse anlatım durabilir. Kod ve çizimler okunmaz, ekrana yönlendirilir." }: Props) {
+  const { support, prefs, voices } = useSpeechEnv();
   const synth = support === "yes" ? window.speechSynthesis : null;
-  const prefs = useSyncExternalStore(subscribePrefs, getPrefs, () => DEFAULT_PREFS);
-  const voices = useSyncExternalStore(subscribeVoices, getVoiceList, () => NO_VOICES);
+  const owner = useId();
   const [status, setStatus] = useState<Status>("idle");
   const [idx, setIdx] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +53,7 @@ export function LessonAudio({ chunks, onNext, canNext }: Props) {
 
   const speakFrom = useCallback((start: number) => {
     if (!synth) return;
+    claimSpeech(owner);
     halt();
     setError(null);
     const token = run.current;
@@ -144,7 +99,13 @@ export function LessonAudio({ chunks, onNext, canNext }: Props) {
     setStatus("playing");
     // Chrome: cancel() hemen ardından speak() bazen yutulur; kısa bir bekleme güvenilir.
     timer.current = setTimeout(() => play(start), 60);
-  }, [synth, halt]);
+  }, [synth, halt, owner]);
+
+  // Başka bir oynatıcı başlayınca bu sussun
+  useEffect(
+    () => onSpeechClaimed(owner, () => { halt(); setStatus("idle"); setIdx(0); idxRef.current = 0; }),
+    [owner, halt]
+  );
 
   // Adım değişince: otomatik devam bekleniyorsa baştan oku, değilse sustur
   useEffect(() => {
@@ -196,7 +157,7 @@ export function LessonAudio({ chunks, onNext, canNext }: Props) {
           onClick={() => (playing ? (halt(), setStatus("paused")) : speakFrom(status === "paused" ? idxRef.current : 0))}
           disabled={total === 0}
         >
-          {playing ? <><Pause size={14} /> Duraklat</> : <><Play size={14} /> {status === "paused" ? "Devam et" : prefs.autoNext && canNext ? "Baştan sona dinle" : "Bu bölümü dinle"}</>}
+          {playing ? <><Pause size={14} /> Duraklat</> : <><Play size={14} /> {status === "paused" ? "Devam et" : prefs.autoNext && canNext ? "Baştan sona dinle" : playLabel}</>}
         </button>
         <button type="button" className="ag-btn ag-btn-outline" disabled={status === "idle"} onClick={() => { halt(); setStatus("idle"); setIdx(0); idxRef.current = 0; }} aria-label="Durdur"><Square size={13} /></button>
         <button type="button" className="ag-btn ag-btn-outline" disabled={status === "idle"} onClick={() => speakFrom(Math.max(idxRef.current - 1, 0))} aria-label="Önceki cümle"><SkipBack size={13} /></button>
@@ -241,7 +202,7 @@ export function LessonAudio({ chunks, onNext, canNext }: Props) {
       </div>
       {!trVoice && <p className="text-xs text-amber-800">Cihazında Türkçe ses bulunamadı; varsayılan ses kullanılır, telaffuz bozuk olabilir. Telefon/bilgisayar ayarlarından Türkçe ses paketi ekleyebilirsin.</p>}
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
-      <p className="text-[11px] ag-muted">Ekran kilitlenirse veya sekme arka plana giderse anlatım durabilir. Kod ve çizimler okunmaz, ekrana yönlendirilir.</p>
+      {hint && <p className="text-[11px] ag-muted">{hint}</p>}
     </section>
   );
 }

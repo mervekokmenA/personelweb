@@ -237,3 +237,29 @@ export function rankVoices<T extends { name: string; lang: string; localService?
     (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/yelda|filiz|emel|cem|tolga|ahmet/i.test(v.name) ? 1 : 0);
   return [...tr].sort((a, b) => score(b) - score(a));
 }
+
+export interface NarratedQuestion { q: string; a: string; tip?: string }
+
+/** Mülakat sorusunu "soru → düşünme payı → cevap → ipucu" biçiminde anlatır. */
+export function narrateQuestion(it: NarratedQuestion, number?: number): SpeechChunk[] {
+  const out: SpeechChunk[] = [];
+  out.push(...say(number ? `Soru ${number}.` : "Soru.", 250));
+  out.push(...say(it.q, 700));
+  if (it.a.trim()) {
+    out.push({ text: "Cevabı bir düşün…", pause: 2500 });
+    out.push(...say("Cevap:", 250), ...narrateText(it.a));
+  } else {
+    out.push(...say("Bu soru için henüz cevap yazılmamış.", 400));
+  }
+  if (it.tip) out.push(...say(`Mülakat ipucu: ${it.tip}`, 500));
+  return out.filter((c) => c.text.length > 0);
+}
+
+/** Soru listesini arka arkaya anlatır (sorular arasında kısa ara). */
+export function narrateQuestions(items: NarratedQuestion[]): SpeechChunk[] {
+  return items.flatMap((it, i) => {
+    const c = narrateQuestion(it, i + 1);
+    if (c.length) c[c.length - 1] = { ...c[c.length - 1], pause: Math.max(c[c.length - 1].pause, 1200) };
+    return c;
+  });
+}

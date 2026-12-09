@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, ListChecks, RotateCcw, LayoutList, Layers } from "lucide-react";
 import { Markdown } from "./markdown";
-import { LessonAudio } from "./lesson-audio";
-import { narrateLesson, narrateStep } from "@/lib/learning/speech";
 import { LessonStateProvider, useLessonState } from "./lesson-state";
 import { scanItems, splitSteps } from "@/lib/learning/blocks";
 import type { ItemState } from "@/lib/learning/practice";
@@ -14,15 +12,13 @@ interface Props {
   moduleId: string;
   lessonId: string;
   body: string;
-  /** Anlatıcı girişinde söylenecek ders adı (isteğe bağlı). */
-  lessonTitle?: string;
   initialItems: Record<string, ItemState>;
   initialStep: number;
   /** Son adımda gösterilecek sunucu içeriği (hedefler, görevler, kaynaklar, notlar vb.) */
   finale: ReactNode;
 }
 
-function Player({ moduleId, lessonId, body, lessonTitle, initialStep, finale }: Omit<Props, "initialItems">) {
+function Player({ moduleId, lessonId, body, initialStep, finale }: Omit<Props, "initialItems">) {
   const steps = useMemo(() => splitSteps(body), [body]);
   const stepItems = useMemo(() => steps.map((s) => scanItems(s.source)), [steps]);
   const totalSteps = steps.length + 1; // +1: özet
@@ -38,12 +34,6 @@ function Player({ moduleId, lessonId, body, lessonTitle, initialStep, finale }: 
   const isSummary = step === steps.length;
   const cur = !isSummary ? stepItems[step] : [];
   const curDone = cur.filter((i) => done(i.id)).length;
-
-  const stepChunks = useMemo(
-    () => (step < steps.length ? narrateStep({ lessonTitle, stepTitle: steps[step].title, source: steps[step].source, index: step, total: steps.length }) : []),
-    [step, steps, lessonTitle]
-  );
-  const lessonChunks = useMemo(() => narrateLesson(lessonTitle, steps), [steps, lessonTitle]);
 
   function go(n: number) {
     const t = Math.min(Math.max(n, 0), totalSteps - 1);
@@ -74,7 +64,6 @@ function Player({ moduleId, lessonId, body, lessonTitle, initialStep, finale }: 
           <span>Klasik görünüm: tüm ders tek sayfada</span>
           <button type="button" className="inline-flex items-center gap-1 font-medium underline" onClick={() => setClassic(false)}><Layers size={13} /> Adım adım göster</button>
         </div>
-        <LessonAudio chunks={lessonChunks} canNext={false} />
         <Markdown source={body} />
         <div className="mt-2">{finale}</div>
       </div>
@@ -125,7 +114,6 @@ function Player({ moduleId, lessonId, body, lessonTitle, initialStep, finale }: 
 
       {!isSummary ? (
         <>
-          <LessonAudio chunks={stepChunks} canNext={step < steps.length - 1} onNext={() => go(step + 1)} />
           <h2 className="text-xl font-medium">{steps[step].title}</h2>
           <Markdown source={steps[step].source} />
           {cur.length > 0 && (

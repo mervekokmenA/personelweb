@@ -126,7 +126,6 @@ export default async function LessonPage({ params }: { params: Promise<{ module:
             moduleId={m.id}
             lessonId={l.id}
             body={l.body}
-            lessonTitle={l.title}
             initialItems={practice.items}
             initialStep={practice.step}
             finale={<div className="flex flex-col gap-6">{extras}</div>}

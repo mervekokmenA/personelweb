@@ -70,7 +70,8 @@ export function InterviewStudy({
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState<0 | 1 | 2 | 3>(0);
   const [search, setSearch] = useState("");
-  const [open, setOpen] = useState<Set<string>>(new Set());
+  // Cevaplar varsayılan olarak açık (tarayıcının okuma modu yalnızca görünen metni okur); kapatılanlar burada tutulur.
+  const [closed, setClosed] = useState<Set<string>>(new Set());
   const [noteOpen, setNoteOpen] = useState<Set<string>>(new Set());
   const [seed, setSeed] = useState(1);
   const [cardIdx, setCardIdx] = useState(0);
@@ -206,7 +207,7 @@ export function InterviewStudy({
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "ArrowRight") setCardIdx(Math.min(idx + 1, cardList.length - 1));
       else if (e.key === "ArrowLeft") setCardIdx(Math.max(idx - 1, 0));
-      else if (e.key === " " || e.key === "Enter") { e.preventDefault(); setOpen((o) => toggle(o, current.key)); }
+      else if (e.key === " " || e.key === "Enter") { e.preventDefault(); setClosed((o) => toggle(o, current.key)); }
       else if (e.key.toLowerCase() === "k") void mark(current.key, "known").then(() => setCardIdx(Math.min(idx + 1, cardList.length - 1)));
       else if (e.key.toLowerCase() === "r") void mark(current.key, "review").then(() => setCardIdx(Math.min(idx + 1, cardList.length - 1)));
     };
@@ -218,7 +219,7 @@ export function InterviewStudy({
 
   const renderQuestion = (it: Item, big = false) => {
     const st = statusOf(it.key);
-    const isOpen = open.has(it.key);
+    const isOpen = !closed.has(it.key);
     const note = progress[it.key]?.note ?? "";
     const noteShown = noteOpen.has(it.key) || note !== "";
     return (
@@ -239,7 +240,7 @@ export function InterviewStudy({
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => setOpen((o) => toggle(o, it.key))} className="ag-btn ag-btn-dark">
+          <button onClick={() => setClosed((o) => toggle(o, it.key))} className="ag-btn ag-btn-dark">
             {isOpen ? <><EyeOff size={14} /> Cevabı gizle</> : <><Eye size={14} /> Cevabı göster</>}
           </button>
           <button onClick={() => void mark(it.key, "known")} className={`ag-btn ${st === "known" ? "ag-btn-dark" : "ag-btn-outline"}`} aria-pressed={st === "known"}><Check size={14} /> Biliyorum</button>
@@ -351,6 +352,10 @@ export function InterviewStudy({
           </select>
           <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setCardIdx(0); }} placeholder="Soru, cevap veya notlarda ara…" aria-label="Ara" className="ag-input min-w-[12rem] flex-1" />
         </div>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ag-muted">
+          <button type="button" className="underline" onClick={() => setClosed(new Set(filtered.map((x) => x.key)))}>Tüm cevapları gizle (kendimi sınayayım)</button>
+          <button type="button" className="underline" onClick={() => setClosed(new Set())}>Tüm cevapları aç</button>
+        </p>
         <p className="text-xs ag-muted">{filtered.length} soru gösteriliyor{mode === "card" ? " · Kısayollar: ← → gezin, Boşluk cevabı göster, K biliyorum, R tekrar" : ""}</p>
       </section>
 

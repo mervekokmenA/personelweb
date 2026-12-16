@@ -4,6 +4,7 @@ export interface HomeSection { id: string; label: string; half?: boolean }
 export const HOME_SECTIONS: HomeSection[] = [
   { id: "reading", label: "Kitap okuma borcu", half: true },
   { id: "routine", label: "Rutinim", half: true },
+  { id: "daily", label: "Günlük işler", half: true },
   { id: "moon", label: "Bu haftanın Ay takvimi" },
   { id: "learning", label: "Kendi Eğitimlerim" },
   { id: "lang", label: "Yabancı Dil" },
@@ -15,10 +16,20 @@ export const HOME_SECTIONS: HomeSection[] = [
 export interface HomeLayout { order: string[]; hidden: string[] }
 export const HOME_LAYOUT_KEY = "settings:homeLayout";
 
-/** Kayıtlı düzeni bilinen bölümlerle birleştirir: bilinmeyenler atılır, yeni bölümler sona eklenir. */
+/**
+ * Kayıtlı düzeni bilinen bölümlerle birleştirir: bilinmeyenler atılır; kayıtta olmayan yeni bölümler
+ * varsayılan sıradaki bir önceki bölümün hemen arkasına eklenir (böylece yeni kutu, komşusunun yanında çıkar).
+ */
 export function resolveHomeLayout(saved?: Partial<HomeLayout> | null): { order: string[]; hidden: Set<string> } {
   const known = new Set(HOME_SECTIONS.map((s) => s.id));
   const order = (saved?.order ?? []).filter((id) => known.has(id));
-  for (const s of HOME_SECTIONS) if (!order.includes(s.id)) order.push(s.id);
+  HOME_SECTIONS.forEach((s, i) => {
+    if (order.includes(s.id)) return;
+    const prev = i > 0 ? HOME_SECTIONS[i - 1].id : null;
+    const at = prev ? order.indexOf(prev) : -1;
+    if (at >= 0) order.splice(at + 1, 0, s.id);
+    else if (i === 0) order.unshift(s.id);
+    else order.push(s.id);
+  });
   return { order, hidden: new Set((saved?.hidden ?? []).filter((id) => known.has(id))) };
 }

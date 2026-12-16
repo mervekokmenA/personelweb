@@ -594,3 +594,17 @@ model CustomInterviewQuestion {
 
   @@index([topicId, createdAt])
 }
+
+// Günlük işler: ana sayfadaki "Günlük işler" kutusu. `day` Türkiye saatine göre "YYYY-MM-DD".
+// Gün bitince (gece 12) o günün listesi pasif sayılır (ana sayfada görünmez); yapıldı işaretleri geçmişte kalır.
+model DailyTask {
+  id        String    @id @default(cuid())
+  title     String
+  day       String
+  done      Boolean   @default(false)
+  doneAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([day, createdAt])
+}

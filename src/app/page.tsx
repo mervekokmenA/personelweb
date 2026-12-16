@@ -16,6 +16,9 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { DailyTrendChart } from "@/components/dashboard/daily-trend-chart";
 import { HabitGoalChart, type HabitGoalDatum } from "@/components/dashboard/habit-goal-chart";
 import { RoutineCard } from "@/components/rutin/routine-card";
+import { DailyTasksCard } from "@/components/dashboard/daily-tasks-card";
+import { trDay } from "@/lib/daily-tasks";
+import { getTodayTasks } from "@/lib/daily-tasks-db";
 import { getRoutineToday } from "@/lib/life";
 import { getHomeLayout } from "@/lib/home-layout";
 import { HOME_SECTIONS } from "@/lib/home-sections";
@@ -80,6 +83,8 @@ export default async function DashboardPage() {
   // Eğitim tabloları yoksa/okunamazsa ana sayfa yine de açılsın.
   const routineItems = await getRoutineToday(today).catch(() => []);
   const homeLayout = await getHomeLayout();
+  const dailyDay = trDay();
+  const dailyTasks = await getTodayTasks(dailyDay);
   const learningData = await getLearningWidgetData().catch(() => null);
   const langData = await getLangWidgetData().catch(() => null);
   const extra = await getDashboardExtra();
@@ -163,6 +168,7 @@ export default async function DashboardPage() {
   const sections: Record<string, ReactNode> = {
     reading: <ReadingDebtCard summary={readingDebt} trend={readingTrend} />,
     routine: <RoutineCard items={routineItems} />,
+    daily: <DailyTasksCard day={dailyDay} initial={dailyTasks} />,
     moon: <MoonWeekCard today={today} />,
     learning: learningData ? <LearningWidgets data={learningData} /> : null,
     lang: langData ? <LangWidget stats={langData.stats} reviewedToday={langData.reviewedToday} /> : null,
@@ -230,18 +236,20 @@ export default async function DashboardPage() {
   const blocks: ReactNode[] = [];
   for (let k = 0; k < visible.length; k++) {
     const id = visible[k];
-    const nextId = visible[k + 1];
-    if (half.has(id) && nextId && half.has(nextId)) {
-      blocks.push(
-        <div key={id} className="grid gap-6 lg:grid-cols-2">
-          <div className="min-w-0">{sections[id]}</div>
-          <div className="min-w-0">{sections[nextId]}</div>
-        </div>,
-      );
-      k++;
-    } else {
-      blocks.push(<div key={id} className="min-w-0">{sections[id]}</div>);
+    if (half.has(id)) {
+      // Art arda gelen yarım genişlikli bölümler (en fazla 3) aynı satırda yan yana gösterilir.
+      const group = [id];
+      while (group.length < 3 && visible[k + 1] && half.has(visible[k + 1])) group.push(visible[++k]);
+      if (group.length > 1) {
+        blocks.push(
+          <div key={group.join("+")} className={`grid gap-6 ${group.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+            {group.map((g) => <div key={g} className="min-w-0">{sections[g]}</div>)}
+          </div>,
+        );
+        continue;
+      }
     }
+    blocks.push(<div key={id} className="min-w-0">{sections[id]}</div>);
   }
 
   return (

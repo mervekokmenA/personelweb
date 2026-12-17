@@ -1,0 +1,115 @@
+import { extraModule } from "./builder";
+import { web } from "../helpers";
+import { md } from "../content/md";
+import { genelDers } from "./iktest/genel";
+import { sayisalDers } from "./iktest/sayisal";
+import { tabloDers } from "./iktest/tablo";
+import { sozelDers } from "./iktest/sozel";
+import { soyutDers } from "./iktest/soyut";
+import { ingilizceDers } from "./iktest/ingilizce";
+import { kisilikDers } from "./iktest/kisilik-ders";
+import { quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
+
+const dogrulama = md(
+  "Bu ders, HRPeak'in herkese açık sayfalarındaki test türü tanımlarına (genel yetenek: sayısal, sözel, soyut, tablo-grafik; dil testi; kişilik envanteri) ve genel olarak bilinen yetenek-testi yöntemlerine dayanır. " +
+    "Gerçek test soruları paylaşılmaz; buradaki sorular özgün alıştırmalardır ve gerçek testin zorluğunu birebir yansıtmayabilir. Kuruma özel kural ve süreler (süre, geri dönüş, hesap makinesi) sınav ekranında yazar.",
+);
+
+export const ikTestleriModule = extraModule({
+  id: "ek-ik-testleri",
+  title: "İK Değerlendirme Testleri: Yetenek, İngilizce, Kişilik",
+  tagline: "Genel yetenek (sayısal, sözel, soyut, tablo-grafik), İngilizce ve kişilik envanteri: çalışma + örnek test",
+  description:
+    "İşe alım süreçlerindeki değerlendirme testlerine hazırlık: her alan için kısa yöntem, çözümlü örnekler ve konu denemeleri. En sonda 32 soruluk karma örnek değerlendirme testi var; süreli (ör. 30 dakika) çözebilirsin. Kişilik envanteri için ayrıca bu sitede etkileşimli bir deneme sayfası bulunur.",
+  source: {
+    file: "HRPeak herkese açık test tanıtım sayfaları ve genel yetenek-testi yöntemleri (kitap yüklemesi yok)",
+    author: "Derleme",
+    language: "Türkçe",
+    readNote: "Test türleri ve kurallar HRPeak'in herkese açık sayfalarından; sorular ve anlatım özgün yazıldı. Gerçek test soruları kullanılmadı.",
+  },
+  resources: [
+    web("HRPeak — Genel yetenek testleri", "https://www.hrpeak.com/genel-yetenek-testleri/"),
+    web("HRPeak — Dil testleri", "https://www.hrpeak.com/dil-testleri/"),
+    web("HRPeak — Kişilik envanteri", "https://www.hrpeak.com/kisilik-envanteri/"),
+    web("HRPeak — Sınav bilgilendirme (kurallar)", "https://www.hrpeak.com/sinav-bilgilendirme/"),
+    web("JobCannon — Ücretsiz bilişsel yetenek denemesi (Türkçe)", "https://jobcannon.io/tr/tests/cognitive-aptitude"),
+    web("AhaSlides — Mülakat için yetenek testi (Türkçe makale)", "https://ahaslides.com/tr/blog/aptitude-test-for-interview/"),
+    web("EF SET — ücretsiz İngilizce düzey testi", "https://www.efset.org/"),
+    web("BBC Learning English — dinleme ve gramer", "https://www.bbc.co.uk/learningenglish"),
+    web("IPIP — kişilik maddeleri (kamuya açık)", "https://ipip.ori.org/"),
+  ],
+  units: [
+    {
+      id: "k1",
+      title: "1. Test süreci ve genel taktikler",
+      description: "Hangi testler var, sınav kuralları, zaman yönetimi, tahmin ve hazırlık.",
+      lessons: [{ id: "ik-genel", title: "Değerlendirme süreci, kurallar ve taktikler", summary: "Test türleri, sınav kuralları (sekme, kamera, bağlantı), zaman yönetimi.", minutes: 15, body: genelDers, verification: dogrulama }],
+      quiz: [],
+    },
+    {
+      id: "k2",
+      title: "2. Sayısal akıl yürütme",
+      description: "Yüzde, oran, ortalama, hız-yol, iş-işçi, faiz, yaş ve sayı dizileri.",
+      lessons: [{ id: "ik-sayisal", title: "Sayısal akıl yürütme", summary: "Yüzde/indirim, oran-orantı, hız-yol, iş-işçi, faiz, yaş ve sayı dizileri; kısayollar.", minutes: 40, body: sayisalDers, verification: dogrulama }],
+      quiz: quizSayisal,
+    },
+    {
+      id: "k3",
+      title: "3. Tablo ve grafik okuma",
+      description: "Veriyi doğru okumak: toplam, ortalama, yüzde değişim ve pay.",
+      lessons: [{ id: "ik-tablo", title: "Tablo ve grafik okuma", summary: "Eksen/birim okuma, yüzde değişim ve pay, çubuk grafik soruları.", minutes: 25, body: tabloDers, verification: dogrulama }],
+      quiz: quizTablo,
+    },
+    {
+      id: "k4",
+      title: "4. Sözel akıl yürütme",
+      description: "Paragraf, doğru/yanlış/verilemez, analoji, anlam ve cümle tamamlama.",
+      lessons: [{ id: "ik-sozel", title: "Sözel akıl yürütme", summary: "Doğru/yanlış/verilemez yöntemi, analoji, anlam bilgisi, ana düşünce.", minutes: 30, body: sozelDers, verification: dogrulama }],
+      quiz: quizSozel,
+    },
+    {
+      id: "k5",
+      title: "5. Soyut kavrama ve mantık",
+      description: "Şekil örüntüleri, sıralama, önermeler, kod çözme ve matrisler.",
+      lessons: [{ id: "ik-soyut", title: "Soyut kavrama ve mantık", summary: "Örüntü kontrol listesi, şekil dizileri (SVG), silojizm ve koşul cümleleri.", minutes: 35, body: soyutDers, verification: dogrulama }],
+      quiz: quizSoyut,
+    },
+    {
+      id: "k6",
+      title: "6. İngilizce testi",
+      description: "Dil bilgisi, kelime bilgisi, iş İngilizcesi ve okuduğunu anlama (CEFR B1–B2).",
+      lessons: [{ id: "ik-ingilizce", title: "İngilizce testi: gramer, kelime, okuma", summary: "Sık çıkan gramer konuları, kolokasyon/phrasal verb, e-posta kalıpları, okuma yöntemi.", minutes: 45, body: ingilizceDers, verification: dogrulama }],
+      quiz: quizIng,
+    },
+    {
+      id: "k7",
+      title: "7. Kişilik envanteri",
+      description: "Envanter nasıl çalışır, Big Five, tutarlılık ve yaklaşım.",
+      lessons: [{ id: "ik-kisilik", title: "Kişilik envanteri", summary: "Sorular nasıl çalışır, beş faktör, tutarlılık ve dürüst yaklaşım. Etkileşimli deneme ayrı sayfada.", minutes: 20, body: kisilikDers, verification: dogrulama }],
+      quiz: quizKisilik,
+    },
+    {
+      id: "k8",
+      title: "8. Örnek Değerlendirme Testi (karma, süreli)",
+      description: "Sayısal, tablo, sözel, soyut ve İngilizce alanlarından karışık 32 soru; süreli çözmen önerilir.",
+      lessons: [{ id: "ik-ornek", title: "Örnek test: nasıl çözülür?", summary: "Karma örnek test öncesi hatırlatma ve çözüm sonrası değerlendirme adımları.", minutes: 10, body: md(`
+Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan karışık sorular** içerir (32 soru). Gerçek sınavın süresi ve soru sayısı kuruma göre değişir; alıştırma için **30 dakika** önerilir.
+
+## Nasıl çözülür?
+1. Sayfanın üstündeki **Süreli çöz** düğmelerinden **30 dk**'yı seç (ya da süresiz çalış).
+2. Soruları sırayla çöz; takıldığında **en olası şıkkı işaretle** ve ilerle (süreli modda tüm sorular cevaplanmadan da kontrol edebilirsin).
+3. Süre dolunca test otomatik kontrol edilir; boş bıraktıkların yanlış sayılır.
+4. Sonuçta yanlışlarını **alan alan** incele: hangi alanda zorlandın?
+
+## Sonrası için
+- **Sayısal** zayıfsa: yüzde ve hız-yol derslerini tekrar çöz.
+- **Sözel** zayıfsa: doğru/yanlış/verilemez yöntemini uygula, metne sadık kal.
+- **Soyut** zayıfsa: örüntü kontrol listesini kullan.
+- **İngilizce** zayıfsa: gramer ve kolokasyon sorularını tekrar çöz.
+- Yanlışlar otomatik **"Yanlışlarım"** ve tekrar kartlarına eklenir.
+`), verification: dogrulama }],
+      quiz: quizOrnekTest,
+    },
+  ],
+  notIncluded: "Gerçek test soruları, dinleme (ses) soruları ve kuruma özel testler (video mülakat, role play, vaka çalışması) bu modülde yoktur.",
+});

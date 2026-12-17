@@ -58,9 +58,15 @@ export default async function MulakatPage() {
                 <p className="text-xs ag-muted"><strong className="text-[var(--ag-ink)]">%{pct}</strong> · {known}/{total} biliniyor · {review} tekrar{custom > 0 ? ` · ${custom} kendi sorun` : ""}</p>
                 {INTERVIEW_LEARN_MODULES[t.id] && (
                   <ol className="flex flex-col gap-1.5 rounded-xl bg-white/60 p-3 text-sm">
-                    <li><Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[t.id].moduleId}`} className="font-medium underline">1 · Anlatım ve alıştırmalar</Link> <span className="ag-muted">— her konu için ders, etkileşimli sorular, kodlu alıştırma</span></li>
+                    <li><Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[t.id].moduleId}`} className="font-medium underline">1 · Anlatım ve alıştırmalar</Link> <span className="ag-muted">— her konu için ders, etkileşimli sorular ve alıştırmalar</span></li>
                     <li><Link href={`/kendi-egitimlerim/mulakat/${t.id}`} className="font-medium underline">2 · Soru-cevap çalışması</Link> <span className="ag-muted">— sözlü anlatma, kart modu, notlar</span></li>
-                    <li><Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[t.id].moduleId}/test/${INTERVIEW_LEARN_MODULES[t.id].finalUnitId}`} className="font-medium underline">3 · Soru çöz: karma deneme</Link> <span className="ag-muted">— en sonda pekiştir (konu denemeleri ders sayfalarında)</span></li>
+                    <li><Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[t.id].moduleId}/test/${INTERVIEW_LEARN_MODULES[t.id].finalUnitId}${t.id === "ik-testleri" ? "?sure=30" : ""}`} className="font-medium underline">{t.id === "ik-testleri" ? "3 · Süreli örnek test (30 dk)" : "3 · Soru çöz: karma deneme"}</Link> <span className="ag-muted">— en sonda pekiştir (konu denemeleri ders sayfalarında)</span></li>
+                    {t.id === "ik-testleri" && (
+                      <>
+                        <li><Link href="/kendi-egitimlerim/ik-testleri/kisilik" className="font-medium underline">4 · Kişilik envanteri denemesi</Link> <span className="ag-muted">— 50 madde, sonuçta profil ve tutarlılık</span></li>
+                        <li><Link href="/kendi-egitimlerim/ik-testleri" className="font-medium underline">Tüm İK test alanları (tek sayfada)</Link></li>
+                      </>
+                    )}
                   </ol>
                 )}
                 <div className="flex flex-wrap gap-2">

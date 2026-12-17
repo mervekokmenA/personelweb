@@ -1,0 +1,30 @@
+import type { QuizQuestion } from "../../types";
+import { SAYISAL } from "./sayisal";
+import { TABLO } from "./tablo";
+import { SOZEL } from "./sozel";
+import { SOYUT } from "./soyut";
+import { ING } from "./ingilizce";
+import { KISILIK } from "./kisilik-ders";
+
+const vals = <T extends Record<string, QuizQuestion>>(o: T): QuizQuestion[] => Object.values(o);
+
+/** Konu denemeleri (ünite sonu). */
+export const quizSayisal = vals(SAYISAL);
+export const quizTablo = vals(TABLO);
+export const quizSozel = vals(SOZEL);
+/** Şekil içeren sorular yalnızca derste (SVG); denemede metin tabanlı olanlar kalır. */
+export const quizSoyut = vals(SOYUT).filter((q) => !/Şekil dizisinde|Ok her adımda|Şekillerin kenar sayısı/.test(q.q));
+export const quizIng = vals(ING);
+export const quizKisilik = vals(KISILIK);
+
+/**
+ * Örnek değerlendirme testi: tüm alanlardan karışık 32 soru; süreli çözmek için (≈ 30 dk).
+ * Sıra: sayısal → tablo → sözel → soyut → İngilizce.
+ */
+export const quizOrnekTest: QuizQuestion[] = [
+  SAYISAL.indirim, SAYISAL.artis, SAYISAL.isci, SAYISAL.ortHiz, SAYISAL.birlikte, SAYISAL.faiz, SAYISAL.dizi1, SAYISAL.yas,
+  TABLO.degisim, TABLO.enYuksek, TABLO.artis, TABLO.pay,
+  SOZEL.p1a, SOZEL.p1c, SOZEL.p2a, SOZEL.analoji1, SOZEL.baslik, SOZEL.esAnlam,
+  SOYUT.sira, SOYUT.silojizm1, SOYUT.kosul, SOYUT.kod, SOYUT.matris, SOYUT.takvim,
+  ING.g1, ING.g2, ING.g4, ING.g14, ING.v3, ING.v5, ING.v7, ING.r2,
+];

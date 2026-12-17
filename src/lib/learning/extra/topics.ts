@@ -17,6 +17,12 @@ export const EXTRA_TOPICS: ExtraTopic[] = [
     moduleIds: ["ek-mulakat-yazilim-temelleri"],
   },
   {
+    id: "ik-testleri",
+    title: "İK Değerlendirme Testleri",
+    description: "İşe alım sürecindeki genel yetenek (sayısal, sözel, soyut, tablo-grafik), İngilizce ve kişilik envanteri testlerine hazırlık; süreli örnek test.",
+    moduleIds: ["ek-ik-testleri"],
+  },
+  {
     id: "okultizm",
     title: "Okültizm ve Maji",
     description: "Ritüel büyücülük, Kabala, Tarot ve okült gelenek kitapları — kaynak okuma ve eleştirel bağlam odaklı.",

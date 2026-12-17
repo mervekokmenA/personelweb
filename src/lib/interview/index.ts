@@ -1,5 +1,6 @@
 import { analist } from "./analist";
 import { davranissal } from "./davranissal";
+import { ikTestleri } from "./ik-testleri";
 import { mendix } from "./mendix";
 import { sqlApi } from "./sql-api";
 import { yazilimTemelleri } from "./yazilim-temelleri";
@@ -20,7 +21,7 @@ function normalize(topic: InterviewTopic): InterviewTopic {
   };
 }
 
-export const INTERVIEW_TOPICS: InterviewTopic[] = [mendix, analist, sqlApi, davranissal, yazilimTemelleri].map(normalize);
+export const INTERVIEW_TOPICS: InterviewTopic[] = [mendix, analist, sqlApi, davranissal, yazilimTemelleri, ikTestleri].map(normalize);
 
 export const getInterviewTopic = (id: string) => INTERVIEW_TOPICS.find((t) => t.id === id);
 
@@ -48,4 +49,5 @@ export function flatQuestions(t: InterviewTopic): { key: string; categoryId: str
  */
 export const INTERVIEW_LEARN_MODULES: Record<string, { moduleId: string; finalUnitId: string }> = {
   "yazilim-temelleri": { moduleId: "ek-mulakat-yazilim-temelleri", finalUnitId: "m6" },
+  "ik-testleri": { moduleId: "ek-ik-testleri", finalUnitId: "k8" },
 };

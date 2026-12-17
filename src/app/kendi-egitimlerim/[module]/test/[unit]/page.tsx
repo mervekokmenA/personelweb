@@ -9,8 +9,13 @@ import { hashText } from "@/lib/learning/review";
 
 export const dynamic = "force-dynamic";
 
-export default async function QuizPage({ params }: { params: Promise<{ module: string; unit: string }> }) {
+const TIME_OPTIONS = [10, 15, 20, 30, 45, 60] as const;
+
+export default async function QuizPage({ params, searchParams }: { params: Promise<{ module: string; unit: string }>; searchParams: Promise<{ sure?: string }> }) {
   const { module: moduleId, unit: unitId } = await params;
+  const { sure } = await searchParams;
+  // Süre yalnızca izinli değerlerden biri olabilir (URL'den gelen değere güvenilmez).
+  const sureMin = (TIME_OPTIONS as readonly number[]).find((t) => String(t) === sure) ?? null;
   if (!hasDatabaseUrl) return <div className="agro"><DbSetupNotice /></div>;
   const m = await getResolvedModule(moduleId);
   if (!m) notFound();
@@ -29,11 +34,20 @@ export default async function QuizPage({ params }: { params: Promise<{ module: s
         <span className="ag-tag w-fit"><span className="ag-dot" /> Konu denemesi</span>
         <h1 className="ag-title">{unit.title.replace(/^\d+\.\s*/, "")}</h1>
         <p className="text-sm ag-muted">{questions.length} soru · geçme sınırı %70 · yanıtlar kontrol edildikten sonra doğru cevap ve açıklamalar görünür.</p>
+        {questions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-sm" aria-label="Süre seçimi">
+            <span className="ag-muted">Süreli çöz:</span>
+            <Link href={`${base}/test/${unit.id}`} className={`ag-pill ${sureMin === null ? "ag-pill-green" : ""}`}>Süresiz</Link>
+            {TIME_OPTIONS.map((t) => (
+              <Link key={t} href={`${base}/test/${unit.id}?sure=${t}`} className={`ag-pill ${sureMin === t ? "ag-pill-green" : ""}`}>{t} dk</Link>
+            ))}
+          </div>
+        )}
       </header>
       {questions.length === 0 ? (
         <p className="ag-panel text-sm ag-muted">Bu program için henüz soru yok. &quot;Soruları düzenle&quot; ile ekleyebilirsin.</p>
       ) : (
-        <QuizRunner unitKey={`${m.id}/${unit.id}`} questions={questions} meta={questions.map((q) => ({ unitKey: `${m.id}/${unit.id}`, h: hashText(q.q) }))} />
+        <QuizRunner key={sureMin ?? "x"} timeLimitMin={sureMin ?? undefined} unitKey={`${m.id}/${unit.id}`} questions={questions} meta={questions.map((q) => ({ unitKey: `${m.id}/${unit.id}`, h: hashText(q.q) }))} />
       )}
     </div>
   );

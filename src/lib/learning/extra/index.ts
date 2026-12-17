@@ -28,11 +28,13 @@ import { dovmeModule } from "./dovme-semboller";
 import { platonModule } from "./platon-epub";
 import { teorikDeneyselModule } from "./teorik-deneysel";
 import { mulakatTemelModule } from "./mulakat-temel";
+import { ikTestleriModule } from "./ik-testleri";
 import { hermeticaModule, tarotTarihiModule, cakraTarihiModule, kybalionModule, helenistikAstrolojiModule } from "./konu-modulleri";
 
 /** Ek modüller: yüklenen her kitap/kaynak için bir iç modül ve internetten bulunan eksik konular. */
 export const EXTRA_MODULES: LearningModule[] = [
   mulakatTemelModule,
+  ikTestleriModule,
   goetiaModule,
   m777Module,
   arsVercanusModule,

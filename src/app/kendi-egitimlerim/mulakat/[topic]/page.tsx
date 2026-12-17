@@ -38,7 +38,8 @@ export default async function MulakatKonuPage({
         {INTERVIEW_LEARN_MODULES[topic.id] && (
           <div className="flex flex-wrap gap-2">
             <Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[topic.id].moduleId}`} className="ag-btn ag-btn-outline">Anlatım ve alıştırmalar</Link>
-            <Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[topic.id].moduleId}/test/${INTERVIEW_LEARN_MODULES[topic.id].finalUnitId}`} className="ag-btn ag-btn-outline">Soru çöz: karma deneme</Link>
+            <Link href={`/kendi-egitimlerim/${INTERVIEW_LEARN_MODULES[topic.id].moduleId}/test/${INTERVIEW_LEARN_MODULES[topic.id].finalUnitId}${topic.id === "ik-testleri" ? "?sure=30" : ""}`} className="ag-btn ag-btn-outline">{topic.id === "ik-testleri" ? "Süreli örnek test (30 dk)" : "Soru çöz: karma deneme"}</Link>
+            {topic.id === "ik-testleri" && <Link href="/kendi-egitimlerim/ik-testleri/kisilik" className="ag-btn ag-btn-outline">Kişilik envanteri denemesi</Link>}
           </div>
         )}
       </header>

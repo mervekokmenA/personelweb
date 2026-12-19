@@ -1,11 +1,16 @@
-import { md, reveal } from "../mulakat/kit";
+import { md } from "../mulakat/kit";
 import { blk, it } from "./soru";
+import { cozumle } from "./soru";
+import { COZUM_ING } from "./cozum-ing";
 
 export const KISILIK = {
+  ex1: it("Zorunlu seçimde (iki ifadeden birini seçme) ikisi de sana tam uymuyorsa ne yaparsın?", "İş ortamında seni daha çok tanımlayan ifadeyi seçer, fazla düşünmezsin", ["Hiçbirini işaretlemezsin", "Rastgele seçersin", "Daha beğenileceğini düşündüğünü seçersin"], "x"),
   q1: it("Kişilik envanterinde en doğru yaklaşım hangisidir?", "Dürüst ve tutarlı yanıtlamak; soruyu 'iş ortamında genellikle nasıl davranırım?' diye okumak", ["Her soruda 'ideal çalışan' ne derse onu işaretlemek", "Uç seçenekleri (tamamen katılıyorum / hiç katılmıyorum) hep işaretlemek", "Her soruda orta seçeneği işaretlemek"], "Envanterler yanıtların tutarlılığını ve abartıyı ölçer. Dürüst, iş bağlamında ve tutarlı yanıt hem güvenilir profil üretir hem seni pozisyona doğru uyarlar."),
   q2: it("Aşağıdakilerden hangisi kişilik envanterlerinde 'tutarlılık' kontrolünün amacını en iyi anlatır?", "Aynı konuyu farklı sözcüklerle soran maddelere benzer yanıt verilip verilmediğini ve abartı olup olmadığını görmek", ["Doğru cevabı bulup puanlamak", "Süreyi ölçmek", "Zekâ düzeyini belirlemek"], "Kişilik envanterinde doğru/yanlış cevap yoktur. Tutarlılık göstergeleri, yanıtların güvenilirliğini değerlendirmek için kullanılır."),
   q3: it("Big Five (Beş Faktör) modelinde 'Sorumluluk (Conscientiousness)' faktörü neyi ifade eder?", "Düzenli, planlı, hedef ve görev odaklı olma", ["Kalabalıkta enerji bulma", "Başkalarının duygularına duyarlılık", "Yeni deneyimlere açıklık"], "Sorumluluk: düzen, planlama, disiplin, güvenilirlik. Dışadönüklük kalabalıkta enerji bulmayı, Uyumluluk başkalarına duyarlılığı, Deneyime açıklık yeniliğe merakı gösterir."),
 };
+
+cozumle("KISILIK", KISILIK, COZUM_ING);
 
 const orn = (k: keyof typeof KISILIK) => blk(KISILIK[k]);
 
@@ -43,9 +48,9 @@ ${orn("q2")}
 
 ${orn("q3")}
 
-${reveal("İki ifadeden birini seçmem gerekiyorsa ve ikisi de bana uymuyorsa?", "Zorunlu seçimde mükemmel bir şık yoktur; **iş ortamında seni daha çok tanımlayan** ifadeyi seç. Çok düşünme: her iki şıkta da başarılı biri olabilirsin, envanter hangisine **eğilimin** olduğuna bakar.")}
+Evet: **Kendi Eğitimlerim → Mülakatlar → İK Değerlendirme Testleri → Kişilik envanteri denemesi**. 50 maddelik, kamuya açık **IPIP** Büyük Beşli ifadelerinden uyarlanmış (kendi çevirimiz) bir alıştırmadır; sonuçları **kaydedilmez**, yalnızca tarayıcında hesaplanır. Gerçek envanterin **yerine geçmez**; format ve tempo alışkanlığı kazandırır.
 
-${reveal("Bu sitede kişilik envanteri uygulaması var mı?", "Evet: **Kendi Eğitimlerim → Mülakatlar → İK Değerlendirme Testleri → Kişilik envanteri denemesi**. 50 maddelik, kamuya açık **IPIP** Büyük Beşli ifadelerinden uyarlanmış (kendi çevirimiz) bir alıştırmadır; sonuçları **kaydedilmez**, yalnızca tarayıcında hesaplanır. Gerçek envanterin **yerine geçmez**; format ve tempo alışkanlığı kazandırır.")}
+Evet: **Kendi Eğitimlerim → Mülakatlar → İK Değerlendirme Testleri → Kişilik envanteri denemesi**. 50 maddelik, kamuya açık **IPIP** Büyük Beşli ifadelerinden uyarlanmış (kendi çevirimiz) bir alıştırmadır; sonuçları **kaydedilmez**, yalnızca tarayıcında hesaplanır. Gerçek envanterin **yerine geçmez**; format ve tempo alışkanlığı kazandırır.
 
 ## Uyarı
 Bu içerik bilgilendirme ve alıştırma amaçlıdır; klinik bir değerlendirme değildir. Kişilik envanteri sonuçları bir kişinin değerini veya başarısını belirlemez; yalnızca belirli bir role olan **davranışsal uyumu** inceler.

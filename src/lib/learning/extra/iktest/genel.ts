@@ -1,4 +1,13 @@
-import { md, reveal } from "../mulakat/kit";
+import { md } from "../mulakat/kit";
+import { blk, cozumle, it } from "./soru";
+import { COZUM_ING } from "./cozum-ing";
+
+export const GENEL = {
+  g1: it("Bir soruyu ayırdığın süre içinde çözemedin. Ne yapmalısın?", "En olası şıkkı işaretleyip soruyu işaretlemek ve ilerlemek", ["Çözene kadar beklemek", "Boş bırakıp bir daha dönmemek", "Süreyi kontrol etmeden düşünmeyi sürdürmek"], "x"),
+  g2: it("Değerlendirme testinde hesap makinesi kullanıp kullanamayacağını nereden öğrenirsin?", "Sınavın başlangıç ekranındaki talimattan; yazmıyorsa varsaymadan", ["Her testte kullanılabilir", "Hiçbir testte kullanılamaz", "Davetteki genel kurallarda yazar"], "x"),
+  g3: it("Sınav sırasında başka bir sekmeye geçmenin olası sonucu nedir?", "Kayıt altına alınır ve sınav geçersiz sayılabilir", ["Hiçbir sonucu olmaz", "Süre otomatik uzar", "Soru otomatik doğru sayılır"], "x"),
+};
+cozumle("GENEL", GENEL, COZUM_ING);
 
 export const genelDers = md(`
 İşe alım süreçlerinde **değerlendirme (ölçme) testleri**, adayların aynı koşullarda ve aynı ölçüte göre karşılaştırılması için kullanılır. HRPeak gibi platformlarda bir süreç genellikle şunlardan oluşur: **genel yetenek testi**, **dil testi** ve **kişilik envanteri**; ayrıca video mülakat, durumsal yargı, teknik test veya vaka çalışması eklenebilir. Hangi testlerin olduğunu **kurum belirler**.
@@ -27,9 +36,9 @@ export const genelDers = md(`
 4. **Önce kolayları topla**, sonra zorlara dön.
 5. **Hazırlık:** gün içinde hafif bir deneme çöz, sınav öncesi iyi uyu, su ve atıştırmalık hazır olsun.
 
-${reveal("Soruyu 30 saniyede çözemedim. Ne yapmalıyım?", "Soru için ayırdığın süre dolduysa en olası seçeneği işaretle, soruyu **işaretle** ve geç. Bir sorunun peşinde 3 dakika harcamak, sonraki 3 kolay soruyu kaybettirir. Sınavda geri dönüş izni varsa sonra dönersin; yoksa tahminle ilerle.")}
+${blk(GENEL.g1)}
 
-${reveal("Hangi bölümlerde hesap makinesi kullanabilirim?", "Bu bilgi **sınavın başlangıç ekranında/talimatında** yazar; davetteki genel kurallarda belirtilmemiştir. Yazmıyorsa kullanabileceğini varsayma: zihinden yaklaşık hesabı ve seçenekleri karşılaştırmayı alıştır.")}
+${blk(GENEL.g2)}
 
-${reveal("Testte hile ya da başka cihaz kullanmak neden riskli?", "Görüntü yapay zekâ ile kontrol edilir, sekme/ekran değişimi kaydedilir; şüpheli sınav kuruma bildirilir. Üstelik testin amacı seni **gerçek düzeyinle** pozisyona uygun hâle getirmektir; yapay yüksek sonuç, işe başladıktan sonra seni zorlar.")}
+${blk(GENEL.g3)}
 `);

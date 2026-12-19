@@ -233,10 +233,31 @@ async function applyQuizResults(results: QuizResultInput[]) {
 /** Test sonucunu kaydeder (istemci puanı hesaplayıp gönderir; sunucu aralığı doğrular). */
 export async function recordQuizAttempt(unitKey: string, score: number, total: number, results?: QuizResultInput[]) {
   if (!UNIT_KEY_RE.test(unitKey)) return;
-  if (!Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > 50 || score < 0 || score > total) return;
+  if (!Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > 200 || score < 0 || score > total) return;
   await prisma.quizAttempt.create({ data: { unitKey, score, total } });
   await applyQuizResults(validResults(results));
   revalidatePath(BASE, "layout");
+}
+
+/**
+ * Tek bir konu denemesini sıfırlar: o denemenin kayıtlı puanları ve yanlış kayıtları silinir.
+ * Diğer denemelere, derslere ve ilerlemeye dokunmaz. (Tarayıcıdaki yarım çözüm taslağını istemci temizler.)
+ */
+export async function resetQuiz(unitKey: unknown): Promise<{ ok: boolean; error?: string }> {
+  if (typeof unitKey !== "string" || unitKey.length > 100 || !UNIT_KEY_RE.test(unitKey)) return { ok: false, error: "Geçersiz istek." };
+  if (!getModule(unitKey.split("/")[0])) return { ok: false, error: "Bilinmeyen modül." };
+  try {
+    await prisma.$transaction([
+      prisma.quizAttempt.deleteMany({ where: { unitKey } }),
+      prisma.quizMistake.deleteMany({ where: { unitKey } }),
+    ]);
+    revalidatePath(BASE, "layout");
+    revalidatePath("/");
+    return { ok: true };
+  } catch (err) {
+    console.error("Konu denemesi sıfırlanamadı:", err);
+    return { ok: false, error: "Sıfırlanamadı. Bağlantını kontrol edip tekrar dene." };
+  }
 }
 
 /** "Yanlışlarımı çöz" modu: yalnızca yanlış kayıtlarını günceller, puan geçmişine eklemez. */

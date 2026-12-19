@@ -5,6 +5,7 @@ import { Check, X, Lightbulb, Play, RotateCcw, Eye, HelpCircle, Loader2, PencilL
 import type { ExerciseData, QuizData } from "@/lib/learning/blocks";
 import { runInSandbox, tsToJs, type RunOutput } from "@/lib/learning/run-js";
 import { useLessonState } from "./lesson-state";
+import { RichText, solutionHint } from "./rich-text";
 
 /** `kod` parçalarını <code> olarak gösteren minik satır içi çözümleyici. */
 function Txt({ text }: { text: string }) {
@@ -53,6 +54,13 @@ export function QuizBlock({ id, data }: { id: string; data: QuizData }) {
   }
 
   const wrongNow = answered && !correct;
+
+  /** Yanlış denemeleri temizler: şıklar yeniden nötr, geri bildirim kalkar (ilerleme/çözüldü işareti etkilenmez). */
+  function clearTries() {
+    setPicked(null);
+    setOut([]);
+    setSessionTries(0);
+  }
   return (
     <div className="ag-iblock" role="group" aria-label="Soru">
       <div className="mb-2 flex items-start justify-between gap-2">
@@ -85,8 +93,9 @@ export function QuizBlock({ id, data }: { id: string; data: QuizData }) {
       {answered && (
         <p role="status" className={`mt-3 rounded-lg px-3 py-2 text-sm ${correct ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
           {correct ? "Doğru! " : "Bu şık değil, başka bir şık dene. "}
-          {correct && data.explain && <Txt text={data.explain} />}
-          {wrongNow && out.length >= 2 && data.explain && <span className="block mt-1 text-xs opacity-80">İpucu: <Txt text={data.explain} /></span>}
+          {correct && data.explain && <RichText text={data.explain} className="mt-2" />}
+          {wrongNow && out.length >= 2 && data.explain && <span className="block mt-1 text-xs opacity-80">İpucu — çözümün ilk adımı: <RichText text={solutionHint(data.explain)} /></span>}
+          {wrongNow && <button type="button" onClick={clearTries} className="mt-2 block text-xs underline">Seçimleri temizle ve yeniden dene</button>}
         </p>
       )}
     </div>

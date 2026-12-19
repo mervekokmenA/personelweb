@@ -4,6 +4,7 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { QuizRunner } from "@/components/learning/quiz-runner";
+import { QuizResetButton } from "@/components/learning/quiz-reset-button";
 import { getResolvedModule } from "@/lib/learning/resolve";
 import { hashText } from "@/lib/learning/review";
 
@@ -28,7 +29,8 @@ export default async function QuizPage({ params, searchParams }: { params: Promi
     <div className="agro flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={base} className="ag-btn ag-btn-outline"><ArrowLeft size={14} /> {m.title}</Link>
-        <Link href={`${base}/test/${unit.id}/duzenle`} className="ag-btn ag-btn-soft ml-auto"><Pencil size={14} /> Soruları düzenle</Link>
+        {questions.length > 0 && <span className="ml-auto"><QuizResetButton unitKey={`${m.id}/${unit.id}`} hardReload label="Bu denemeyi sıfırla" /></span>}
+        <Link href={`${base}/test/${unit.id}/duzenle`} className="ag-btn ag-btn-soft"><Pencil size={14} /> Soruları düzenle</Link>
       </div>
       <header className="flex flex-col gap-2">
         <span className="ag-tag w-fit"><span className="ag-dot" /> Konu denemesi</span>

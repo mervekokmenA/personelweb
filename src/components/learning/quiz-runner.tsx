@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { RichText } from "./rich-text";
 import { CheckCircle2, XCircle, RotateCcw, Timer } from "lucide-react";
 import { recordQuizAttempt, recordMistakeReview } from "@/app/kendi-egitimlerim/actions";
 import type { QuizQuestion } from "@/lib/learning/types";
@@ -145,7 +146,7 @@ export function QuizRunner({ unitKey, questions: initialQuestions, meta: initial
               );
             })}
           </div>
-          {checked && q.explain && <p className="ag-quote-box text-sm">{q.explain}</p>}
+          {checked && q.explain && <RichText text={q.explain} className="ag-quote-box text-sm" />}
         </section>
       ))}
 

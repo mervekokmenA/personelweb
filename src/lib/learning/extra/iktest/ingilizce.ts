@@ -1,5 +1,7 @@
-import { md, reveal } from "../mulakat/kit";
+import { md } from "../mulakat/kit";
 import { blk, it } from "./soru";
+import { cozumle } from "./soru";
+import { COZUM_ING } from "./cozum-ing";
 
 const TEXT = "Nova Logistics started in 2019 as a small warehouse business with only eight employees. Over the years, the company has expanded to three countries and now employs more than two hundred people. Last year, it introduced a new tracking system that allows customers to follow their deliveries in real time. According to the manager, the system has reduced customer complaints by almost a third, although some older clients still prefer to call the support team.";
 
@@ -52,6 +54,8 @@ export const ING = {
   h14: it("She apologised ___ being late.", "for", ["of", "to", "about"], "'apologise for' sabit kalıptır."),
   h15: it("He enjoys ___ with his team.", "working", ["to work", "work", "worked"], "'enjoy' + V-ing."),
   h16: it("We ___ in this office for five years when the company moved.", "had worked", ["worked", "have worked", "were working"], "Geçmişteki bir olaydan (taşınma) önce süregelen durum: past perfect (had worked)."),
+  ex1: it("If she had studied harder, she ___ the exam.", "would have passed", ["would pass", "passed", "will pass"], "x"),
+  ex2: it("He has been working here ___ 2019.", "since", ["for", "during", "from"], "x"),
   w1: it("'Accurate' sözcüğünün en yakın anlamı hangisidir?", "correct", ["slow", "careless", "recent"], "accurate = doğru, hatasız."),
   w2: it("The team worked hard to ___ the project on time.", "deliver", ["receive", "forget", "borrow"], "'deliver a project' = projeyi teslim etmek."),
   w3: it("Please ___ me know if you have any questions.", "let", ["make", "tell", "say"], "Sabit kalıp: let me know."),
@@ -66,6 +70,8 @@ export const ING = {
   r5: it(`Read the text.\n\n"${TEXT2}"\n\nHow long did it take her to write the report?`, "Three days", ["One week", "Three months", "One day"], "'which she delivered in three days'."),
   r6: it(`Read the text.\n\n"${TEXT2}"\n\nWhich statement is NOT true according to the text?`, "She has already led her own project.", ["She attended several meetings in her first week.", "She was nervous at first.", "Her team has been supportive."], "Metinde liderlik hedefi var ('she hopes to lead her own project'); henüz yönetmiş değil."),
 };
+
+cozumle("ING", ING, COZUM_ING);
 
 const orn = (k: keyof typeof ING) => blk(ING[k]);
 
@@ -184,9 +190,9 @@ ${orn("h15")}
 
 ${orn("h16")}
 
-${reveal("**Çözümlü örnek:** 'If she had studied harder, she ___ the exam.' hangi koşul tipidir, boşluğa ne gelir?", "Geçmişte gerçekleşmeyen durum → **3. tip koşul**: If + past perfect, would have + V3. Cevap: **would have passed**. Bakış: 'had studied' görürsen ana cümle 'would have + V3' olmalıdır.")}
+${orn("ex1")}
 
-${reveal("**Çözümlü örnek:** 'He has been working here ___ 2019.' / '... ___ five years.' boşluklara for/since nasıl yerleşir?", "**since 2019** (başlangıç noktası) / **for five years** (süre). Kural: tarihe/olaya bağlanıyorsa since, süre söylüyorsa for.")}
+${orn("ex2")}
 
 ## Ek kelime ve iş İngilizcesi alıştırmaları
 ${orn("w1")}

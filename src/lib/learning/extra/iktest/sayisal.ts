@@ -1,5 +1,7 @@
-import { md, reveal } from "../mulakat/kit";
+import { md } from "../mulakat/kit";
 import { blk, fmt, it } from "./soru";
+import { cozumle } from "./soru";
+import { COZUM_SAYISAL } from "./cozum-sayisal";
 
 /* ---- Doğru cevaplar kodla hesaplanır; açıklamalar aynı değerlerden üretilir ---- */
 
@@ -69,8 +71,15 @@ export const SAYISAL = {
   dizi6: it("1, 4, 9, 16, 25, ? — Sıradaki sayı hangisidir?", "36", ["30", "35", "49"], "Tam kareler: 1², 2², 3², 4², 5² → 6² = 36."),
   dizi7: it("3, 10, 6, 20, 9, 30, ? — Sıradaki sayı hangisidir?", "12", ["40", "15", "13"], "İki dizi iç içe: tek sıradakiler 3, 6, 9 (+3) → 12; çift sıradakiler 10, 20, 30 (+10). 7. terim tek sıradadır: 12."),
   olasilik: it("Bir torbada 3 kırmızı ve 5 mavi bilye var. Rastgele çekilen bir bilyenin kırmızı olma olasılığı nedir?", "3/8", ["3/5", "5/8", "1/3"], "Olasılık = istenen durum ÷ tüm durumlar = 3 ÷ (3 + 5) = 3/8."),
+  ex1: it("Bir tişört 150 TL'dir. Önce %20 indirim, sonra kasada bu fiyat üzerinden ek %10 indirim yapılıyor. Kaç TL ödenir?", "108", ["105", "120", "112,5"], "x"),
+  ex2: it("Bir ekipte erkek:kadın = 3:2 ve ekip 40 kişidir. Erkeklerin maaş ortalaması 30.000, kadınların 35.000 TL'dir. Ekibin maaş ortalaması kaç TL'dir?", "32.000", ["32.500", "31.000", "33.000"], "x"),
+  ex3: it("A kenti ile B kenti arası 300 km. Bir araç 100 km/s ile 2 saat gidiyor, 30 dakika mola veriyor, kalan yolu 50 km/s ile gidiyor. Yolculuk toplam kaç saat sürer?", "4,5 saat", ["4 saat", "5 saat", "6 saat"], "x"),
+  ex4: it("A bir işi tek başına 20 günde, B 30 günde bitiriyor. İkisi 6 gün birlikte çalıştıktan sonra B ayrılıyor. Kalan işi A tek başına kaç günde bitirir?", "10 gün", ["8 gün", "12 gün", "15 gün"], "x"),
+  ex5: it("Litresi 40 TL olan 6 litre zeytinyağına litresi 25 TL olan ayçiçek yağı katılıp karışımın litresi 30 TL yapılıyor. Kaç litre ayçiçek yağı katılmıştır?", "12 litre", ["6 litre", "9 litre", "15 litre"], "x"),
   perm: it("5 kişi bir sırada kaç farklı biçimde dizilebilir?", String(perm), ["25", "60", "24"], `Sıralama = 5! = 5 × 4 × 3 × 2 × 1 = ${perm}.`),
 };
+
+cozumle("SAYISAL", SAYISAL, COZUM_SAYISAL);
 
 const orn = (k: keyof typeof SAYISAL) => blk(SAYISAL[k]);
 
@@ -137,17 +146,17 @@ ${orn("dizi2")}
 
 ${orn("dizi3")}
 
-## Çözümlü örnekler (önce kendin dene, sonra cevaba bak)
+## Çözümlü örnekler (şıkları dene, sonra adım adım çözümü oku)
 
-${reveal("**Örnek 1 — yüzde:** Bir mağazada tişört 150 TL'dir. Önce %20 indirim, sonra kasada ek %10 indirim yapılıyor. Kaç TL ödersin? İndirim toplam yüzde kaçtır?", "1) 150 × 0,80 = **120**. 2) 120 × 0,90 = **108 TL**. 3) Toplam indirim = (150 − 108) ÷ 150 = **%28** (%30 değil).")}
+${orn("ex1")}
 
-${reveal("**Örnek 2 — oran ve ortalama:** Bir ekipte erkek:kadın = 3:2 ve ekip 40 kişi. Erkeklerin ortalama maaşı 30.000, kadınların ortalama maaşı 35.000 TL. Ekibin ortalama maaşı kaçtır?", "1) Parçalar 3 + 2 = 5; 1 parça = 8 kişi → 24 erkek, 16 kadın. 2) Toplam maaş = 24 × 30.000 + 16 × 35.000 = 720.000 + 560.000 = 1.280.000. 3) Ortalama = 1.280.000 ÷ 40 = **32.000 TL**. (İki ortalamayı toplayıp ikiye bölmek yanlış çıkar: grupların büyüklüğü farklı.)")}
+${orn("ex2")}
 
-${reveal("**Örnek 3 — hız:** A kenti ile B kenti arası 300 km. Bir araç 100 km/s ile 2 saat gidip 30 dakika dinleniyor, kalan yolu 50 km/s ile gidiyor. Toplam yolculuk kaç saat sürer?", "1) İlk 2 saatte 200 km. 2) Kalan 100 km. 3) 100 ÷ 50 = 2 saat. 4) Toplam = 2 + 0,5 (mola) + 2 = **4,5 saat**. Mola süresini toplama eklemeyi unutma.")}
+${orn("ex3")}
 
-${reveal("**Örnek 4 — iş:** A tek başına bir işi 20 günde, B 30 günde bitiriyor. İkisi 6 gün birlikte çalıştıktan sonra B ayrılıyor; kalan işi A tek başına kaç günde bitirir?", "1) Günlük iş: 1/20 + 1/30 = 5/60 = 1/12. 2) 6 günde yapılan: 6/12 = 1/2. 3) Kalan 1/2 iş; A günde 1/20 yapar → (1/2) ÷ (1/20) = **10 gün**.")}
+${orn("ex4")}
 
-${reveal("**Örnek 5 — karışım:** Litresi 40 TL olan 6 L zeytinyağı ile litresi 25 TL olan ayçiçek yağı karıştırılıp karışımın litresi 30 TL'ye çıkarılıyor. Kaç litre ayçiçek yağı katılmıştır?", "Tutar eşitliği: 6 × 40 + x × 25 = (6 + x) × 30 → 240 + 25x = 180 + 30x → 60 = 5x → x = **12 litre**. Kontrol: (240 + 300) ÷ 18 = 30 ✓.")}
+${orn("ex5")}
 
 ## Ek alıştırmalar
 

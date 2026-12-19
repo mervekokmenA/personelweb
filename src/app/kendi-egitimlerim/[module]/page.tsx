@@ -6,6 +6,7 @@ import { DbSetupNotice } from "@/components/ui/db-setup-notice";
 import { AutoSubmitCheckbox } from "@/components/ui/auto-submit-checkbox";
 import { Markdown } from "@/components/learning/markdown";
 import { SummaryBox } from "@/components/learning/summary-box";
+import { QuizResetButton } from "@/components/learning/quiz-reset-button";
 import { getResolvedModule } from "@/lib/learning/resolve";
 import { getProgressMap, getQuizStats, moduleProgress, unitProgress } from "@/lib/learning/progress";
 import { bookAccessAllowed, countChapters } from "@/lib/learning/books";
@@ -244,6 +245,7 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
                         {qs.best >= 70 ? " · geçildi ✓" : ""}
                       </span>
                     )}
+                    {u.quiz && u.quiz.length > 0 && <QuizResetButton unitKey={`${m.id}/${u.id}`} />}
                     <form action={addCustomLesson} className="ml-auto flex flex-wrap items-center gap-2">
                       <input type="hidden" name="moduleId" value={m.id} />
                       <input type="hidden" name="unitId" value={u.id} />

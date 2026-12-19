@@ -1,5 +1,7 @@
-import { md, reveal } from "../mulakat/kit";
+import { md } from "../mulakat/kit";
 import { blk, it } from "./soru";
+import { cozumle } from "./soru";
+import { COZUM_SOYUT } from "./cozum-sozel-soyut";
 
 /* ---- SVG yardımcıları: şekiller koddan üretilir ---- */
 const S = 64; // kutu boyu
@@ -57,8 +59,12 @@ export const SOYUT = {
   venn: it("30 kişilik bir sınıfta 18 kişi İngilizce, 15 kişi Almanca biliyor; 5 kişi ikisini de bilmiyor. İkisini de bilen kaç kişidir?", "8", ["5", "10", "12"], "En az bir dil bilen = 30 − 5 = 25. Kesişim = 18 + 15 − 25 = 8."),
   kod2: it("Bir kodda 3 → 7, 5 → 11, 8 → 17 olarak yazılıyor. Aynı kodda 10 sayısı nasıl yazılır?", "21", ["20", "22", "23"], "Kural x → 2x + 1: 3→7, 5→11, 8→17. 10 → 21."),
   aykiriSayi: it("4, 9, 16, 25, 30, 36 — Hangi sayı dizinin kuralının dışındadır?", "30", ["25", "16", "36"], "Diğerleri tam karedir (2², 3², 4², 5², 6²); 30 tam kare değildir."),
+  ex1: it("2, 4, 3, 6, 4, 8, ? — Sıradaki sayı hangisidir?", "5", ["6", "10", "12"], "x"),
+  ex2: it("Tüm kediler hayvandır. Bazı hayvanlar evcildir. Buna göre 'Bazı kediler evcildir' ifadesi için ne söylenebilir?", "Doğru olabilir ama kesin değildir", ["Kesinlikle doğrudur", "Kesinlikle yanlıştır"], "x"),
   ucgenSayi: it("1, 3, 6, 10, 15, ? — Sıradaki sayı hangisidir?", "21", ["20", "22", "25"], "Farklar 2, 3, 4, 5 → sonraki fark 6 → 15 + 6 = 21 (üçgen sayılar)."),
 };
+
+cozumle("SOYUT", SOYUT, COZUM_SOYUT);
 
 const orn = (k: keyof typeof SOYUT) => blk(SOYUT[k]);
 
@@ -117,7 +123,7 @@ ${SEKIL.farkli}
 
 ${orn("farkli")}
 
-${reveal("**Çözümlü örnek:** Sayı dizisi: 2, 4, 3, 6, 4, 8, ? Sıradaki sayı nedir?", "İki dizi iç içe. Tek sıradakiler: 2, 3, 4 (+1) → 5. Çift sıradakiler: 4, 6, 8 (+2). 7. terim tek sıradadır → **5**. İpucu: bir dizide terimler 'zikzak' yapıyorsa tek-çift sıraları ayır.")}
+${orn("ex1")}
 
 ## Mantık ve sıralama
 - **Sıralama:** karşılaştırmaları tek bir çizgide birleştir (A > B > C).
@@ -167,7 +173,7 @@ ${orn("aykiriSayi")}
 
 ${orn("ucgenSayi")}
 
-${reveal("**Çözümlü örnek (silojizm, daire yöntemi):** 'Tüm kediler hayvandır. Bazı hayvanlar evcildir.' → 'Bazı kediler evcildir' kesin mi?", "Kedileri hayvanlar kümesinin **içine** çiz. Evcil olan hayvanlar kümesi hayvanlar kümesinin bir parçasıdır; kedilerle kesişmesi gerekmez, kesişebilir de. Bu yüzden ifade **kesin değildir** ('doğru olabilir ama kesin değil'). Kural: 'bazı' + 'bazı' → kesinlik yok; 'tüm' + 'tüm' → kesin sonuç çıkar.")}
+${orn("ex2")}
 
 ## Özet
 - Önce **neyi ölçtüğünü** adlandır: sayı, konum, renk, kural?

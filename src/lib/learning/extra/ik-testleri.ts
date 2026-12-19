@@ -8,7 +8,7 @@ import { sozelDers } from "./iktest/sozel";
 import { soyutDers } from "./iktest/soyut";
 import { ingilizceDers } from "./iktest/ingilizce";
 import { kisilikDers } from "./iktest/kisilik-ders";
-import { quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
+import { quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
 
 const dogrulama = md(
   "Bu ders, HRPeak'in herkese açık sayfalarındaki test türü tanımlarına (genel yetenek: sayısal, sözel, soyut, tablo-grafik; dil testi; kişilik envanteri) ve genel olarak bilinen yetenek-testi yöntemlerine dayanır. " +
@@ -44,7 +44,7 @@ export const ikTestleriModule = extraModule({
       title: "1. Test süreci ve genel taktikler",
       description: "Hangi testler var, sınav kuralları, zaman yönetimi, tahmin ve hazırlık.",
       lessons: [{ id: "ik-genel", title: "Değerlendirme süreci, kurallar ve taktikler", summary: "Test türleri, sınav kuralları (sekme, kamera, bağlantı), zaman yönetimi.", minutes: 15, body: genelDers, verification: dogrulama }],
-      quiz: [],
+      quiz: quizGenel,
     },
     {
       id: "k2",

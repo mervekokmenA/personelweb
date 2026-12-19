@@ -5,6 +5,7 @@ import { SOZEL } from "./sozel";
 import { SOYUT } from "./soyut";
 import { ING } from "./ingilizce";
 import { KISILIK } from "./kisilik-ders";
+import { GENEL } from "./genel";
 
 const vals = <T extends Record<string, QuizQuestion>>(o: T): QuizQuestion[] => Object.values(o);
 
@@ -16,6 +17,7 @@ export const quizSozel = vals(SOZEL);
 export const quizSoyut = vals(SOYUT).filter((q) => !/Şekil dizisinde|Ok her adımda|Şekillerin kenar sayısı/.test(q.q));
 export const quizIng = vals(ING);
 export const quizKisilik = vals(KISILIK);
+export const quizGenel = vals(GENEL);
 
 /**
  * Örnek değerlendirme testi: tüm alanlardan karışık 32 soru; süreli çözmek için (≈ 30 dk).

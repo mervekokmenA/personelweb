@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RichText } from "@/components/learning/rich-text";
 import { ArrowLeft, Play } from "lucide-react";
 import { hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
@@ -41,7 +42,7 @@ export default async function YanlislarimPage() {
                 <p className="font-medium">{m.question.q}</p>
                 <p className="text-sm"><span className="ag-muted">Senin cevabın:</span> <span className="text-red-600">{m.question.options[m.lastChosen] ?? "—"}</span></p>
                 <p className="text-sm"><span className="ag-muted">Doğru cevap:</span> <span className="text-[var(--ag-green-2)]">{m.question.options[m.question.answer]}</span></p>
-                {m.question.explain && <p className="ag-quote-box text-sm">{m.question.explain}</p>}
+                {m.question.explain && <RichText text={m.question.explain} className="ag-quote-box text-sm" />}
               </li>
             ))}
           </ul>

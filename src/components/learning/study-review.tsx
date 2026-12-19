@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { RichText } from "./rich-text";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { CheckCircle2, RotateCcw, EyeOff, ExternalLink } from "lucide-react";
 import { gradeStudyCard, suspendStudyCard } from "@/app/kendi-egitimlerim/tekrar/actions";
@@ -115,7 +116,7 @@ export function StudyReview({ items, backHref }: { items: StudyItem[]; backHref:
                     </li>
                   ))}
                 </ul>
-                {c.explain && <p className="ag-quote-box text-sm">{c.explain}</p>}
+                {c.explain && <RichText text={c.explain} className="ag-quote-box text-sm" />}
               </>
             ) : (
               <>

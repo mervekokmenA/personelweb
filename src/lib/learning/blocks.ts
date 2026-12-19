@@ -125,7 +125,7 @@ export function parseQuiz(text: string): QuizData | null {
     else if (line.trim() && options.length === 0) q.push(line.trim());
   }
   if (!q.length || options.length < 2 || answer < 0) return null;
-  return { question: q.join(" "), options, answer, explain: explain.join(" ") || undefined };
+  return { question: q.join(" "), options, answer, explain: explain.join("\n") || undefined };
 }
 
 export interface ExerciseData {

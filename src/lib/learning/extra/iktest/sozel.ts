@@ -1,5 +1,7 @@
-import { md, reveal } from "../mulakat/kit";
+import { md } from "../mulakat/kit";
 import { blk, it } from "./soru";
+import { cozumle } from "./soru";
+import { COZUM_SOZEL } from "./cozum-sozel-soyut";
 
 const P1 = "Uzaktan çalışma, birçok şirkette salgın döneminde zorunlu olarak başladı ve sonrasında bir bölümü bu düzeni kalıcı hâle getirdi. Çalışanların büyük kısmı yolculuk süresinden tasarruf ettiklerini belirtiyor. Öte yandan bazı yöneticiler, yeni başlayanların ekibe uyum sağlamasının uzaktan daha zor olduğunu söylüyor. Şirketlerin çoğu bugün tamamen uzaktan değil, haftanın belirli günlerinde ofise gelmeyi gerektiren karma bir model uyguluyor.";
 
@@ -33,8 +35,12 @@ export const SOZEL = {
   anlam4: it("'Tutarlı' sözcüğünün anlamca en yakın karşılığı hangisidir?", "Çelişkisiz", ["Değişken", "Belirsiz", "Aceleci"], "Tutarlı = söz ve davranışları birbiriyle çelişmeyen."),
   aykiri2: it("Yiyecekler arasında aşağıdakilerden hangisi diğerlerinden farklı gruba aittir?", "Havuç", ["Elma", "Armut", "Muz"], "Elma, armut ve muz meyvedir; havuç sebzedir."),
   cumle2: it("'Proje ertelendi ______ ekip kararlılıkla çalışmaya devam etti.' cümlesinde boşluğa hangisi gelir?", "ancak", ["çünkü", "bu yüzden", "yani"], "İki cümle zıtlık ilişkisindedir (ertelenmeye rağmen çalışmaya devam): 'ancak' karşıtlık bağlacıdır."),
+  ex1: it(`PARAGRAF: "Şirket yeni ofisini 2025'te açtı. Çalışanların çoğu ofise toplu taşımayla geliyor."\n\nİfade: "Yeni ofis çalışanların çoğu tarafından beğenilmiştir."`, "Verilemez", ["Doğru", "Yanlış"], "x"),
+  ex2: it("Doktor : Reçete :: Mimar : ?", "Proje", ["Bina", "Tuğla", "Şantiye"], "x"),
   cumle3: it("'Bilgi, paylaşıldıkça ______.' cümlesindeki boşluğa hangisi en uygun düşer?", "çoğalır", ["azalır", "bozulur", "eskir"], "Atasözü benzeri bir anlam: bilgi paylaşılınca çoğalır."),
 };
+
+cozumle("SOZEL", SOZEL, COZUM_SOZEL);
 
 const orn = (k: keyof typeof SOZEL) => blk(SOZEL[k]);
 
@@ -115,10 +121,10 @@ ${orn("cumle2")}
 
 ${orn("cumle3")}
 
-## Çözümlü örnek: paragrafta "verilemez" nasıl yakalanır?
-${reveal("**Paragraf:** 'Şirket yeni ofisini 2025'te açtı; çalışanların çoğu ofise toplu taşımayla geliyor.' — **İfade:** 'Şirketin çalışanları ofise araçla geliyor.' (Doğru / Yanlış / Verilemez?)", "Paragraf 'çoğu toplu taşımayla geliyor' diyor; kalan çalışanların nasıl geldiği yazmıyor ve 'araç' kavramı toplu taşımayı kapsıyor da kapsamıyor da olabilir (özel araç mı?). İfade paragrafla kesin çelişmiyor, kesin destek de görmüyor → **Verilemez**. Kural: 'çoğu' yalnızca çoğunluğu anlatır, geri kalan için bilgi vermez.")}
+## Çözümlü örnekler
+${orn("ex1")}
 
-${reveal("**Analoji:** 'Doktor : Reçete :: Mimar : ?' — İlişki cümlesi kur.", "'Doktor reçete **yazar/düzenler**.' → 'Mimar **proje çizer**.' Cevap: **Proje**. Şıklarda 'bina' varsa onu seçme: bina mimarın çıktısı olabilir ama doktor-reçete ilişkisi 'uzmanın hazırladığı belge'dir; ilişkiyi tam karşılayan 'proje'dir.")}
+${orn("ex2")}
 
 ## Özet
 - **Metne sadık kal**; dünyayı bildiğin için değil, metin söylediği için cevapla.

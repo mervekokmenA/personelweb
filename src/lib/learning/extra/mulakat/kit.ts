@@ -6,7 +6,7 @@ export { qz, md };
 /** Ders içi etkileşimli soru bloğu (doğru şık konumu soru metnine göre sabit karıştırılır). */
 export function quizBlock(q: string, options: string[], answer: number, explain: string): string {
   const s = qz(q, options, answer, explain);
-  return ["~~~quiz", s.q, ...s.options.map((o, i) => `${i === s.answer ? "+" : "-"} ${o}`), `> ${explain}`, "~~~"].join("\n");
+  return ["~~~quiz", s.q, ...s.options.map((o, i) => `${i === s.answer ? "+" : "-"} ${o}`), ...explain.split("\n").map((l) => `> ${l}`), "~~~"].join("\n");
 }
 
 /** "Önce kendin düşün, sonra cevaba bak" bloğu. */

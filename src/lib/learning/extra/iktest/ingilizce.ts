@@ -1,7 +1,9 @@
-import { md } from "../mulakat/kit";
+import { md, reveal } from "../mulakat/kit";
 import { blk, it } from "./soru";
 
 const TEXT = "Nova Logistics started in 2019 as a small warehouse business with only eight employees. Over the years, the company has expanded to three countries and now employs more than two hundred people. Last year, it introduced a new tracking system that allows customers to follow their deliveries in real time. According to the manager, the system has reduced customer complaints by almost a third, although some older clients still prefer to call the support team.";
+
+const TEXT2 = "Last month, Ceren joined a software company as a business analyst. During her first week, she attended several meetings to understand the team's projects. Her manager asked her to write a short report about the main customer problems, which she delivered in three days. Although she was nervous at first, she says the team has been very supportive, and she hopes to lead her own project by the end of the year.";
 
 export const ING = {
   g1: it("She ___ in this company since 2019.", "has worked", ["worked", "works", "is working"], "'Since 2019' geçmişten şimdiye süren eylem ister: present perfect (has worked)."),
@@ -34,6 +36,35 @@ export const ING = {
   r1: it(`Read the text.\n\n"${TEXT}"\n\nHow many countries does Nova Logistics operate in now?`, "Three", ["One", "Eight", "More than two hundred"], "Metin 'expanded to three countries' diyor. 'Eight' ilk çalışan sayısı, 'two hundred' bugünkü çalışan sayısıdır."),
   r2: it(`Read the text.\n\n"${TEXT}"\n\nWhat has the new tracking system achieved?`, "It has reduced customer complaints.", ["It has increased the number of employees.", "It has replaced the support team.", "It has opened three new warehouses."], "Metin sistemin şikâyetleri neredeyse üçte bir azalttığını söylüyor; destek ekibini kaldırdığı yazmıyor."),
   r3: it(`Read the text.\n\n"${TEXT}"\n\nWhich statement is TRUE according to the text?`, "Some older clients still call the support team.", ["All customers use the tracking system.", "The company started in three countries.", "Complaints dropped by half."], "Metinde 'some older clients still prefer to call' deniyor; tüm müşterilerin sistemi kullandığı, üç ülkede başlandığı ya da yarı yarıya düşüş yazmıyor."),
+  h1: it("She usually ___ coffee in the morning, but today she is drinking tea.", "drinks", ["is drinking", "drank", "has drunk"], "Alışkanlık için present simple (usually + drinks); 'today ... is drinking' ise şu anki eylemdir."),
+  h2: it("There isn't ___ milk left in the fridge.", "much", ["many", "a few", "few"], "'Milk' sayılamayan isimdir; olumsuz cümlede 'much' kullanılır (many: sayılabilir)."),
+  h3: it("She has lived here ___ ten years.", "for", ["since", "during", "from"], "Süre belirtirken 'for' (ten years); başlangıç noktası için 'since' (since 2015)."),
+  h4: it("I have never ___ to Japan.", "been", ["be", "was", "being"], "Present perfect: have + V3 (been)."),
+  h5: it("This is the ___ book I have ever read.", "best", ["better", "good", "most good"], "Üstünlük derecesi: good → better → the best."),
+  h6: it("The meeting will start ___ 9 o'clock.", "at", ["in", "on", "by"], "Saat önünde 'at' kullanılır (at 9 o'clock)."),
+  h7: it("The new policy ___ by the board yesterday.", "was approved", ["approved", "is approving", "has approving"], "'Yesterday' + edilgen: past simple passive (was approved)."),
+  h8: it("He said that he ___ the report the day before.", "had finished", ["finishes", "will finish", "has finished"], "Dolaylı anlatımda zaman bir adım geriye gider: finished → had finished."),
+  h9: it("If it rains tomorrow, we ___ the picnic.", "will cancel", ["would cancel", "cancelled", "would have cancelled"], "Birinci tip koşul: If + present simple, will + fiil."),
+  h10: it("She is ___ than her sister.", "taller", ["tallest", "more tall", "the taller"], "Tek heceli sıfat: tall + -er + than."),
+  h11: it("You ___ submit the form today; the deadline is next week.", "don't have to", ["mustn't", "can't", "shouldn't"], "'don't have to' = zorunlu değil. 'mustn't' yasak anlamı verir."),
+  h12: it("I'm not sure ___ he will come to the meeting.", "whether", ["that", "what", "which"], "'Not sure' + whether/if: emin olmadığın bir evet-hayır durumu."),
+  h13: it("The book ___ I borrowed from you is very interesting.", "that", ["who", "whose", "where"], "Nesne için ilgi zamiri: that (ya da which). Kişi değil, nesne."),
+  h14: it("She apologised ___ being late.", "for", ["of", "to", "about"], "'apologise for' sabit kalıptır."),
+  h15: it("He enjoys ___ with his team.", "working", ["to work", "work", "worked"], "'enjoy' + V-ing."),
+  h16: it("We ___ in this office for five years when the company moved.", "had worked", ["worked", "have worked", "were working"], "Geçmişteki bir olaydan (taşınma) önce süregelen durum: past perfect (had worked)."),
+  w1: it("'Accurate' sözcüğünün en yakın anlamı hangisidir?", "correct", ["slow", "careless", "recent"], "accurate = doğru, hatasız."),
+  w2: it("The team worked hard to ___ the project on time.", "deliver", ["receive", "forget", "borrow"], "'deliver a project' = projeyi teslim etmek."),
+  w3: it("Please ___ me know if you have any questions.", "let", ["make", "tell", "say"], "Sabit kalıp: let me know."),
+  w4: it("She was promoted ___ her excellent performance.", "because of", ["because", "although", "despite"], "'because of' + isim: nedenini bildirir."),
+  w5: it("'Postpone' sözcüğünün anlamı hangisidir?", "ertelemek", ["iptal etmek", "başlatmak", "hızlandırmak"], "postpone = ertelemek (put off)."),
+  w6: it("The company decided to ___ a new branch in Ankara.", "open", ["become", "run out", "go up"], "'open a branch' = şube açmak."),
+  w7: it("He is very ___ ; he always arrives early.", "punctual", ["punctuate", "punctuality", "puncture"], "Boşluk sıfat bekler: punctual (dakik)."),
+  w8: it("Choose the sentence with the correct word order.", "She always checks her emails first.", ["She checks always her emails first.", "Always she checks her emails first.", "She checks her emails always first."], "Sıklık zarfları (always) özneden sonra, ana fiilden önce gelir."),
+  c1: it("Which one is correct?", "I have been working here since 2020.", ["I am working here since 2020.", "I work here since 2020.", "I have worked here for 2020."], "'Since + başlangıç noktası' ile present perfect (continuous) kullanılır."),
+  c2: it("Which email closing is the most appropriate in a formal email?", "Kind regards", ["See ya", "Bye bye", "Cheers mate"], "Resmî e-postada 'Kind regards / Best regards / Sincerely' kullanılır."),
+  r4: it(`Read the text.\n\n"${TEXT2}"\n\nWhat is Ceren's job?`, "Business analyst", ["Software developer", "Manager", "Customer"], "Metin 'joined a software company as a business analyst' diyor."),
+  r5: it(`Read the text.\n\n"${TEXT2}"\n\nHow long did it take her to write the report?`, "Three days", ["One week", "Three months", "One day"], "'which she delivered in three days'."),
+  r6: it(`Read the text.\n\n"${TEXT2}"\n\nWhich statement is NOT true according to the text?`, "She has already led her own project.", ["She attended several meetings in her first week.", "She was nervous at first.", "Her team has been supportive."], "Metinde liderlik hedefi var ('she hopes to lead her own project'); henüz yönetmiş değil."),
 };
 
 const orn = (k: keyof typeof ING) => blk(ING[k]);
@@ -119,6 +150,73 @@ ${orn("r1")}
 ${orn("r2")}
 
 ${orn("r3")}
+
+## Ek gramer alıştırmaları
+${orn("h1")}
+
+${orn("h2")}
+
+${orn("h3")}
+
+${orn("h4")}
+
+${orn("h5")}
+
+${orn("h6")}
+
+${orn("h7")}
+
+${orn("h8")}
+
+${orn("h9")}
+
+${orn("h10")}
+
+${orn("h11")}
+
+${orn("h12")}
+
+${orn("h13")}
+
+${orn("h14")}
+
+${orn("h15")}
+
+${orn("h16")}
+
+${reveal("**Çözümlü örnek:** 'If she had studied harder, she ___ the exam.' hangi koşul tipidir, boşluğa ne gelir?", "Geçmişte gerçekleşmeyen durum → **3. tip koşul**: If + past perfect, would have + V3. Cevap: **would have passed**. Bakış: 'had studied' görürsen ana cümle 'would have + V3' olmalıdır.")}
+
+${reveal("**Çözümlü örnek:** 'He has been working here ___ 2019.' / '... ___ five years.' boşluklara for/since nasıl yerleşir?", "**since 2019** (başlangıç noktası) / **for five years** (süre). Kural: tarihe/olaya bağlanıyorsa since, süre söylüyorsa for.")}
+
+## Ek kelime ve iş İngilizcesi alıştırmaları
+${orn("w1")}
+
+${orn("w2")}
+
+${orn("w3")}
+
+${orn("w4")}
+
+${orn("w5")}
+
+${orn("w6")}
+
+${orn("w7")}
+
+${orn("w8")}
+
+${orn("c1")}
+
+${orn("c2")}
+
+## İkinci okuma metni
+> ${TEXT2}
+
+${orn("r4")}
+
+${orn("r5")}
+
+${orn("r6")}
 
 ## Dinleme (listening) için not
 Bu sitede sesli sınav yok; dinleme kısmı için günlük çalışma öner: 10–15 dakika kısa haber/podcast dinleyip **anahtar kelimeleri** not al, altyazıyı sonra kontrol et. Sınavda önce soruları oku, **sayılar, isimler, olumsuzlamalar** için dikkatli dinle.

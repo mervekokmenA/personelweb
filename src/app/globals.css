@@ -306,6 +306,9 @@ a:active {
 .ag-opt-key { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: rgba(0,0,0,0.07); font-size: 0.75rem; font-weight: 600; flex-shrink: 0; }
 .ag-opt-ok { background: #ecfdf5; border-color: #10b981; }
 .ag-opt-bad { background: #fff1f2; border-color: #f43f5e; }
+/* Yanlış denenen şık: kırmızı değil, soluk ve üstü çizili (yeniden denemeyi engellemez) */
+.ag-opt-out { background: #f4f4ef; border-color: rgba(0,0,0,0.08); color: #8a8a82; }
+.ag-opt-out > span:nth-child(2) { text-decoration: line-through; }
 .ag-editor { width: 100%; min-height: 6rem; padding: 0.8rem; border-radius: 0.75rem; background: #111812; color: #e8f0e5; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; border: 0; resize: vertical; tab-size: 2; }
 .ag-editor:focus { outline: 2px solid #a5b4fc; }
 

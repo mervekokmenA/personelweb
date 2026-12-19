@@ -1,4 +1,4 @@
-import { md } from "../mulakat/kit";
+import { md, reveal } from "../mulakat/kit";
 import { blk, fmt, it } from "./soru";
 
 /* Veri tek yerde: tablo, grafik ve cevaplar buradan üretilir. */
@@ -40,7 +40,44 @@ function grafik(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H + 6}" width="${W}" height="${H + 6}">${grid}${bars}${legend}</svg>`;
 }
 
+
+/* ---- 2. veri seti: aylık gider dağılımı (bin TL) ---- */
+const G = { Kira: 40, Maaş: 120, Reklam: 30, Ulaşım: 10 } as const;
+const gToplam = Object.values(G).reduce((a, b) => a + b, 0);
+const VERI2 = `Veri (bin TL, aylık gider) — Kira: ${G.Kira}; Maaş: ${G.Maaş}; Reklam: ${G.Reklam}; Ulaşım: ${G.Ulaşım}. `;
+const maasPay = (G.Maaş / gToplam) * 100;
+const reklamYeni = G.Reklam * 1.5;
+const yeniToplam = gToplam - G.Reklam + reklamYeni;
+const kiraUlasim = ((G.Kira + G.Ulaşım) / G.Maaş) * 100;
+
+/* ---- 3. veri seti: yıllık gelir (milyon TL) ---- */
+const R = { 2021: 80, 2022: 100, 2023: 115, 2024: 138 } as const;
+const yillar = [2021, 2022, 2023, 2024] as const;
+const buyume = yillar.slice(1).map((y, i) => ({ y, p: ((R[y] - R[yillar[i]]) / R[yillar[i]]) * 100 }));
+const enBuyuk = buyume.reduce((a, b) => (b.p > a.p ? b : a));
+const VERI3 = `Veri (milyon TL, yıllık gelir) — 2021: ${R[2021]}; 2022: ${R[2022]}; 2023: ${R[2023]}; 2024: ${R[2024]}. `;
+const ortGelir = (R[2021] + R[2022] + R[2023] + R[2024]) / 4;
+const topArtis = ((R[2024] - R[2021]) / R[2021]) * 100;
+
+export const TABLO2 = {
+  toplam: it(VERI2 + "Aylık toplam gider kaç bin TL'dir?", fmt(gToplam), ["180", "210", "190"], `${Object.values(G).join(" + ")} = ${fmt(gToplam)}.`),
+  maasPay: it(VERI2 + "Maaş giderleri toplam giderin yüzde kaçıdır?", `%${fmt(maasPay)}`, ["%50", "%55", "%65"], `${G.Maaş} ÷ ${gToplam} = ${fmt(maasPay / 100)} → %${fmt(maasPay)}. Pay hesabında payda TOPLAMDIR.`),
+  katSayi: it(VERI2 + "Maaş gideri, kira giderinin kaç katıdır?", `${fmt(G.Maaş / G.Kira)} katı`, ["2 katı", "4 katı", "2,5 katı"], `${G.Maaş} ÷ ${G.Kira} = ${fmt(G.Maaş / G.Kira)}.`),
+  oran: it(VERI2 + "Kira ve ulaşım giderlerinin toplamı, maaş giderinin yaklaşık yüzde kaçıdır?", `%${Math.round(kiraUlasim)}`, ["%25", "%50", "%33"], `(${G.Kira} + ${G.Ulaşım}) ÷ ${G.Maaş} = ${fmt(kiraUlasim / 100)} → %${fmt(kiraUlasim)} ≈ %${Math.round(kiraUlasim)}. Burada payda MAAŞ giderdir, toplam değil.`),
+  reklamZam: it(VERI2 + "Reklam gideri %50 artarsa aylık toplam gider kaç bin TL olur?", fmt(yeniToplam), ["205", "210", "225"], `Reklam yeni değeri ${G.Reklam} × 1,5 = ${fmt(reklamYeni)}; diğerleri aynı. Yeni toplam = ${gToplam} − ${G.Reklam} + ${fmt(reklamYeni)} = ${fmt(yeniToplam)}.`),
+  kiraPay: it(VERI2 + "Kira giderinin toplam giderdeki payı yüzde kaçtır?", `%${fmt((G.Kira / gToplam) * 100)}`, ["%25", "%15", "%30"], `${G.Kira} ÷ ${gToplam} = ${fmt(G.Kira / gToplam)} → %${fmt((G.Kira / gToplam) * 100)}.`),
+};
+
+export const TABLO3 = {
+  enBuyuk: it(VERI3 + "Hangi yılda gelir, bir önceki yıla göre en yüksek yüzde artışı göstermiştir?", String(enBuyuk.y), buyume.filter((b) => b.y !== enBuyuk.y).map((b) => String(b.y)), `Yıllık artışlar: ${buyume.map((b) => `${b.y}: %${fmt(b.p)}`).join(", ")}. En yüksek ${enBuyuk.y}. Mutlak artışı değil, YÜZDE artışı karşılaştır.`),
+  ortalama: it(VERI3 + "4 yılın ortalama geliri kaç milyon TL'dir?", fmt(ortGelir), ["104", "112", "115"], `(${R[2021]} + ${R[2022]} + ${R[2023]} + ${R[2024]}) ÷ 4 = ${fmt(ortGelir)}.`),
+  toplamArtis: it(VERI3 + "2021'den 2024'e toplam gelir artışı yüzde kaçtır?", `%${fmt(topArtis)}`, ["%58", "%62", "%40"], `(${R[2024]} − ${R[2021]}) ÷ ${R[2021]} = ${fmt(topArtis / 100)} → %${fmt(topArtis)}. Yıllık yüzdeleri toplamak aynı sonucu vermez.`),
+  mutlak: it(VERI3 + "Hangi yılda gelirdeki MUTLAK artış (milyon TL) en büyüktür?", String(2024), ["2022", "2023", "Hepsi eşit"], `Mutlak artışlar: 2022: ${R[2022] - R[2021]}, 2023: ${R[2023] - R[2022]}, 2024: ${R[2024] - R[2023]}. En büyük 2024 (${R[2024] - R[2023]}); ama yüzde artışta en yüksek ${enBuyuk.y}'dir. Soru hangisini soruyor, oku.`),
+};
+
 const orn = (k: keyof typeof TABLO) => blk(TABLO[k]);
+const orn2 = (k: keyof typeof TABLO2) => blk(TABLO2[k]);
+const orn3 = (k: keyof typeof TABLO3) => blk(TABLO3[k]);
 
 export const tabloDers = md(`
 Tablo ve grafik sorularında beceri **veriyi doğru okumak** ve **doğru satır/sütunu** seçmektir. Hesap genellikle basittir (toplam, ortalama, yüzde değişim, pay). En sık hata: yanlış seri, yanlış çeyrek ya da yüzde değişimde yanlış payda.
@@ -79,6 +116,46 @@ ${orn("artis")}
 ${orn("ortalama")}
 
 ${orn("pay")}
+
+## İkinci veri seti: gider dağılımı (pay hesabı)
+| Kalem | Aylık gider (bin TL) |
+|---|---|
+| Kira | ${G.Kira} |
+| Maaş | ${G.Maaş} |
+| Reklam | ${G.Reklam} |
+| Ulaşım | ${G.Ulaşım} |
+
+${reveal("**Çözümlü örnek:** Maaşın toplam giderdeki payı kaçtır?", `Toplam = ${gToplam}. Pay = ${G.Maaş} ÷ ${gToplam} = **%${fmt(maasPay)}**. Pay sorusunda payda her zaman toplamdır; "maaş kiranın kaç katı" gibi oran sorularında payda karşılaştırılan kalemdir.`)}
+
+${orn2("toplam")}
+
+${orn2("maasPay")}
+
+${orn2("katSayi")}
+
+${orn2("oran")}
+
+${orn2("reklamZam")}
+
+${orn2("kiraPay")}
+
+## Üçüncü veri seti: yıllık gelir (artış karşılaştırması)
+| Yıl | Gelir (milyon TL) |
+|---|---|
+| 2021 | ${R[2021]} |
+| 2022 | ${R[2022]} |
+| 2023 | ${R[2023]} |
+| 2024 | ${R[2024]} |
+
+${reveal("**Çözümlü örnek:** 2023, 2022'ye göre yüzde kaç büyümüştür?", `(${R[2023]} − ${R[2022]}) ÷ ${R[2022]} = ${fmt((R[2023] - R[2022]) / R[2022])} → **%${fmt(((R[2023] - R[2022]) / R[2022]) * 100)}**.`)}
+
+${orn3("enBuyuk")}
+
+${orn3("ortalama")}
+
+${orn3("toplamArtis")}
+
+${orn3("mutlak")}
 
 ## Özet
 - Yüzde değişim: (yeni − eski) ÷ **eski**. Pay: parça ÷ **toplam**.

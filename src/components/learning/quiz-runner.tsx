@@ -21,6 +21,9 @@ export function QuizRunner({ unitKey, questions: initialQuestions, meta: initial
   const startedAt = useRef(0);
   const [left, setLeft] = useState<number | null>(timed ? timeLimitMin! * 60 : null);
   const [usedSec, setUsedSec] = useState<number | null>(null);
+  // Yarım kalan çözüm (yalnızca süresiz, normal deneme): tarayıcıda taslak olarak saklanır, dönünce kaldığın yerden devam edersin.
+  const draftKey = !timed && !review ? `ag-quiz-draft:${unitKey}:${meta[0]?.h ?? ""}:${questions.length}` : null;
+  const [resumed, setResumed] = useState(0);
   const answersRef = useRef(answers);
   useEffect(() => { answersRef.current = answers; }, [answers]);
 
@@ -28,7 +31,13 @@ export function QuizRunner({ unitKey, questions: initialQuestions, meta: initial
   const pct = Math.round((score / questions.length) * 100);
   const allAnswered = answers.every((a) => a !== null);
 
+  function clearDraft() {
+    if (!draftKey) return;
+    try { localStorage.removeItem(draftKey); } catch { /* depolama kapalıysa sessizce geç */ }
+  }
+
   function check() {
+    clearDraft();
     const cur = answersRef.current;
     const finalScore = cur.reduce<number>((n, a, i) => n + (a === questions[i].answer ? 1 : 0), 0);
     setChecked(true);
@@ -39,11 +48,38 @@ export function QuizRunner({ unitKey, questions: initialQuestions, meta: initial
   }
 
   function reset() {
+    clearDraft();
+    setResumed(0);
     setAnswers(questions.map(() => null));
     setChecked(false);
     setUsedSec(null);
     if (timed) { startedAt.current = Date.now(); setLeft(timeLimitMin! * 60); }
   }
+
+  // Açılışta taslağı geri yükle (hidrasyon uyumu için ilk çizimden sonra, zamanlayıcıyla).
+  useEffect(() => {
+    if (!draftKey) return;
+    const t = setTimeout(() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(draftKey) ?? "null") as unknown;
+        if (!Array.isArray(raw) || raw.length !== questions.length) return;
+        const ok = raw.every((v, i) => v === null || (Number.isInteger(v) && v >= 0 && v < questions[i].options.length));
+        if (!ok) return;
+        const a = raw as (number | null)[];
+        const n = a.filter((v) => v !== null).length;
+        if (n > 0) { setAnswers(a); setResumed(n); }
+      } catch { /* bozuk taslağı yok say */ }
+    }, 0);
+    return () => clearTimeout(t);
+  }, [draftKey, questions]);
+
+  // Her seçimde taslağı kaydet.
+  useEffect(() => {
+    if (!draftKey || checked) return;
+    try {
+      if (answers.some((a) => a !== null)) localStorage.setItem(draftKey, JSON.stringify(answers));
+    } catch { /* depolama dolu/kapalı: taslak kaydedilemez, çözüm yine de devam eder */ }
+  }, [answers, draftKey, checked]);
 
   // Süre sayacı: yalnızca süreli modda ve kontrol edilmemişken çalışır.
   useEffect(() => {
@@ -66,6 +102,11 @@ export function QuizRunner({ unitKey, questions: initialQuestions, meta: initial
           <Timer size={16} /> <strong className="tabular-nums">{mmss(left)}</strong>
           <span className="ag-muted">kalan süre · {answers.filter((a) => a !== null).length}/{questions.length} yanıtlandı</span>
         </div>
+      )}
+      {resumed > 0 && !checked && (
+        <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">
+          Kaldığın yerden devam ediyorsun: {resumed} soru daha önce işaretlenmişti. Değiştirmek istediğin şıkka tekrar tıklayabilirsin.
+        </p>
       )}
       {checked && (
         <div className={`ag-panel flex flex-wrap items-center gap-4 ${pct >= 70 ? "border-[var(--ag-green-2)]" : ""}`}>

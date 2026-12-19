@@ -1,6 +1,6 @@
 import type { QuizQuestion } from "../../types";
 import { SAYISAL } from "./sayisal";
-import { TABLO } from "./tablo";
+import { TABLO, TABLO2, TABLO3 } from "./tablo";
 import { SOZEL } from "./sozel";
 import { SOYUT } from "./soyut";
 import { ING } from "./ingilizce";
@@ -10,7 +10,7 @@ const vals = <T extends Record<string, QuizQuestion>>(o: T): QuizQuestion[] => O
 
 /** Konu denemeleri (ünite sonu). */
 export const quizSayisal = vals(SAYISAL);
-export const quizTablo = vals(TABLO);
+export const quizTablo = [...vals(TABLO), ...vals(TABLO2), ...vals(TABLO3)];
 export const quizSozel = vals(SOZEL);
 /** Şekil içeren sorular yalnızca derste (SVG); denemede metin tabanlı olanlar kalır. */
 export const quizSoyut = vals(SOYUT).filter((q) => !/Şekil dizisinde|Ok her adımda|Şekillerin kenar sayısı/.test(q.q));

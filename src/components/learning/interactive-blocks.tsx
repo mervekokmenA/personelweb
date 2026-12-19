@@ -35,18 +35,24 @@ export function QuizBlock({ id, data }: { id: string; data: QuizData }) {
   const { items, report } = useLessonState();
   const saved = items[id];
   const [picked, setPicked] = useState<number | null>(null);
-  const [tries, setTries] = useState(saved?.tries ?? 0);
+  // Elenen (yanlış denenen) şıklar bu oturumda tutulur; kırmızıyla değil soluk ve üstü çizili gösterilir.
+  const [out, setOut] = useState<number[]>([]);
+  const [sessionTries, setSessionTries] = useState(0);
   const answered = picked !== null;
   const correct = answered && picked === data.answer;
+  const solvedBefore = !!saved?.ok && !answered;
 
   function choose(i: number) {
-    if (answered && correct) return;
+    if (correct) return;
     setPicked(i);
-    const t = tries + 1;
-    setTries(t);
-    report(id, { tries: t, ...(i === data.answer ? { ok: true } : {}) });
+    if (i !== data.answer) setOut((o) => (o.includes(i) ? o : [...o, i]));
+    const t = sessionTries + 1;
+    setSessionTries(t);
+    // Kalıcı sayaç önceki oturumlara eklenir; ipucu ise yalnızca bu oturumdaki yanlışlara göre açılır.
+    report(id, { tries: (saved?.tries ?? 0) + 1, ...(i === data.answer ? { ok: true } : {}) });
   }
 
+  const wrongNow = answered && !correct;
   return (
     <div className="ag-iblock" role="group" aria-label="Soru">
       <div className="mb-2 flex items-start justify-between gap-2">
@@ -55,29 +61,32 @@ export function QuizBlock({ id, data }: { id: string; data: QuizData }) {
       </div>
       <div className="flex flex-col gap-2">
         {data.options.map((o, i) => {
-          const isPicked = picked === i;
-          const state = !answered ? "" : i === data.answer && (correct || isPicked) ? "ok" : isPicked ? "bad" : "";
+          const isRight = i === data.answer;
+          const eliminated = out.includes(i) && !correct;
+          const cls = correct && isRight ? "ag-opt-ok" : eliminated ? "ag-opt-out" : solvedBefore && isRight ? "ag-opt-ok" : "";
           return (
             <button
               key={i}
               type="button"
               onClick={() => choose(i)}
-              disabled={answered && correct}
-              className={`ag-opt ${state === "ok" ? "ag-opt-ok" : state === "bad" ? "ag-opt-bad" : ""}`}
+              disabled={correct}
+              aria-pressed={picked === i}
+              className={`ag-opt ${cls}`}
             >
               <span className="ag-opt-key">{String.fromCharCode(65 + i)}</span>
               <span className="text-left text-sm"><Txt text={o} /></span>
-              {state === "ok" && <Check size={16} className="ml-auto shrink-0" />}
-              {state === "bad" && <X size={16} className="ml-auto shrink-0" />}
+              {((correct && isRight) || (solvedBefore && isRight)) && <Check size={16} className="ml-auto shrink-0" />}
+              {eliminated && <X size={14} className="ml-auto shrink-0 opacity-60" />}
             </button>
           );
         })}
       </div>
+      {solvedBefore && <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">Bunu daha önce doğru çözdün; istersen yeniden dene.</p>}
       {answered && (
-        <p role="status" className={`mt-3 rounded-lg px-3 py-2 text-sm ${correct ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"}`}>
-          {correct ? "Doğru! " : "Henüz değil, tekrar dene. "}
+        <p role="status" className={`mt-3 rounded-lg px-3 py-2 text-sm ${correct ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
+          {correct ? "Doğru! " : "Bu şık değil, başka bir şık dene. "}
           {correct && data.explain && <Txt text={data.explain} />}
-          {!correct && tries >= 2 && data.explain && <span className="block mt-1 text-xs opacity-80">İpucu: <Txt text={data.explain} /></span>}
+          {wrongNow && out.length >= 2 && data.explain && <span className="block mt-1 text-xs opacity-80">İpucu: <Txt text={data.explain} /></span>}
         </p>
       )}
     </div>

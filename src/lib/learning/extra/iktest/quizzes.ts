@@ -7,6 +7,7 @@ import { ING } from "./ingilizce";
 import { KISILIK } from "./kisilik-ders";
 import { GENEL } from "./genel";
 import { ING2 } from "./ek-ing";
+import { SINAV1, SINAV2 } from "./ornek-sinavlar";
 import { MEK, DURUM, ELESTIREL, KAYIT, SAYI2, MANTIK2 } from "./ek-tipler";
 
 const vals = <T extends Record<string, QuizQuestion>>(o: T): QuizQuestion[] => Object.values(o);
@@ -20,6 +21,8 @@ export const quizSoyut = vals(SOYUT).filter((q) => !/Åžekil dizisinde|Ok her adÄ
 export const quizIng = vals(ING);
 export const quizKisilik = vals(KISILIK);
 export const quizGenel = vals(GENEL);
+export const quizSinav1 = vals(SINAV1);
+export const quizSinav2 = vals(SINAV2);
 export const quizEkIng = vals(ING2);
 export const quizEk = [...vals(MEK), ...vals(DURUM), ...vals(ELESTIREL), ...vals(KAYIT), ...vals(SAYI2), ...vals(MANTIK2)];
 

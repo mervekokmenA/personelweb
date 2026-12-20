@@ -8,9 +8,10 @@ import { sozelDers } from "./iktest/sozel";
 import { soyutDers } from "./iktest/soyut";
 import { ingilizceDers } from "./iktest/ingilizce";
 import { kisilikDers } from "./iktest/kisilik-ders";
+import { sinav1Ders, sinav2Ders } from "./iktest/ornek-sinavlar";
 import { ekIngDers } from "./iktest/ek-ing";
 import { ekTiplerDers } from "./iktest/ek-tipler";
-import { quizEk, quizEkIng, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
+import { quizEk, quizEkIng, quizSinav1, quizSinav2, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
 
 const dogrulama = md(
   "Bu ders, HRPeak'in herkese açık sayfalarındaki test türü tanımlarına (genel yetenek: sayısal, sözel, soyut, tablo-grafik; dil testi; kişilik envanteri) ve genel olarak bilinen yetenek-testi yöntemlerine dayanır. " +
@@ -125,6 +126,20 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
       description: "Boşluk doldurma, hata bulma, iş yazışması ve kısa okuma; işverenlerin kullandığı CEFR düzeyli testlerin soru tiplerinde.",
       lessons: [{ id: "ik-ek-ing", title: "İngilizce ek alıştırmalar (çözümlü)", summary: "3. tip koşul, wish, modal tahmin, hata bulma, resmî e-posta ve kısa okuma.", minutes: 40, body: ekIngDers, verification: dogrulama }],
       quiz: quizEkIng,
+    },
+    {
+      id: "k11",
+      title: "11. Örnek Sınav 1: Yetenek testi (AhaSlides + Kenexa uyarlaması)",
+      description: "Herkese açık ücretsiz yetenek testlerinden uyarlanmış 21 soruluk örnek sınav; süreli çözülebilir.",
+      lessons: [{ id: "ik-sinav-1", title: "Örnek Sınav 1: nasıl çözülür?", summary: "Süreli çözüm adımları ve sonuç değerlendirme.", minutes: 25, body: sinav1Ders, verification: dogrulama }],
+      quiz: quizSinav1,
+    },
+    {
+      id: "k12",
+      title: "12. Örnek Sınav 2: Analitik akıl yürütme (AhaSlides uyarlaması)",
+      description: "Dizi, analoji, mantık, sıralama, kodlama ve veri sorularından 26 soruluk örnek sınav; süreli çözülebilir.",
+      lessons: [{ id: "ik-sinav-2", title: "Örnek Sınav 2: nasıl çözülür?", summary: "Süreli çözüm adımları ve sonuç değerlendirme.", minutes: 30, body: sinav2Ders, verification: dogrulama }],
+      quiz: quizSinav2,
     },
   ],
   notIncluded: "Gerçek test soruları, dinleme (ses) soruları ve kuruma özel testler (video mülakat, role play, vaka çalışması) bu modülde yoktur.",

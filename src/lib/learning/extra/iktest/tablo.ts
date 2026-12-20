@@ -97,7 +97,7 @@ Tablo ve grafik sorularında beceri **veriyi doğru okumak** ve **doğru satır/
 4. **Yüzde değişimde** payda = ESKİ değer. **Pay (oran)** için payda = toplam.
 5. Grafikte tahmin gerekiyorsa **seçenekleri karşılaştır**; çoğu zaman tam hesap gerekmez.
 
-## Örnek veri
+## Örnek veri ve sorular
 İki ürünün çeyrek satışları (adet):
 
 | Çeyrek | A Ürünü | B Ürünü |
@@ -111,7 +111,7 @@ Tablo ve grafik sorularında beceri **veriyi doğru okumak** ve **doğru satır/
 ${grafik()}
 ~~~
 
-## Sorular (yukarıdaki tablo ve grafiğe göre)
+Sorular yukarıdaki tablo ve grafiğe göredir:
 
 ${orn("yil")}
 

@@ -115,7 +115,7 @@ function Player({ moduleId, lessonId, body, initialStep, finale }: Omit<Props, "
       {!isSummary ? (
         <>
           <h2 className="text-xl font-medium">{steps[step].title}</h2>
-          <Markdown source={steps[step].source} />
+          <Markdown key={step} source={steps[step].source} />
           {cur.length > 0 && (
             <p className={`rounded-lg px-3 py-2 text-sm ${curDone === cur.length ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
               {curDone === cur.length ? "Bu adımdaki tüm etkileşimleri tamamladın. " : `Bu adımda ${cur.length} etkileşim var (${curDone}/${cur.length} tamam). Devam etmeden önce çözmeni öneririz. `}

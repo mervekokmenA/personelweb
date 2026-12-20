@@ -49,6 +49,7 @@ export function Markdown({ source }: { source: string }) {
   let i = 0;
   let key = 0;
   const k = () => `b${key++}`;
+  const idCount = new Map<string, number>();
 
   while (i < lines.length) {
     const line = lines[i];
@@ -78,14 +79,18 @@ export function Markdown({ source }: { source: string }) {
         );
       } else if (lang === "quiz" || lang === "exercise" || lang === "reveal" || lang === "sqllab") {
         const id = itemId(lang, line + "\n" + text);
+        // Anahtar blok kimliğinden türer: adım/sayfa değişince başka sorunun durumu (yanlış şıklar, yazılan kod) devralınmaz.
+        const seen = (idCount.get(id) ?? 0) + 1;
+        idCount.set(id, seen);
+        const bk = `${id}#${seen}`;
         const quiz = lang === "quiz" ? parseQuiz(text) : null;
         const ex = lang === "exercise" ? parseExercise(rest, text) : null;
         const rv = lang === "reveal" ? parseReveal(text) : null;
         const sl = lang === "sqllab" ? parseSqlLab(rest, text) : null;
-        if (quiz) out.push(<QuizBlock key={k()} id={id} data={quiz} />);
-        else if (ex) out.push(<ExerciseBlock key={k()} id={id} data={ex} />);
-        else if (rv) out.push(<RevealBlock key={k()} id={id} question={<Markdown source={rv.question} />} answer={<Markdown source={rv.answer} />} />);
-        else if (sl) out.push(<SqlLabBlock key={k()} id={id} data={sl} />);
+        if (quiz) out.push(<QuizBlock key={bk} id={id} data={quiz} />);
+        else if (ex) out.push(<ExerciseBlock key={bk} id={id} data={ex} />);
+        else if (rv) out.push(<RevealBlock key={bk} id={id} question={<Markdown source={rv.question} />} answer={<Markdown source={rv.answer} />} />);
+        else if (sl) out.push(<SqlLabBlock key={bk} id={id} data={sl} />);
         else out.push(<CodeBlock key={k()} code={text} />);
       } else if (lang === "mermaid") {
         out.push(<MermaidBlock key={k()} code={text} caption={rest || undefined} />);

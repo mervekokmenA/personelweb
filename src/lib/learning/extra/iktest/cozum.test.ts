@@ -7,10 +7,12 @@ import { SOYUT } from "./soyut";
 import { ING } from "./ingilizce";
 import { KISILIK } from "./kisilik-ders";
 import { GENEL } from "./genel";
+import { ING2 } from "./ek-ing";
+import { MEK, DURUM, ELESTIREL, KAYIT, SAYI2, MANTIK2 } from "./ek-tipler";
 import { quizOrnekTest } from "./quizzes";
 import { ikTestleriModule } from "../ik-testleri";
 
-const SETS = { SAYISAL, TABLO, TABLO2, TABLO3, SOZEL, SOYUT, ING, KISILIK, GENEL } as const;
+const SETS = { SAYISAL, TABLO, TABLO2, TABLO3, SOZEL, SOYUT, ING, KISILIK, GENEL, MEK, DURUM, ELESTIREL, KAYIT, SAYI2, MANTIK2, ING2 } as const;
 
 test("İK testleri: her soru adım adım çözümlüdür (Çözüm, 1), Cevap)", () => {
   let n = 0;
@@ -24,7 +26,7 @@ test("İK testleri: her soru adım adım çözümlüdür (Çözüm, 1), Cevap)",
       assert.ok(e.length >= 60, `${ad}.${k}: çözüm çok kısa`);
     }
   }
-  assert.ok(n >= 170, `soru sayısı beklenenden az: ${n}`);
+  assert.ok(n >= 220, `soru sayısı beklenenden az: ${n}`);
 });
 
 test("her soruda doğru şık geçerli ve şıklar tekrar etmez", () => {

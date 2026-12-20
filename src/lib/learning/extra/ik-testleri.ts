@@ -8,7 +8,9 @@ import { sozelDers } from "./iktest/sozel";
 import { soyutDers } from "./iktest/soyut";
 import { ingilizceDers } from "./iktest/ingilizce";
 import { kisilikDers } from "./iktest/kisilik-ders";
-import { quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
+import { ekIngDers } from "./iktest/ek-ing";
+import { ekTiplerDers } from "./iktest/ek-tipler";
+import { quizEk, quizEkIng, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
 
 const dogrulama = md(
   "Bu ders, HRPeak'in herkese açık sayfalarındaki test türü tanımlarına (genel yetenek: sayısal, sözel, soyut, tablo-grafik; dil testi; kişilik envanteri) ve genel olarak bilinen yetenek-testi yöntemlerine dayanır. " +
@@ -109,6 +111,20 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
 - Yanlışlar otomatik **"Yanlışlarım"** ve tekrar kartlarına eklenir.
 `), verification: dogrulama }],
       quiz: quizOrnekTest,
+    },
+    {
+      id: "k9",
+      title: "9. Ek soru tipleri: mekanik, durum yargı, eleştirel düşünme",
+      description: "İşe alım test yayıncılarının sık kullandığı ek tipler: mekanik/uzamsal, durum yargı (SJT), eleştirel düşünme, kayıt karşılaştırma, ek sayısal ve mantık.",
+      lessons: [{ id: "ik-ek-tipler", title: "Ek soru tipleri (çözümlü)", summary: "Dişli-kaldıraç-boyalı küp, durum yargı kuralları, eleştirel düşünme, kayıt kontrolü ve ek sayısal/mantık soruları.", minutes: 80, body: ekTiplerDers, verification: dogrulama }],
+      quiz: quizEk,
+    },
+    {
+      id: "k10",
+      title: "10. İngilizce: ek alıştırmalar",
+      description: "Boşluk doldurma, hata bulma, iş yazışması ve kısa okuma; işverenlerin kullandığı CEFR düzeyli testlerin soru tiplerinde.",
+      lessons: [{ id: "ik-ek-ing", title: "İngilizce ek alıştırmalar (çözümlü)", summary: "3. tip koşul, wish, modal tahmin, hata bulma, resmî e-posta ve kısa okuma.", minutes: 40, body: ekIngDers, verification: dogrulama }],
+      quiz: quizEkIng,
     },
   ],
   notIncluded: "Gerçek test soruları, dinleme (ses) soruları ve kuruma özel testler (video mülakat, role play, vaka çalışması) bu modülde yoktur.",

@@ -76,6 +76,13 @@ export default function IkTestleriPage() {
           <li><a className="underline" href="https://www.hrpeak.com/sinav-bilgilendirme/" target="_blank" rel="noreferrer noopener">HRPeak — Sınav bilgilendirme ve kurallar</a></li>
           <li><a className="underline" href="https://jobcannon.io/tr/tests/cognitive-aptitude" target="_blank" rel="noreferrer noopener">JobCannon — Ücretsiz bilişsel yetenek denemesi (Türkçe)</a></li>
           <li><a className="underline" href="https://ahaslides.com/tr/blog/aptitude-test-for-interview/" target="_blank" rel="noreferrer noopener">AhaSlides — Mülakat için yetenek testi, örnek sorular (Türkçe)</a></li>
+          <li><a className="underline" href="https://jobcannon.io/tr/tests/korn-ferry-practice-test" target="_blank" rel="noreferrer noopener">JobCannon — Korn Ferry tarzı sayısal alıştırma (Türkçe)</a></li>
+          <li><a className="underline" href="https://www.shldirect.com/tr/practice-tests" target="_blank" rel="noreferrer noopener">SHL — resmî alıştırma testleri (tam test İngilizce)</a></li>
+          <li><a className="underline" href="https://www.practiceaptitudetests.com/testing-publishers/kenexa/" target="_blank" rel="noreferrer noopener">Kenexa — ücretsiz 10 soruluk örnek (İngilizce)</a></li>
+          <li><a className="underline" href="https://www.cambridgeenglish.org/tr/exams-and-tests/Linguaskill/information-for-employers" target="_blank" rel="noreferrer noopener">Cambridge Linguaskill — işverenlerin kullandığı İngilizce testi, ücretsiz örnekler</a></li>
+          <li><a className="underline" href="https://www.pearson.com/languages/test-takers/versant-by-pearson" target="_blank" rel="noreferrer noopener">Pearson Versant — konuşma/dinleme testi, ücretsiz demo</a></li>
+          <li><a className="underline" href="https://www.britishcouncil.in/exam/englishscore" target="_blank" rel="noreferrer noopener">British Council EnglishScore — okuma, dinleme, dilbilgisi, kelime</a></li>
+          <li><a className="underline" href="https://jobcannon.io/tr/tests/english-proficiency" target="_blank" rel="noreferrer noopener">JobCannon — İngilizce CEFR düzey testi (40 soru, Türkçe arayüz)</a></li>
           <li><a className="underline" href="https://www.efset.org/" target="_blank" rel="noreferrer noopener">EF SET — ücretsiz İngilizce düzey testi</a></li>
           <li><a className="underline" href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noreferrer noopener">BBC Learning English — dinleme ve gramer çalışması</a></li>
           <li><a className="underline" href="https://ipip.ori.org/" target="_blank" rel="noreferrer noopener">IPIP — kişilik madde havuzu (kamuya açık)</a></li>

@@ -58,6 +58,12 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
   if (!m) notFound();
   const p = moduleProgress(m, progress);
   const bookChapters = bookAccessAllowed() ? await countChapters(m.id) : 0;
+  let unsolvedTotal = 0;
+  for (const t of m.tracks) for (const u of t.units) for (const l of u.lessons) {
+    const refs = l.body ? scanItems(l.body) : [];
+    const pr = practice.get(progressKey(m.id, l.id));
+    unsolvedTotal += refs.filter((r) => !pr?.items[r.id]?.ok).length;
+  }
   let programNo = 0;
 
   return (
@@ -67,6 +73,11 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
         <span className="ag-tag w-fit"><span className="ag-dot" /> Modül</span>
         <h1 className="ag-title">{m.title}</h1>
         <p className="max-w-3xl text-sm ag-muted">{m.description}</p>
+        {unsolvedTotal > 0 && (
+          <Link href={`/kendi-egitimlerim/cozmediklerim?modul=${m.id}`} className="ag-btn ag-btn-dark w-fit">
+            ✎ Çözmediklerim ({unsolvedTotal}) — hepsini bir arada gör
+          </Link>
+        )}
         {m.disclaimer && <p className="ag-quote-box max-w-3xl text-xs ag-muted">{m.disclaimer}</p>}
         {PLANS[m.id] && (() => {
           const plan = PLANS[m.id];

@@ -68,6 +68,7 @@ export default async function KendiEgitimlerimPage() {
             <button className="ag-btn ag-btn-dark">Ara</button>
           </form>
           <Link href="/kendi-egitimlerim/tekrar" className="ag-btn ag-btn-dark"><Layers size={14} /> Tekrar kartları ({review.due + review.fresh} hazır)</Link>
+          <Link href="/kendi-egitimlerim/cozmediklerim" className="ag-btn ag-btn-outline">✎ Çözmediklerim</Link>
           <Link href="/kendi-egitimlerim/yanlislarim" className="ag-btn ag-btn-outline"><XCircle size={14} /> Yanlışlarım ({review.mistakes})</Link>
           <Link href="/kendi-egitimlerim/notlar" className="ag-btn ag-btn-outline"><StickyNote size={14} /> Notlarım</Link>
         </div>

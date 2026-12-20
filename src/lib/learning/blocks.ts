@@ -100,6 +100,34 @@ export function scanItems(source: string): ItemRef[] {
   return out;
 }
 
+export interface ItemFence extends ItemRef {
+  /** Bloğun kendi Markdown metni (açılış ve kapanış çitleri dahil) */
+  text: string;
+}
+
+/** scanItems ile aynı kimlikleri verir; ek olarak her bloğun kaynak metnini döndürür. */
+export function scanItemFences(source: string): ItemFence[] {
+  const lines = source.replace(/\r\n/g, "\n").split("\n");
+  const out: ItemFence[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const lang = lines[i].startsWith("```") ? fenceLang(lines[i]) : null;
+    if (lang !== null) {
+      const code: string[] = [];
+      const head = lines[i];
+      i++;
+      while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+      i++;
+      if ((INTERACTIVE as string[]).includes(lang)) {
+        out.push({ id: itemId(lang as InteractiveKind, head + "\n" + code.join("\n")), kind: lang as InteractiveKind, text: [head, ...code, "```"].join("\n") });
+      }
+      continue;
+    }
+    i++;
+  }
+  return out;
+}
+
 export function itemId(kind: InteractiveKind, text: string): string {
   return `${kind}-${hashText(text)}`;
 }

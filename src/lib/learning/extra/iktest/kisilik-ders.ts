@@ -48,9 +48,8 @@ ${orn("q2")}
 
 ${orn("q3")}
 
-Evet: **Kendi Eğitimlerim → Mülakatlar → İK Değerlendirme Testleri → Kişilik envanteri denemesi**. 50 maddelik, kamuya açık **IPIP** Büyük Beşli ifadelerinden uyarlanmış (kendi çevirimiz) bir alıştırmadır; sonuçları **kaydedilmez**, yalnızca tarayıcında hesaplanır. Gerçek envanterin **yerine geçmez**; format ve tempo alışkanlığı kazandırır.
-
-Evet: **Kendi Eğitimlerim → Mülakatlar → İK Değerlendirme Testleri → Kişilik envanteri denemesi**. 50 maddelik, kamuya açık **IPIP** Büyük Beşli ifadelerinden uyarlanmış (kendi çevirimiz) bir alıştırmadır; sonuçları **kaydedilmez**, yalnızca tarayıcında hesaplanır. Gerçek envanterin **yerine geçmez**; format ve tempo alışkanlığı kazandırır.
+## Kendini anlattığın örnek formlar
+Gerçek envanterde sana **kendini anlatan** ifadeler sorulur; burada iki biçimini de deneyebilirsin: **Form A** (1–5 katılma derecesi, 50 madde) ve **Form B** (iki ifadeden seni daha çok tanımlayanı seçme, 30 çift). Yolu: **Kendi Eğitimlerim → Mülakatlar → İK Değerlendirme Testleri → Kişilik envanteri denemesi**. İfadeler IPIP Büyük Beşli çerçevesinden (Form A) ve bu site için yazılmış iş bağlamlı cümlelerden (Form B) oluşur; sonuçlar **kaydedilmez**, tarayıcında hesaplanır. Gerçek envanterin **yerine geçmez**; format ve tempo alışkanlığı kazandırır.
 
 ## Uyarı
 Bu içerik bilgilendirme ve alıştırma amaçlıdır; klinik bir değerlendirme değildir. Kişilik envanteri sonuçları bir kişinin değerini veya başarısını belirlemez; yalnızca belirli bir role olan **davranışsal uyumu** inceler.

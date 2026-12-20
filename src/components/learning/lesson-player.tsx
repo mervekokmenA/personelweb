@@ -71,6 +71,11 @@ function Player({ moduleId, lessonId, body, initialStep, finale }: Omit<Props, "
   }
 
   const pct = Math.round((Math.min(step, steps.length) / steps.length) * 100);
+  const missing = allItems.length - totalDone;
+  // Çözülmemiş bir şey olan, şu anki adımdan sonra gelen (yoksa baştan ilk) adım.
+  const hasOpen = (i: number) => stepItems[i].some((x) => !done(x.id));
+  let nextOpen = -1;
+  for (let k = 1; k <= steps.length; k++) { const i = (Math.max(step, -1) + k) % steps.length; if (hasOpen(i)) { nextOpen = i; break; } }
 
   return (
     <div ref={top} className="flex flex-col gap-4 scroll-mt-4">
@@ -99,6 +104,7 @@ function Player({ moduleId, lessonId, body, initialStep, finale }: Omit<Props, "
                 >
                   {complete ? <Check size={12} /> : <span className="opacity-60">{i + 1}</span>}
                   <span className="truncate">{s.title}</span>
+                  {its.length > 0 && !complete && i !== step && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-label="çözülmemiş soru var" />}
                 </button>
               </li>
             );
@@ -111,6 +117,13 @@ function Player({ moduleId, lessonId, body, initialStep, finale }: Omit<Props, "
           </li>
         </ol>
       </div>
+
+      {missing > 0 && nextOpen >= 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <span>Bu derste <strong>{missing}</strong> çözülmemiş soru/alıştırma var.</span>
+          <button type="button" className="font-medium underline" onClick={() => go(nextOpen)}>Eksik olana git: {steps[nextOpen].title}</button>
+        </div>
+      )}
 
       {!isSummary ? (
         <>

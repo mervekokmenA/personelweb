@@ -229,11 +229,16 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
                             {l.custom && <span className="ag-pill ml-2">kendi eklediğin</span>}
                             {!l.body && !l.bodyRef && <span className="ag-pill ml-2">taslak</span>}
                           </Link>
-                          {refs.length > 0 && (
-                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${solved === refs.length ? "bg-emerald-100 text-emerald-800" : solved > 0 ? "bg-amber-100 text-amber-900" : "bg-black/[0.06] ag-muted"}`} title="Etkileşimli soru ve alıştırmalar">
-                              ✎ {solved}/{refs.length}
-                            </span>
-                          )}
+                          {refs.length > 0 && (() => {
+                            const cls = `shrink-0 rounded-full px-2 py-0.5 text-[11px] ${solved === refs.length ? "bg-emerald-100 text-emerald-800" : solved > 0 ? "bg-amber-100 text-amber-900" : "bg-black/[0.06] ag-muted"}`;
+                            return solved === refs.length ? (
+                              <span className={cls} title="Tüm soru ve alıştırmalar çözüldü">✎ {solved}/{refs.length}</span>
+                            ) : (
+                              <Link href={`/kendi-egitimlerim/cozmediklerim?modul=${m.id}&ders=${l.id}`} className={`${cls} underline`} title="Çözülmemiş olanları göster">
+                                ✎ {solved}/{refs.length} · {refs.length - solved} eksik →
+                              </Link>
+                            );
+                          })()}
                           <span className="shrink-0 text-xs ag-muted">{l.minutes} dk</span>
                         </li>
                       );

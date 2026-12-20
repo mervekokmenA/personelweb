@@ -12,7 +12,7 @@ const AREAS = [
     { href: `${M}/k5`, label: "Soyut ve mantık", lesson: "ik-soyut", test: "k5" },
   ] },
   { icon: Languages, title: "İngilizce testi", text: "Dil bilgisi, kelime, iş İngilizcesi ve okuduğunu anlama (CEFR B1–B2 odaklı).", links: [{ href: `${M}/k6`, label: "İngilizce", lesson: "ik-ingilizce", test: "k6" }] },
-  { icon: Brain, title: "Kişilik envanteri", text: "Nasıl çalışır, tutarlılık, dürüst yaklaşım ve 50 maddelik etkileşimli deneme.", links: [{ href: `${M}/k7`, label: "Anlatım", lesson: "ik-kisilik", test: "k7" }] },
+  { icon: Brain, title: "Kişilik envanteri", text: "Nasıl çalışır, tutarlılık, dürüst yaklaşım ve iki biçimde (katılma derecesi ve zorunlu seçim) etkileşimli deneme.", links: [{ href: `${M}/k7`, label: "Anlatım", lesson: "ik-kisilik", test: "k7" }] },
 ] as const;
 
 export default function IkTestleriPage() {

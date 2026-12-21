@@ -2,32 +2,32 @@ import type { QuizQuestion } from "../../../types";
 import { cozumBicimi } from "../soru";
 
 /* ===================== Ortak çizim araçları ===================== */
-type Pt = [number, number];
-const HARF = ["A", "B", "C", "D"];
+export type Pt = [number, number];
+export const HARF = ["A", "B", "C", "D"];
 const INK = "#2b2b2b";
 const KAGIT = "#f1e3b5";
 
 const sv = (w: number, h: number, body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="sans-serif">${body}</svg>`;
-const r2 = (n: number) => Math.round(n * 1000) / 1000;
+export const r2 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Şekil dizisini karıştırmadan, doğru cevabı (i) konumuna koyar; öteki yanlışlar sırayla doldurulur. */
-function yerlestir<T>(dogru: T, yanlis: T[], konum: number): T[] {
+export function yerlestir<T>(dogru: T, yanlis: T[], konum: number): T[] {
   const out: T[] = [];
   let yi = 0;
   for (let i = 0; i < 4; i++) out.push(i === konum ? dogru : yanlis[yi++]);
   return out;
 }
 
-function gorselSoru(q: string, konum: number, aciklama: string, figure: string): QuizQuestion {
+export function gorselSoru(q: string, konum: number, aciklama: string, figure: string): QuizQuestion {
   const qq: QuizQuestion = { q, options: HARF, answer: konum, figure };
   qq.explain = cozumBicimi(qq, aciklama);
   return qq;
 }
 
 /* ===================== 7. Kâğıt katlama ve delme/kesme ===================== */
-interface Sekil { tip: "c" | "p"; c?: Pt; r?: number; pts?: Pt[] }
-interface Kat { eksen: "x" | "y" | "d"; c: number }
+export interface Sekil { tip: "c" | "p"; c?: Pt; r?: number; pts?: Pt[] }
+export interface Kat { eksen: "x" | "y" | "d"; c: number }
 
 const yansit = (p: Pt, f: Kat): Pt => (f.eksen === "x" ? [2 * f.c - p[0], p[1]] : f.eksen === "y" ? [p[0], 2 * f.c - p[1]] : [p[1], p[0]]);
 const sekilYansit = (s: Sekil, f: Kat): Sekil => (s.tip === "c" ? { ...s, c: yansit(s.c!, f) } : { ...s, pts: s.pts!.map((p) => yansit(p, f)) });
@@ -97,9 +97,9 @@ function yanlislar(sekiller: Sekil[], katlar: Kat[]): { aday: Sekil[]; neden: st
   return L;
 }
 
-interface KatlamaOrnek { katlar: Kat[]; sekiller: Sekil[]; kesme: boolean }
+export interface KatlamaOrnek { katlar: Kat[]; sekiller: Sekil[]; kesme: boolean }
 
-function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
+export function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
   const dogru = ac(o.sekiller, o.katlar);
   const dKey = kume(dogru);
   const ayri: { aday: Sekil[]; neden: string }[] = [];
@@ -164,8 +164,8 @@ function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
 }
 
 const D = 0.045;
-const c = (x: number, y: number, r = D): Sekil => ({ tip: "c", c: [x, y], r });
-const p = (...pts: Pt[]): Sekil => ({ tip: "p", pts });
+export const c = (x: number, y: number, r = D): Sekil => ({ tip: "c", c: [x, y], r });
+export const p = (...pts: Pt[]): Sekil => ({ tip: "p", pts });
 
 const KATLAMA: KatlamaOrnek[] = [
   { katlar: [{ eksen: "x", c: 0.5 }], sekiller: [c(0.2, 0.35)], kesme: false },
@@ -202,14 +202,14 @@ export function katlama(): QuizQuestion[] {
 }
 
 /* ===================== 8. Şekil örüntüleri ===================== */
-type Dolgu = "k" | "w" | "g";
-type Hucre =
+export type Dolgu = "k" | "w" | "g";
+export type Hucre =
   | { t: "ok" | "ucgen" | "kare" | "daire" | "baklava" | "besgen"; dolgu: Dolgu; rot: number }
   | { t: "nokta"; n: number };
 
 const DOLGU: Record<Dolgu, string> = { k: "#2b2b2b", w: "#ffffff", g: "#b5b5b5" };
 
-function hucreSvg(h: Hucre, ox: number, oy: number, B: number): string {
+export function hucreSvg(h: Hucre, ox: number, oy: number, B: number): string {
   const cx = ox + B / 2, cy = oy + B / 2;
   let s = `<rect x="${ox}" y="${oy}" width="${B}" height="${B}" fill="#fff" stroke="#999" stroke-width="1"/>`;
   if (h.t === "nokta") {
@@ -232,10 +232,10 @@ function hucreSvg(h: Hucre, ox: number, oy: number, B: number): string {
   return s;
 }
 const hOz = (h: Hucre): string => (h.t === "nokta" ? `n${h.n}` : `${h.t}|${h.dolgu}|${((h.rot % 360) + 360) % 360}|`);
-const farkli = (a: Hucre[]) => new Set(a.map(hOz)).size === a.length;
+export const farkli = (a: Hucre[]) => new Set(a.map(hOz)).size === a.length;
 
 const Bk = 74;
-function seriSvg(goster: Hucre[], aday: Hucre[], konum: number): string {
+export function seriSvg(goster: Hucre[], aday: Hucre[], konum: number): string {
   const n = goster.length + 1;
   const gx = 12, top = 28, gap = 8;
   const W = Math.max(gx * 2 + n * Bk + (n - 1) * gap, 4 * 92 + 40);
@@ -253,7 +253,7 @@ function seriSvg(goster: Hucre[], aday: Hucre[], konum: number): string {
   return sv(W, cy + Bk + 26, s);
 }
 
-function matrisSvg(hucreler: Hucre[][], mi: number, mj: number, aday: Hucre[]): string {
+export function matrisSvg(hucreler: Hucre[][], mi: number, mj: number, aday: Hucre[]): string {
   const gx = 20, top = 26, gap = 6;
   const W = 4 * 92 + 40;
   let s = `<text x="${gx}" y="18" font-size="11" fill="#444">3×3 tablo:</text>`;
@@ -272,10 +272,10 @@ function matrisSvg(hucreler: Hucre[][], mi: number, mj: number, aday: Hucre[]): 
   return sv(W, cy + Bk + 26, s);
 }
 
-const DOLGU_AD: Record<Dolgu, string> = { k: "siyah", w: "beyaz", g: "gri" };
-const SEK_AD: Record<string, string> = { ok: "ok", ucgen: "üçgen", kare: "kare", daire: "daire", baklava: "baklava", besgen: "beşgen" };
+export const DOLGU_AD: Record<Dolgu, string> = { k: "siyah", w: "beyaz", g: "gri" };
+export const SEK_AD: Record<string, string> = { ok: "ok", ucgen: "üçgen", kare: "kare", daire: "daire", baklava: "baklava", besgen: "beşgen" };
 
-function serisoru(i: number, goster: Hucre[], dogru: Hucre, yan: Hucre[], aciklama: string[], sorumetni: string): QuizQuestion {
+export function serisoru(i: number, goster: Hucre[], dogru: Hucre, yan: Hucre[], aciklama: string[], sorumetni: string): QuizQuestion {
   const aday = [dogru, ...yan];
   if (!farkli(aday)) throw new Error(`Örüntü ${i}: seçenekler birbirinden farklı değil`);
   const konum = (i * 3 + 2) % 4;
@@ -285,7 +285,7 @@ function serisoru(i: number, goster: Hucre[], dogru: Hucre, yan: Hucre[], acikla
   return gorselSoru(`Örüntü ${i}. ${sorumetni}`, konum, lines.join("\n"), seriSvg(goster, sirali, konum));
 }
 
-function nedenYanlis(d: Hucre, y: Hucre): string {
+export function nedenYanlis(d: Hucre, y: Hucre): string {
   if (d.t === "nokta" && y.t === "nokta") return `nokta sayısı ${y.n} (kurala göre ${d.n} olmalı)`;
   if (d.t !== "nokta" && y.t !== "nokta") {
     const n: string[] = [];
@@ -297,7 +297,7 @@ function nedenYanlis(d: Hucre, y: Hucre): string {
   return "kurala uymuyor";
 }
 
-const mod = (a: number, n: number) => ((a % n) + n) % n;
+export const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 export function oruntu(): QuizQuestion[] {
   const out: QuizQuestion[] = [];

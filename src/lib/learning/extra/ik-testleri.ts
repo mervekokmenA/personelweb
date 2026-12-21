@@ -11,6 +11,7 @@ import { kisilikDers } from "./iktest/kisilik-ders";
 import { sinav1Ders, sinav2Ders } from "./iktest/ornek-sinavlar";
 import { sinav3Ders } from "./iktest/ornek-sinav3";
 import { D4_DERSLER, quizD4 } from "./iktest/d4";
+import { D5_DERSLER, quizD5 } from "./iktest/d4/d5";
 import { ekIngDers } from "./iktest/ek-ing";
 import { ekTiplerDers } from "./iktest/ek-tipler";
 import { quizEk, quizEkIng, quizSinav1, quizSinav2, quizSinav3, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
@@ -156,6 +157,13 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
       description: "Baba–çocuk yaş, zam, kardeşler arası sıralama, oran, sıvı karışımları, hız–yol, kâğıt katlama ve şekil örüntüleri: toplam 125 özgün, çözümlü soru; ünite sonunda tümünü süreli çözebilirsin.",
       lessons: D4_DERSLER.map((d) => ({ ...d, verification: dogrulama })),
       quiz: quizD4,
+    },
+    {
+      id: "k15",
+      title: "15. Değerlendirme 5: Orta düzey (8 konu × 10 soru)",
+      description: "Daha zor, çok adımlı sorular: iki çocuklu yaş problemleri, zincir oran, iki aşamalı karışım, dairesel pist, tren karşılaşması, 4 katlamalı kâğıt ve çift kurallı örüntüler. Toplam 80 özgün, çözümlü soru; ünite sonunda süreli çözülebilir.",
+      lessons: D5_DERSLER.map((d) => ({ ...d, verification: dogrulama })),
+      quiz: quizD5,
     },
   ],
   notIncluded: "Gerçek test soruları, dinleme (ses) soruları ve kuruma özel testler (video mülakat, role play, vaka çalışması) bu modülde yoktur.",

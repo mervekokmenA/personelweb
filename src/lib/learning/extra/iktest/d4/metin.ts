@@ -187,14 +187,14 @@ function zam(): QuizQuestion[] {
 }
 
 /* ===================== 3. Kardeşler arasındaki sıralama (15) ===================== */
-interface Kural { tip: ">" | "arasında"; a: string; b: string; c?: string }
-interface Bulmaca { isimler: string[]; kurallar: Kural[]; soru: "kacinci" | "nci"; hedef: string; n?: number }
+export interface Kural { tip: ">" | "arasında" | "hemen"; a: string; b: string; c?: string }
+export interface Bulmaca { isimler: string[]; kurallar: Kural[]; soru: "kacinci" | "nci"; hedef: string; n?: number }
 
-function uygun(sira: string[], k: Kural[]): boolean {
+export function uygun(sira: string[], k: Kural[]): boolean {
   const idx = (s: string) => sira.indexOf(s); // 0 = en büyük
-  return k.every((r) => (r.tip === ">" ? idx(r.a) < idx(r.b) : idx(r.a) > Math.min(idx(r.b), idx(r.c!)) && idx(r.a) < Math.max(idx(r.b), idx(r.c!))));
+  return k.every((r) => (r.tip === ">" ? idx(r.a) < idx(r.b) : r.tip === "hemen" ? idx(r.a) + 1 === idx(r.b) : idx(r.a) > Math.min(idx(r.b), idx(r.c!)) && idx(r.a) < Math.max(idx(r.b), idx(r.c!))));
 }
-function permutasyon<T>(a: T[]): T[][] {
+export function permutasyon<T>(a: T[]): T[][] {
   if (a.length <= 1) return [a];
   return a.flatMap((x, i) => permutasyon([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p]));
 }
@@ -203,13 +203,13 @@ export function tekCozum(b: Bulmaca): string[] {
   if (hepsi.length !== 1) throw new Error(`Sıralama bulmacası tek çözümlü değil: ${hepsi.length}`);
   return hepsi[0];
 }
-const ayrilma = (ad: string): string => {
+export const ayrilma = (ad: string): string => {
   const harfler = [...ad.toLowerCase()];
   const ses = harfler.filter((c) => "aeıioöuü".includes(c)).pop() ?? "a";
   const sert = "çfhkpsşt".includes(harfler[harfler.length - 1]);
   return `${ad}'${sert ? "t" : "d"}${"aıou".includes(ses) ? "a" : "e"}n`;
 };
-const kuralMetin = (r: Kural) => (r.tip === ">" ? `${r.a}, ${ayrilma(r.b)} büyüktür` : `${r.a}, ${r.b} ile ${r.c} arasındadır (yaşça)`);
+export const kuralMetin = (r: Kural) => (r.tip === ">" ? `${r.a}, ${ayrilma(r.b)} büyüktür` : r.tip === "hemen" ? `${r.a}, ${ayrilma(r.b)} yaşça hemen büyüktür (aralarında başka kardeş yoktur)` : `${r.a}, ${r.b} ile ${r.c} arasındadır (yaşça)`);
 
 function kardes(): QuizQuestion[] {
   const out: QuizQuestion[] = [];

@@ -53,12 +53,12 @@ test("karma örnek test 32 soru ve hepsi çözümlü", () => {
 
 import { D4_SORU_KUMELERI, quizD4 } from "./d4";
 
-test("Değerlendirme 4: 8 konu × 15 soru, hepsi çözümlü ve benzersiz", () => {
+test("Değerlendirme 4: 8 konu, 125 soru, hepsi çözümlü ve benzersiz", () => {
   const kumeler = Object.entries(D4_SORU_KUMELERI);
   assert.equal(kumeler.length, 8);
   const gorulen = new Set<string>();
   for (const [ad, liste] of kumeler) {
-    assert.equal(liste.length, 15, `${ad}: 15 soru olmalı`);
+    assert.equal(liste.length, ad === "ik-d4-yas" ? 20 : 15, `${ad}: soru sayısı`);
     for (const q of liste) {
       const e = q.explain ?? "";
       assert.ok(e.startsWith("**Çözüm:**") && /^1\)/m.test(e), `${ad}: çözüm biçimi`);
@@ -70,6 +70,6 @@ test("Değerlendirme 4: 8 konu × 15 soru, hepsi çözümlü ve benzersiz", () =
       assert.ok(!/NaN|undefined|Infinity|\d\.\d{4,}/.test(q.q + q.options.join(" ") + e), `${ad}: bozuk sayı/metin`);
     }
   }
-  assert.equal(quizD4.length, 120);
+  assert.equal(quizD4.length, 125);
   for (const ad of ["ik-d4-katlama", "ik-d4-oruntu"]) for (const q of D4_SORU_KUMELERI[ad]) assert.ok(q.figure?.startsWith("<svg"), `${ad}: şekil yok`);
 });

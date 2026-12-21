@@ -18,7 +18,8 @@ const KONULAR: Konu[] = [
     yontem: `- Çocuğun yaşına **x** de; babanın yaşını x cinsinden yaz.
 - **Yaş farkı hep sabit** kalır; "y yıl sonra/önce" derse **iki kişiye de y ekle/çıkar**.
 - "k katı" → eşitliği kur: baba + y = k × (oğul + y). Sonra x'i bul ve **kontrol et**.
-- Üç kişi varsa en küçüğe x de, diğerlerini farklar üzerinden yaz.`,
+- Üç kişi varsa en küçüğe x de, diğerlerini farklar üzerinden yaz.
+- **İkiz** çocuk: ikisine de aynı x de; yaşları toplamı **2x**. Annenin doğum yaşı = annenin yaşı − çocuğun yaşı.`,
   },
   {
     id: "ik-d4-zam", baslik: "Zam ve indirim", ozet: "Ardışık zam–indirim, ilk fiyat, adet–fiyat ilişkisi.", sorular: D4_METIN.zam,
@@ -77,11 +78,11 @@ const bolum = (q: QuizQuestion): string => {
 };
 
 function ders(k: Konu): string {
-  const parca = [0, 1, 2].map((i) => {
+  const parca = Array.from({ length: Math.ceil(k.sorular.length / 5) }, (_, i) => {
     const l = k.sorular.slice(i * 5, i * 5 + 5);
-    return `## Sorular ${i * 5 + 1}–${i * 5 + 5}\n\n${l.map(bolum).join("\n\n")}`;
+    return `## Sorular ${i * 5 + 1}–${i * 5 + l.length}\n\n${l.map(bolum).join("\n\n")}`;
   });
-  return md(`**${k.baslik}.** Bu derste 15 özgün, çözümlü soru var. Takıldığında önce yöntemi oku, sonra çöz; yanlış şıkların neden yanlış olduğu çözümde yazar.
+  return md(`**${k.baslik}.** Bu derste ${k.sorular.length} özgün, çözümlü soru var. Takıldığında önce yöntemi oku, sonra çöz; yanlış şıkların neden yanlış olduğu çözümde yazar.
 
 ## Yöntem
 ${k.yontem}

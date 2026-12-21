@@ -152,8 +152,8 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
     },
     {
       id: "k14",
-      title: "14. Değerlendirme 4: Genel yetenek (8 konu × 15 soru)",
-      description: "Baba–çocuk yaş, zam, kardeşler arası sıralama, oran, sıvı karışımları, hız–yol, kâğıt katlama ve şekil örüntüleri: toplam 120 özgün, çözümlü soru; ünite sonunda tümünü süreli çözebilirsin.",
+      title: "14. Değerlendirme 4: Genel yetenek (8 konu, 125 soru)",
+      description: "Baba–çocuk yaş, zam, kardeşler arası sıralama, oran, sıvı karışımları, hız–yol, kâğıt katlama ve şekil örüntüleri: toplam 125 özgün, çözümlü soru; ünite sonunda tümünü süreli çözebilirsin.",
       lessons: D4_DERSLER.map((d) => ({ ...d, verification: dogrulama })),
       quiz: quizD4,
     },

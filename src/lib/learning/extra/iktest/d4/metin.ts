@@ -80,6 +80,52 @@ function yas(): QuizQuestion[] {
 3) Baba = ${C} + ${d} = ${P}. Kontrol: ${k} × ${C} ${e < 0 ? "−" : "+"} ${Math.abs(e)} = ${P} ✓
 ✗ ${C} → oğulun yaşı. ✗ ${k * C} → k katını yaş sanmak.`));
   }
+  // Tip 6: anne ve ikiz çocuklar — "anne ikizleri kaç yaşında doğurdu?"
+  for (const [c, y, m] of [[1, 7, 3], [4, 7, 2]]) {
+    const ikizSonra = 2 * (c + y), M = m * ikizSonra - y, dogum = M - c;
+    out.push(metin(
+      `Bir annenin ${c} yaşında ikiz çocukları vardır. ${y} yıl sonra annenin yaşı, ikizlerin yaşları toplamının ${m} katı olacaktır. Anne bu ikizleri kaç yaşında doğurmuştur?`,
+      String(dogum), [String(M), String(M + y), String(dogum + y), String(dogum - c)],
+      `1) ${y} yıl sonra her ikiz ${c + y} yaşında olur; ikizlerin yaşları toplamı 2 × ${c + y} = ${ikizSonra}.
+2) O zaman anne ${m} × ${ikizSonra} = ${m * ikizSonra} yaşındadır; şimdi anne ${m * ikizSonra} − ${y} = ${M}.
+3) İkizler şimdi ${c} yaşında; anne onları doğururken ${M} − ${c} = ${dogum} yaşındaydı.
+4) Kontrol: ${dogum} + ${c} = ${M}; ${y} yıl sonra ${M + y} = ${m} × ${ikizSonra} ✓
+✗ ${M} → annenin şimdiki yaşı (doğum yaşı sorulmuş). ✗ ${m * ikizSonra} → ${y} yıl sonraki yaş.`));
+  }
+  const ik: { c: number; k: number; y: number; m: number; M: number }[] = [];
+  for (let c = 3; c <= 9; c++) for (let k = 3; k <= 8; k++) {
+    const M = 2 * k * c;
+    if (M < 28 || M > 52) continue;
+    for (let y = 2; y <= 10; y++) for (let m = 2; m <= 4; m++) if (M + y === m * (2 * c + 2 * y) && m < k && M - c <= 40) ik.push({ c, k, y, m, M });
+  }
+  for (const { c, k, y, m, M } of ornekle(ik, 2)) {
+    const dogum = M - c;
+    out.push(metin(
+      `Bir annenin ikiz çocukları vardır. Şu an annenin yaşı, ikizlerin yaşları toplamının ${k} katıdır. ${y} yıl sonra annenin yaşı, ikizlerin yaşları toplamının ${m} katı olacaktır. Anne bu ikizleri kaç yaşında doğurmuştur?`,
+      String(dogum), [String(M), String(c), String(dogum + y), String(M - 2 * c)],
+      `1) Her ikiz şimdi x yaşında: ikizlerin toplamı 2x, anne ${k} × 2x = ${2 * k}x.
+2) ${y} yıl sonra: ${2 * k}x + ${y} = ${m}(2x + ${2 * y}) → ${2 * k}x + ${y} = ${2 * m}x + ${2 * m * y}.
+3) ${2 * (k - m)}x = ${y * (2 * m - 1)} → x = ${c}. Anne şimdi ${2 * k} × ${c} = ${M}.
+4) Doğum yaşı = ${M} − ${c} = ${dogum}. Kontrol: ${M + y} = ${m} × ${2 * (c + y)} ✓
+✗ ${M} → annenin şimdiki yaşı. ✗ ${c} → ikizlerin yaşı.`));
+  }
+  const ic: { c: number; k: number; y: number; m: number; M: number }[] = [];
+  for (let c = 5; c <= 12; c++) for (let k = 3; k <= 6; k++) {
+    const M = 2 * k * c;
+    if (M < 28 || M > 52) continue;
+    for (let y = 2; y < c; y++) { const m = (M - y) / (2 * c - 2 * y); if (Number.isInteger(m) && m > k && m <= 9 && M - c <= 40) ic.push({ c, k, y, m, M }); }
+  }
+  for (const { c, k, y, m, M } of ornekle(ic, 1)) {
+    const dogum = M - c;
+    out.push(metin(
+      `Bir annenin ikiz çocukları vardır. ${y} yıl önce annenin yaşı ikizlerin yaşları toplamının ${m} katıydı; şimdi ise ${k} katıdır. Anne bu ikizleri kaç yaşında doğurmuştur?`,
+      String(dogum), [String(M), String(c), String(dogum - y), String(M - y)],
+      `1) Her ikiz şimdi x yaşında: toplam 2x, anne ${2 * k}x.
+2) ${y} yıl önce: ${2 * k}x − ${y} = ${m}(2x − ${2 * y}) → ${2 * k}x − ${y} = ${2 * m}x − ${2 * m * y}.
+3) ${2 * (m - k)}x = ${y * (2 * m - 1)} → x = ${c}. Anne şimdi ${M}.
+4) Doğum yaşı = ${M} − ${c} = ${dogum}. Kontrol: ${y} yıl önce ${M - y} = ${m} × ${2 * (c - y)} ✓
+✗ ${M} → annenin şimdiki yaşı. ✗ ${M - y} → ${y} yıl önceki yaşı.`));
+  }
   return out;
 }
 

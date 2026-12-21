@@ -55,8 +55,10 @@ const KONULAR: Konu[] = [
 - **Sandal:** durgun su hızı = (akıntı yönü + akıntıya karşı) ÷ 2.`,
   },
   {
-    id: "ik-d5-katlama", baslik: "Kâğıt katlama (orta düzey, görsel)", ozet: "3–4 katlama, çapraz katlama ve birden çok delik/kesik.", sorular: D5_KATLAMA,
-    yontem: `- **Ters sırayla aç:** her açılışta bütün şekiller o katlama çizgisine göre aynalanır.
+    id: "ik-d5-katlama", baslik: "Kâğıt katlama (orta ve zor, görsel)", ozet: "3–4 katlama, iki çapraz katlama (düz ve ters çapraz) ve birden çok delik/kesik; son 10 soru zordur.", sorular: D5_KATLAMA,
+    yontem: `- **Kırmızı kesik çizgi** katlama çizgisi, **mavi ok** katlanan kısmın gideceği yöndür; altındaki yazı yönü söyler ("sağ kısım sola", "alt kısım üste", "sol alt üçgen sağ üste", "sağ alt köşe sol üste").
+- **Kırmızı kesik çizgi** katlama çizgisi, **mavi ok** katlanan kısmın gideceği yöndür; altındaki yazı yönü söyler ("sağ kısım sola", "alt kısım üste", "sol alt üçgen sağ üste", "sağ alt köşe sol üste").
+- **Ters sırayla aç:** her açılışta bütün şekiller o katlama çizgisine göre aynalanır.
 - Çapraz katlamada ayna çizgisi **köşegen**dir; şeklin yönü de çaprazlamasına yer değiştirir.
 - Şekil sayısı: her katlama şekil sayısını **iki katına** çıkarır.
 - Üçgen kesiklerde **dik açı hangi köşede** ise ayna görüntüsünde de ona göre yer değiştirir.`,
@@ -77,7 +79,7 @@ function ders(k: Konu): string {
     const l = k.sorular.slice(i * 5, i * 5 + 5);
     return `## Sorular ${i * 5 + 1}–${i * 5 + l.length}\n\n${l.map(bolum).join("\n\n")}`;
   });
-  return md(`**${k.baslik}.** Bu derste ${k.sorular.length} özgün, **orta düzey** (çok adımlı) çözümlü soru var. Takıldığında önce yöntemi oku.
+  return md(`**${k.baslik}.** Bu derste ${k.sorular.length} özgün, **orta düzey ve üzeri** (çok adımlı) çözümlü soru var. Takıldığında önce yöntemi oku.
 
 ## Yöntem
 ${k.yontem}

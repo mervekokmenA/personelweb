@@ -160,8 +160,8 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
     },
     {
       id: "k15",
-      title: "15. Değerlendirme 5: Orta düzey (8 konu × 10 soru)",
-      description: "Daha zor, çok adımlı sorular: iki çocuklu yaş problemleri, zincir oran, iki aşamalı karışım, dairesel pist, tren karşılaşması, 4 katlamalı kâğıt ve çift kurallı örüntüler. Toplam 80 özgün, çözümlü soru; ünite sonunda süreli çözülebilir.",
+      title: "15. Değerlendirme 5: Orta düzey (8 konu, 90 soru)",
+      description: "Daha zor, çok adımlı sorular: iki çocuklu yaş problemleri, zincir oran, iki aşamalı karışım, dairesel pist, tren karşılaşması, 4 katlamalı kâğıt ve çift kurallı örüntüler. Kâğıt katlama konusunda ek 10 zor soru dahil toplam 90 özgün, çözümlü soru; ünite sonunda süreli çözülebilir.",
       lessons: D5_DERSLER.map((d) => ({ ...d, verification: dogrulama })),
       quiz: quizD5,
     },

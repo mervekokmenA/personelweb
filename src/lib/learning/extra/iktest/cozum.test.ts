@@ -76,12 +76,12 @@ test("Değerlendirme 4: 8 konu, 125 soru, hepsi çözümlü ve benzersiz", () =>
 
 import { D5_SORU_KUMELERI, quizD5 } from "./d4/d5";
 
-test("Değerlendirme 5: 8 konu × 10 soru, hepsi çözümlü ve benzersiz", () => {
+test("Değerlendirme 5: 8 konu, 90 soru, hepsi çözümlü ve benzersiz", () => {
   const kumeler = Object.entries(D5_SORU_KUMELERI);
   assert.equal(kumeler.length, 8);
   const gorulen = new Set<string>(quizD4.map((q) => q.q));
   for (const [ad, liste] of kumeler) {
-    assert.equal(liste.length, 10, `${ad}: 10 soru olmalı`);
+    assert.equal(liste.length, ad === "ik-d5-katlama" ? 20 : 10, `${ad}: soru sayısı`);
     for (const q of liste) {
       const e = q.explain ?? "";
       assert.ok(e.startsWith("**Çözüm:**") && /^1\)/m.test(e), `${ad}: çözüm biçimi`);
@@ -93,5 +93,5 @@ test("Değerlendirme 5: 8 konu × 10 soru, hepsi çözümlü ve benzersiz", () =
       assert.ok(!/NaN|undefined|Infinity|\d\.\d{4,}|-\d+,\d+ TL/.test(q.q + q.options.join(" ") + e), `${ad}: bozuk sayı/metin`);
     }
   }
-  assert.equal(quizD5.length, 80);
+  assert.equal(quizD5.length, 90);
 });

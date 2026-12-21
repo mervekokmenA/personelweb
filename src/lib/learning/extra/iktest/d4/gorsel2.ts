@@ -1,13 +1,14 @@
 import type { QuizQuestion } from "../../../types";
 import {
   c, p, katlamaSorusu, serisoru, matrisSvg, farkli, nedenYanlis, yerlestir, gorselSoru, mod, HARF, DOLGU_AD, SEK_AD,
-  type KatlamaOrnek, type Hucre, type Dolgu,
+  katlamaKontrol, type KatlamaOrnek, type Hucre, type Dolgu,
 } from "./gorsel";
 
 /* ===================== Orta düzey kâğıt katlama (3–4 katlama, birden çok şekil) ===================== */
 const X = (c: number) => ({ eksen: "x" as const, c });
 const Y = (c: number) => ({ eksen: "y" as const, c });
 const Dg = { eksen: "d" as const, c: 0 };
+const An = (c: number) => ({ eksen: "a" as const, c });
 
 const KAT2: KatlamaOrnek[] = [
   { katlar: [X(0.5), Y(0.5), X(0.25)], sekiller: [c(0.1, 0.15), p([0.15, 0.3], [0.2, 0.3], [0.2, 0.42])], kesme: true },
@@ -21,8 +22,25 @@ const KAT2: KatlamaOrnek[] = [
   { katlar: [Y(0.5), X(0.5), Dg], sekiller: [c(0.45, 0.12), p([0.3, 0.1], [0.4, 0.1], [0.4, 0.2])], kesme: true },
   { katlar: [X(0.5), Y(0.5), Dg], sekiller: [p([0.15, 0.02], [0.3, 0.02], [0.3, 0.17]), c(0.42, 0.3), c(0.2, 0.12)], kesme: true },
 ];
+/* Zor set: 4 katlama, iki çapraz katlama (düz + ters çapraz), 2–3 farklı şekil. */
+const KAT3: KatlamaOrnek[] = [
+  { katlar: [X(0.5), Y(0.5), Dg, An(0.5)], sekiller: [c(0.2, 0.05), p([0.3, 0.02], [0.4, 0.02], [0.3, 0.1])], kesme: true },
+  { katlar: [Dg, An(1)], sekiller: [c(0.6, 0.1), p([0.2, 0.04], [0.4, 0.04], [0.4, 0.2])], kesme: true },
+  { katlar: [X(0.5), X(0.25), Y(0.5), Y(0.25)], sekiller: [p([0.02, 0.03], [0.12, 0.03], [0.02, 0.13]), p([0.15, 0.15], [0.23, 0.15], [0.23, 0.23])], kesme: true },
+  { katlar: [Y(0.5), X(0.5), Dg], sekiller: [c(0.42, 0.08), p([0.25, 0.05], [0.32, 0.05], [0.32, 0.12], [0.25, 0.12])], kesme: true },
+  { katlar: [X(0.5), Y(0.5), Dg], sekiller: [p([0.1, 0.01], [0.2, 0.01], [0.2, 0.11]), c(0.4, 0.2), c(0.3, 0.05)], kesme: false },
+  { katlar: [Y(0.5), Y(0.25), X(0.5), X(0.25)], sekiller: [c(0.18, 0.07), p([0.05, 0.15], [0.1, 0.1], [0.15, 0.15], [0.1, 0.2])], kesme: true },
+  { katlar: [X(0.5), Y(0.5), X(0.25), Y(0.25)], sekiller: [p([0.03, 0.03], [0.13, 0.03], [0.03, 0.13]), c(0.2, 0.2, 0.03)], kesme: true },
+  { katlar: [X(0.5), Y(0.5), Dg, An(0.5)], sekiller: [p([0.2, 0.02], [0.3, 0.02], [0.3, 0.12])], kesme: true },
+  { katlar: [Y(0.5), X(0.5), Dg, An(0.5)], sekiller: [c(0.3, 0.08), c(0.12, 0.03)], kesme: false },
+  { katlar: [X(0.5), Y(0.5), Dg], sekiller: [p([0.22, 0.05], [0.36, 0.05], [0.36, 0.16], [0.3, 0.16]), c(0.42, 0.28), c(0.15, 0.04, 0.03)], kesme: true },
+];
+
 const orta = (l: QuizQuestion[]): QuizQuestion[] => l.map((q) => ({ ...q, q: q.q.replace(/^(Kâğıt Katlama|Örüntü) /, "$1 (orta düzey) ") }));
-export const katlama2 = (): QuizQuestion[] => orta(KAT2.map((o, i) => katlamaSorusu(i + 1, o)));
+export const katlama2 = (): QuizQuestion[] => {
+  [...KAT2, ...KAT3].forEach((o, i) => katlamaKontrol(o, `Katlama ${i + 1}`));
+  return orta([...KAT2.map((o, i) => katlamaSorusu(i + 1, o)), ...KAT3.map((o, i) => katlamaSorusu(i + 11, o))]);
+};
 
 /* ===================== Orta düzey örüntüler ===================== */
 type SekilHucre = Extract<Hucre, { dolgu: Dolgu }>;

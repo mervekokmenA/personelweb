@@ -58,7 +58,8 @@ const KONULAR: Konu[] = [
   },
   {
     id: "ik-d4-katlama", baslik: "Kâğıt katlama, delme ve kesme (görsel)", ozet: "Katlanmış kâğıttaki delik/kesik açılınca nasıl görünür?", sorular: D4_KATLAMA,
-    yontem: `- Kâğıdı **ters sırayla aç**: son katlama önce açılır.
+    yontem: `- Şekilde **kırmızı kesik çizgi** katlama çizgisidir; **mavi ok** hangi kısmın hangi yöne katlandığını, altındaki yazı ise yönü gösterir (örn. "sağ kısım sola").
+- Kâğıdı **ters sırayla aç**: son katlama önce açılır.
 - Her açılışta şekil **katlama çizgisine göre aynalanır** (kaydırılmaz, döndürülmez).
 - Delik/kesik **çizgiye değiyorsa** yansımasıyla birleşir; çapraz katlamada şekil çizgiye göre çaprazlamasına yansır.
 - Sonunda şekil sayısı = 2 ^ (katlama sayısı) olur (çizgiye değmeyen şekiller için). Seçenekleri sayı ve yön bakımından ele.`,

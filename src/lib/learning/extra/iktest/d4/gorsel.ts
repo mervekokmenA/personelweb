@@ -27,9 +27,9 @@ export function gorselSoru(q: string, konum: number, aciklama: string, figure: s
 
 /* ===================== 7. Kâğıt katlama ve delme/kesme ===================== */
 export interface Sekil { tip: "c" | "p"; c?: Pt; r?: number; pts?: Pt[] }
-export interface Kat { eksen: "x" | "y" | "d"; c: number }
+export interface Kat { eksen: "x" | "y" | "d" | "a"; c: number }
 
-const yansit = (p: Pt, f: Kat): Pt => (f.eksen === "x" ? [2 * f.c - p[0], p[1]] : f.eksen === "y" ? [p[0], 2 * f.c - p[1]] : [p[1], p[0]]);
+const yansit = (p: Pt, f: Kat): Pt => (f.eksen === "x" ? [2 * f.c - p[0], p[1]] : f.eksen === "y" ? [p[0], 2 * f.c - p[1]] : f.eksen === "d" ? [p[1], p[0]] : [f.c - p[1], f.c - p[0]]);
 const sekilYansit = (s: Sekil, f: Kat): Sekil => (s.tip === "c" ? { ...s, c: yansit(s.c!, f) } : { ...s, pts: s.pts!.map((p) => yansit(p, f)) });
 const ac = (sekiller: Sekil[], katlar: Kat[]): Sekil[] => {
   let cur = sekiller;
@@ -45,25 +45,80 @@ function sekilSvg(s: Sekil, ox: number, oy: number, k: number): string {
   return `<polygon points="${s.pts!.map((p) => `${r2(ox + p[0] * k)},${r2(oy + p[1] * k)}`).join(" ")}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
 }
 
-interface Bolge { x0: number; x1: number; y0: number; y1: number; ucgen: boolean }
+type Poly = Pt[];
+const KARE: Poly = [[0, 0], [1, 0], [1, 1], [0, 1]];
+/** Katlamada kâğıdın kalan tarafını belirleyen doğrusal işlev: g ≤ 0 kalan taraftır. */
+const gk = (f: Kat, p: Pt): number => (f.eksen === "x" ? p[0] - f.c : f.eksen === "y" ? p[1] - f.c : f.eksen === "d" ? p[1] - p[0] : p[0] + p[1] - f.c);
 
-function bolgeSvg(b: Bolge, ox: number, oy: number, k: number, kat: Kat | null): string {
-  const X0 = ox + b.x0 * k, X1 = ox + b.x1 * k, Y0 = oy + b.y0 * k, Y1 = oy + b.y1 * k;
-  let s = b.ucgen
-    ? `<polygon points="${X0},${Y0} ${X1},${Y0} ${X1},${Y1}" fill="${KAGIT}" stroke="${INK}" stroke-width="1.5"/>`
-    : `<rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="${KAGIT}" stroke="${INK}" stroke-width="1.5"/>`;
-  if (kat) {
-    if (kat.eksen === "x") s += `<line x1="${ox + kat.c * k}" y1="${Y0 - 4}" x2="${ox + kat.c * k}" y2="${Y1 + 4}" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 3"/>`;
-    else if (kat.eksen === "y") s += `<line x1="${X0 - 4}" y1="${oy + kat.c * k}" x2="${X1 + 4}" y2="${oy + kat.c * k}" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 3"/>`;
-    else s += `<line x1="${X0 - 4}" y1="${Y0 - 4}" x2="${X1 + 4}" y2="${Y1 + 4}" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+function kirp(poly: Poly, f: Kat, isaret: 1 | -1): Poly {
+  const out: Poly = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const ga = isaret * gk(f, a), gb = isaret * gk(f, b);
+    if (ga <= 1e-9) out.push(a);
+    if ((ga < -1e-9 && gb > 1e-9) || (ga > 1e-9 && gb < -1e-9)) {
+      const t = ga / (ga - gb);
+      out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+    }
   }
-  return s;
+  return out;
+}
+const sonrakiBolge = (b: Poly, f: Kat): Poly => kirp(b, f, 1);
+const merkez = (poly: Poly): Pt => [poly.reduce((s, q) => s + q[0], 0) / poly.length, poly.reduce((s, q) => s + q[1], 0) / poly.length];
+const alan2 = (poly: Poly) => poly.reduce((s, q, i) => s + q[0] * poly[(i + 1) % poly.length][1] - poly[(i + 1) % poly.length][0] * q[1], 0);
+
+/** Doğru parçasını dışbükey çokgene kırpar (Cyrus–Beck). */
+function kirpSegment(p0: Pt, p1: Pt, poly: Poly): [Pt, Pt] | null {
+  const sgn = alan2(poly) >= 0 ? 1 : -1;
+  let t0 = 0, t1 = 1;
+  const d: Pt = [p1[0] - p0[0], p1[1] - p0[1]];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const nx = -(b[1] - a[1]) * sgn, ny = (b[0] - a[0]) * sgn; // içeri bakan normal
+    const num = nx * (p0[0] - a[0]) + ny * (p0[1] - a[1]);
+    const den = nx * d[0] + ny * d[1];
+    if (Math.abs(den) < 1e-12) { if (num < -1e-9) return null; continue; }
+    const t = -num / den;
+    if (den > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+    if (t0 > t1) return null;
+  }
+  return [[p0[0] + t0 * d[0], p0[1] + t0 * d[1]], [p0[0] + t1 * d[0], p0[1] + t1 * d[1]]];
 }
 
-function sonrakiBolge(b: Bolge, f: Kat): Bolge {
-  if (f.eksen === "x") return { ...b, x1: f.c };
-  if (f.eksen === "y") return { ...b, y1: f.c };
-  return { ...b, ucgen: true };
+function icinde(poly: Poly, q: Pt): boolean {
+  const sgn = alan2(poly) >= 0 ? 1 : -1;
+  return poly.every((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    return sgn * ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) >= -1e-9;
+  });
+}
+
+const YON: Record<Kat["eksen"], string> = { x: "sağ kısım sola", y: "alt kısım üste", d: "sol alt üçgen sağ üste", a: "sağ alt köşe sol üste" };
+
+function bolgeSvg(b: Poly, ox: number, oy: number, k: number, kat: Kat | null): string {
+  const pt = (q: Pt) => `${r2(ox + q[0] * k)},${r2(oy + q[1] * k)}`;
+  let s = `<polygon points="${b.map(pt).join(" ")}" fill="${KAGIT}" stroke="${INK}" stroke-width="1.5"/>`;
+  if (kat) {
+    const xs = b.map((q) => q[0]), ys = b.map((q) => q[1]);
+    const [xa, xb, ya, yb] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ys) - 1, Math.max(...ys) + 1];
+    const uc: [Pt, Pt] = kat.eksen === "x" ? [[kat.c, ya], [kat.c, yb]] : kat.eksen === "y" ? [[xa, kat.c], [xb, kat.c]] : kat.eksen === "d" ? [[xa, xa], [xb, xb]] : [[kat.c - ya, ya], [kat.c - yb, yb]];
+    const seg = kirpSegment(uc[0], uc[1], b);
+    if (seg) {
+      const [a, c2] = seg;
+      const dx = c2[0] - a[0], dy = c2[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      const e = 5 / k;
+      const A: Pt = [a[0] - (dx / L) * e, a[1] - (dy / L) * e], B: Pt = [c2[0] + (dx / L) * e, c2[1] + (dy / L) * e];
+      s += `<line x1="${r2(ox + A[0] * k)}" y1="${r2(oy + A[1] * k)}" x2="${r2(ox + B[0] * k)}" y2="${r2(oy + B[1] * k)}" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    }
+    // Katlanan kısım: ok, o kısmın ağırlık merkezinden katlandığı yere doğru çizilir.
+    const kalkan = kirp(b, kat, -1);
+    if (kalkan.length >= 3) {
+      const m = merkez(kalkan), h = yansit(m, kat);
+      s += `<line x1="${r2(ox + m[0] * k)}" y1="${r2(oy + m[1] * k)}" x2="${r2(ox + h[0] * k)}" y2="${r2(oy + h[1] * k)}" stroke="#1f5fbf" stroke-width="2.2" marker-end="url(#ok)"/>`;
+    }
+    s += `<text x="${r2(ox + k / 2)}" y="${r2(oy + k + 14)}" font-size="9.5" text-anchor="middle" fill="#1f5fbf">${YON[kat.eksen]}</text>`;
+  }
+  return s;
 }
 
 function yanlislar(sekiller: Sekil[], katlar: Kat[]): { aday: Sekil[]; neden: string }[] {
@@ -78,7 +133,7 @@ function yanlislar(sekiller: Sekil[], katlar: Kat[]): { aday: Sekil[]; neden: st
   const d: Pt = son.eksen === "x" ? [son.c, 0] : son.eksen === "y" ? [0, son.c] : [0.2, 0.2];
   L.push({ aday: [...ac(sekiller, katlar.slice(0, -1)), ...ac(sekiller, katlar.slice(0, -1)).map((s) => oteleme(s, d))], neden: "yansıma yerine şekil kaydırılmış (ayna görüntüsü alınmamış)" });
   // 4) Eksen karıştırılmış (x ↔ y)
-  const sw = (f: Kat): Kat => (f.eksen === "x" ? { eksen: "y", c: f.c } : f.eksen === "y" ? { eksen: "x", c: f.c } : { eksen: "d", c: f.c });
+  const sw = (f: Kat): Kat => (f.eksen === "x" ? { eksen: "y", c: f.c } : f.eksen === "y" ? { eksen: "x", c: f.c } : f);
   L.push({ aday: ac(sekiller, katlar.map(sw)), neden: "katlama çizgilerinin yönü karıştırılmış (dikey ↔ yatay)" });
   // 5) Merkeze göre 180° döndürme
   const don = (s: Sekil): Sekil => (s.tip === "c" ? { ...s, c: [1 - s.c![0], 1 - s.c![1]] as Pt } : { ...s, pts: s.pts!.map((p) => [1 - p[0], 1 - p[1]] as Pt) });
@@ -117,7 +172,7 @@ export function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
 
   // Üst şerit: katlama aşamaları
   const K = 78, gap = 34, px = 14, py0 = 30;
-  let b: Bolge = { x0: 0, x1: 1, y0: 0, y1: 1, ucgen: false };
+  let b: Poly = KARE;
   let s = "";
   const adim = o.katlar.length + 1;
   for (let a = 0; a < adim; a++) {
@@ -133,7 +188,7 @@ export function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
   }
   const W = Math.max(px * 2 + adim * K + (adim - 1) * gap, 4 * 96 + 20);
   // Alt şerit: seçenekler
-  const C = 78, cy = py0 + K + 36;
+  const C = 78, cy = py0 + K + 40;
   const cx0 = (W - (4 * C + 3 * 18)) / 2;
   siralama.forEach((sec, j) => {
     const ox = cx0 + j * (C + 18);
@@ -144,10 +199,10 @@ export function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
   const H = cy + C + 26;
 
   const ad = o.kesme ? "kesiliyor" : "deliniyor";
-  const q = `Kâğıt Katlama ${i}. Kare şeklinde bir kâğıt şekildeki gibi katlanıp ${ad}. Kâğıt tamamen açıldığında hangi seçenek elde edilir?`;
+  const q = `Kâğıt Katlama ${i}. Kare şeklinde bir kâğıt şekildeki gibi katlanıp ${ad} (kırmızı kesik çizgi katlama çizgisi, mavi ok katlanan kısmın gideceği yöndür). Kâğıt tamamen açıldığında hangi seçenek elde edilir?`;
 
   // Açıklama
-  const adlar = o.katlar.map((f) => (f.eksen === "x" ? "dikey" : f.eksen === "y" ? "yatay" : "çapraz"));
+  const adlar = o.katlar.map((f) => (f.eksen === "x" ? "dikey" : f.eksen === "y" ? "yatay" : f.eksen === "d" ? "çapraz" : "ters çapraz"));
   const lines: string[] = [];
   lines.push(`1) Kâğıdı ters sırayla aç: önce ${o.katlar.length}. katlamayı, en son 1. katlamayı. Her açılışta şekil katlama çizgisine göre aynalanır (yansıması eklenir).`);
   let cur = o.sekiller;
@@ -160,7 +215,7 @@ export function katlamaSorusu(i: number, o: KatlamaOrnek): QuizQuestion {
     const harf = HARF.filter((_, ix) => ix !== konum)[j];
     lines.push(`✗ ${harf} → ${y.neden}.`);
   });
-  return gorselSoru(q, konum, lines.join("\n"), sv(W, H, s));
+  return gorselSoru(q, konum, lines.join("\n"), sv(W, H, `<defs><marker id="ok" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1f5fbf"/></marker></defs>` + s));
 }
 
 const D = 0.045;
@@ -185,18 +240,19 @@ const KATLAMA: KatlamaOrnek[] = [
   { katlar: [{ eksen: "x", c: 0.5 }, { eksen: "y", c: 0.5 }], sekiller: [p([0.05, 0.05], [0.25, 0.05], [0.05, 0.25]), c(0.33, 0.33)], kesme: true },
 ];
 
+/** Şekillerin son (katlanmış) bölgenin içinde kaldığını doğrular. */
+export function katlamaKontrol(o: KatlamaOrnek, ad: string): void {
+  let b: Poly = KARE;
+  for (const f of o.katlar) b = sonrakiBolge(b, f);
+  for (const sh of o.sekiller) for (const q of sh.tip === "c" ? [sh.c!] : sh.pts!) if (!icinde(b, q)) throw new Error(`${ad}: şekil katlanmış bölgenin dışında`);
+}
+
 export function katlama(): QuizQuestion[] {
   // Her örnek: şekiller son (katlanmış) bölgede ve katlama çizgilerini aşmaz.
   KATLAMA.forEach((o, i) => {
-    let b: Bolge = { x0: 0, x1: 1, y0: 0, y1: 1, ucgen: false };
+    let b: Poly = KARE;
     for (const f of o.katlar) b = sonrakiBolge(b, f);
-    for (const s of o.sekiller) {
-      const pts = s.tip === "c" ? [s.c!] : s.pts!;
-      for (const [x, y] of pts) {
-        if (x > b.x1 + 1e-9 || y > b.y1 + 1e-9) throw new Error(`Katlama ${i + 1}: şekil katlanmış bölgenin dışında`);
-        if (b.ucgen && y > x + 1e-9) throw new Error(`Katlama ${i + 1}: şekil üçgen bölgenin dışında`);
-      }
-    }
+    for (const sh of o.sekiller) for (const q of sh.tip === "c" ? [sh.c!] : sh.pts!) if (!icinde(b, q)) throw new Error(`Katlama ${i + 1}: şekil katlanmış bölgenin dışında`);
   });
   return KATLAMA.map((o, i) => katlamaSorusu(i + 1, o));
 }

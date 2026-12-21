@@ -9,9 +9,10 @@ import { soyutDers } from "./iktest/soyut";
 import { ingilizceDers } from "./iktest/ingilizce";
 import { kisilikDers } from "./iktest/kisilik-ders";
 import { sinav1Ders, sinav2Ders } from "./iktest/ornek-sinavlar";
+import { sinav3Ders } from "./iktest/ornek-sinav3";
 import { ekIngDers } from "./iktest/ek-ing";
 import { ekTiplerDers } from "./iktest/ek-tipler";
-import { quizEk, quizEkIng, quizSinav1, quizSinav2, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
+import { quizEk, quizEkIng, quizSinav1, quizSinav2, quizSinav3, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
 
 const dogrulama = md(
   "Bu ders, HRPeak'in herkese açık sayfalarındaki test türü tanımlarına (genel yetenek: sayısal, sözel, soyut, tablo-grafik; dil testi; kişilik envanteri) ve genel olarak bilinen yetenek-testi yöntemlerine dayanır. " +
@@ -140,6 +141,13 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
       description: "Permütasyon-kombinasyon, olasılık, geometri, olumsuzlama, mantık yanılgıları ve veri yorumlama sorularından 26 soruluk örnek sınav; süreli çözülebilir.",
       lessons: [{ id: "ik-sinav-2", title: "Örnek Sınav 2: nasıl çözülür?", summary: "Süreli çözüm adımları ve sonuç değerlendirme.", minutes: 30, body: sinav2Ders, verification: dogrulama }],
       quiz: quizSinav2,
+    },
+    {
+      id: "k13",
+      title: "13. Örnek Sınav 3: Genel yetenek (matematik ve tablo yorumu)",
+      description: "Karışım, zam–adet, denklem, dizi, yol, dolum ve tablo yorumu sorularından 20 soruluk özgün örnek sınav; formül ve yöntem özetiyle, süreli çözülebilir.",
+      lessons: [{ id: "ik-sinav-3", title: "Örnek Sınav 3: formül ve yöntemler", summary: "Karışım, zam–adet, hız, dolum ve tablo formülleri; süreli çözüm adımları.", minutes: 25, body: sinav3Ders, verification: dogrulama }],
+      quiz: quizSinav3,
     },
   ],
   notIncluded: "Gerçek test soruları, dinleme (ses) soruları ve kuruma özel testler (video mülakat, role play, vaka çalışması) bu modülde yoktur.",

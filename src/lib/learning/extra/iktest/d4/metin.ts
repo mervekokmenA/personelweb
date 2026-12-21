@@ -174,14 +174,16 @@ function zam(): QuizQuestion[] {
   }
   for (const [z, d] of [[25, 5], [20, 4], [50, 6]]) {
     const n = Math.round(((d * (1 + z / 100)) / (z / 100)) * 1000) / 1000;
+    const g = gcd(z, 100 + z), pay = z / g, payda = (100 + z) / g; // adet azalışı = pay/payda
+    const yeniOran = `${100 / g}/${(100 + z) / g}`;
     out.push(metin(
       `Bir ürünün fiyatı %${z} zamlanınca aynı parayla ${d} adet eksik ürün alınabiliyor. Zamdan önce bu parayla kaç adet ürün alınabiliyordu?`,
       String(n), [String(n - d), String(n + d), String(d * z), String(n * 2)],
-      `1) İlk fiyat p, adet n: para = n·p. Zamdan sonra (n − ${d}) · ${fm(1 + z / 100)}p.
-2) n = (n − ${d}) × ${fm(1 + z / 100)} → n = ${fm(1 + z / 100)}n − ${fm(d * (1 + z / 100))}.
-3) ${fm(z / 100)}n = ${fm(d * (1 + z / 100))} → n = ${n}.
-4) Kontrol: ${n} × 1 = ${n}; ${n - d} × ${fm(1 + z / 100)} = ${fm((n - d) * (1 + z / 100))} ✓
-✗ ${n - d} → zamdan sonraki adet.`));
+      `1) Harcanan para değişmiyor. Fiyat ${fm(1 + z / 100)} katına çıktığı için alınabilen adet ${fm(1 + z / 100)}'e bölünür; yani önceki adedin 1 ÷ ${fm(1 + z / 100)} = ${yeniOran} kadarı kalır.
+2) Azalan kısım: 1 − ${yeniOran} = ${pay}/${payda} (önceki adedin ${pay}/${payda}'${payda === 5 ? "i" : payda === 6 ? "sı" : "ü"} kadar azaldı).
+3) Bu azalma ${d} adet olduğuna göre önceki adedin ${pay}/${payda}'${payda === 5 ? "i" : payda === 6 ? "sı" : "ü"} = ${d}. Önceki adet = ${d} × ${payda}${pay === 1 ? "" : " ÷ " + pay} = ${n}.
+4) Kontrol: zamdan sonra ${n} − ${d} = ${n - d} adet alınır; ${n - d} × ${fm(1 + z / 100)} = ${fm((n - d) * (1 + z / 100))} = ${n} × 1 ✓ (harcanan para aynı).
+✗ ${n - d} → zamdan sonraki adet (soru zamdan önceyi soruyor). ✗ ${n + d} → azalan adedi çıkarmak yerine eklemek.`));
   }
   return out;
 }

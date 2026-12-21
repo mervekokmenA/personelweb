@@ -40,6 +40,10 @@ export default async function YanlislarimPage() {
               <li key={m.unitKey + m.qHash} className="ag-panel flex flex-col gap-2">
                 <p className="text-xs ag-muted">{m.unitTitle} · {m.wrongCount} kez yanlış · <Link href={`/kendi-egitimlerim/${m.moduleId}/test/${m.unitId}`} className="underline">teste git</Link></p>
                 <p className="font-medium">{m.question.q}</p>
+                {m.question.figure && /^\s*<svg[\s>]/.test(m.question.figure) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(m.question.figure)} alt="Soru şekli" className="max-w-full" />
+                )}
                 <p className="text-sm"><span className="ag-muted">Senin cevabın:</span> <span className="text-red-600">{m.question.options[m.lastChosen] ?? "—"}</span></p>
                 <p className="text-sm"><span className="ag-muted">Doğru cevap:</span> <span className="text-[var(--ag-green-2)]">{m.question.options[m.question.answer]}</span></p>
                 {m.question.explain && <RichText text={m.question.explain} className="ag-quote-box text-sm" />}

@@ -50,3 +50,26 @@ test("karma örnek test 32 soru ve hepsi çözümlü", () => {
   assert.equal(quizOrnekTest.length, 32);
   for (const q of quizOrnekTest) assert.ok(q.explain?.startsWith("**Çözüm:**"));
 });
+
+import { D4_SORU_KUMELERI, quizD4 } from "./d4";
+
+test("Değerlendirme 4: 8 konu × 15 soru, hepsi çözümlü ve benzersiz", () => {
+  const kumeler = Object.entries(D4_SORU_KUMELERI);
+  assert.equal(kumeler.length, 8);
+  const gorulen = new Set<string>();
+  for (const [ad, liste] of kumeler) {
+    assert.equal(liste.length, 15, `${ad}: 15 soru olmalı`);
+    for (const q of liste) {
+      const e = q.explain ?? "";
+      assert.ok(e.startsWith("**Çözüm:**") && /^1\)/m.test(e), `${ad}: çözüm biçimi`);
+      assert.ok(e.includes(`**Cevap: ${q.options[q.answer]}**`), `${ad}: cevap satırı`);
+      assert.equal(new Set(q.options).size, q.options.length, `${ad}: tekrar eden şık`);
+      assert.ok(q.options.length === 4 && q.answer >= 0 && q.answer < 4, `${ad}: şık sayısı`);
+      assert.ok(!gorulen.has(q.q), `${ad}: tekrarlanan soru metni ${q.q.slice(0, 40)}`);
+      gorulen.add(q.q);
+      assert.ok(!/NaN|undefined|Infinity|\d\.\d{4,}/.test(q.q + q.options.join(" ") + e), `${ad}: bozuk sayı/metin`);
+    }
+  }
+  assert.equal(quizD4.length, 120);
+  for (const ad of ["ik-d4-katlama", "ik-d4-oruntu"]) for (const q of D4_SORU_KUMELERI[ad]) assert.ok(q.figure?.startsWith("<svg"), `${ad}: şekil yok`);
+});

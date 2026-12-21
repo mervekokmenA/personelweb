@@ -10,6 +10,7 @@ import { ingilizceDers } from "./iktest/ingilizce";
 import { kisilikDers } from "./iktest/kisilik-ders";
 import { sinav1Ders, sinav2Ders } from "./iktest/ornek-sinavlar";
 import { sinav3Ders } from "./iktest/ornek-sinav3";
+import { D4_DERSLER, quizD4 } from "./iktest/d4";
 import { ekIngDers } from "./iktest/ek-ing";
 import { ekTiplerDers } from "./iktest/ek-tipler";
 import { quizEk, quizEkIng, quizSinav1, quizSinav2, quizSinav3, quizGenel, quizIng, quizKisilik, quizOrnekTest, quizSayisal, quizSozel, quizSoyut, quizTablo } from "./iktest/quizzes";
@@ -148,6 +149,13 @@ Bu ünitedeki **karma örnek test**, gerçek testteki gibi **tüm alanlardan kar
       description: "Karışım, zam–adet, denklem, dizi, yol, dolum ve tablo yorumu sorularından 20 soruluk özgün örnek sınav; formül ve yöntem özetiyle, süreli çözülebilir.",
       lessons: [{ id: "ik-sinav-3", title: "Örnek Sınav 3: formül ve yöntemler", summary: "Karışım, zam–adet, hız, dolum ve tablo formülleri; süreli çözüm adımları.", minutes: 25, body: sinav3Ders, verification: dogrulama }],
       quiz: quizSinav3,
+    },
+    {
+      id: "k14",
+      title: "14. Değerlendirme 4: Genel yetenek (8 konu × 15 soru)",
+      description: "Baba–çocuk yaş, zam, kardeşler arası sıralama, oran, sıvı karışımları, hız–yol, kâğıt katlama ve şekil örüntüleri: toplam 120 özgün, çözümlü soru; ünite sonunda tümünü süreli çözebilirsin.",
+      lessons: D4_DERSLER.map((d) => ({ ...d, verification: dogrulama })),
+      quiz: quizD4,
     },
   ],
   notIncluded: "Gerçek test soruları, dinleme (ses) soruları ve kuruma özel testler (video mülakat, role play, vaka çalışması) bu modülde yoktur.",

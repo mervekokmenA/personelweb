@@ -37,6 +37,8 @@ export interface QuizQuestion {
   /** Doğru seçeneğin indeksi. */
   answer: number;
   explain?: string;
+  /** İsteğe bağlı çizim (yalnızca bu sitenin kendi ürettiği SVG metni); testte sorunun altında gösterilir. */
+  figure?: string;
 }
 
 export interface Unit {

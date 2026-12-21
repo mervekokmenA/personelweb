@@ -125,6 +125,11 @@ export function QuizRunner({ unitKey, questions: initialQuestions, meta: initial
         <section key={qi} className="ag-panel flex flex-col gap-3">
           {meta[qi].label && <p className="text-xs ag-muted">{meta[qi].label}</p>}
           <p className="font-medium"><span className="ag-muted">{qi + 1}. </span>{q.q}</p>
+          {q.figure && /^\s*<svg[\s>]/.test(q.figure) && (
+            // Veri adresli <img>: içindeki betikler çalışmaz.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(q.figure)} alt="Soru şekli" className="mx-auto h-auto max-w-full" />
+          )}
           <div className="flex flex-col gap-2">
             {q.options.map((o, oi) => {
               const selected = answers[qi] === oi;

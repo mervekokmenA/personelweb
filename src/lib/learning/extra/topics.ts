@@ -17,6 +17,13 @@ export const EXTRA_TOPICS: ExtraTopic[] = [
     moduleIds: ["ek-mulakat-yazilim-temelleri"],
   },
   {
+    id: "yazilim-ek",
+    title: "Yazılım: Yapay Zekâ, Redis, AWS ve Docker/CI-CD",
+    description: "Modern yazılım ekiplerinde istenen ek beceriler: yapay zekâ destekli geliştirme (Claude Code, Cursor), Redis, AWS ve Docker ile CI/CD.",
+    mainModule: "muhendis",
+    moduleIds: ["ek-yz-ai-gelistirme", "ek-redis", "ek-aws", "ek-docker-cicd"],
+  },
+  {
     id: "ik-testleri",
     title: "İK Değerlendirme Testleri",
     description: "İşe alım sürecindeki genel yetenek (sayısal, sözel, soyut, tablo-grafik), İngilizce ve kişilik envanteri testlerine hazırlık; süreli örnek test.",

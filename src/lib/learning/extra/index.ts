@@ -29,12 +29,20 @@ import { platonModule } from "./platon-epub";
 import { teorikDeneyselModule } from "./teorik-deneysel";
 import { mulakatTemelModule } from "./mulakat-temel";
 import { ikTestleriModule } from "./ik-testleri";
+import { aiGelistirmeModule } from "./yazilim/ai-gelistirme";
+import { redisModule } from "./yazilim/redis";
+import { awsModule } from "./yazilim/aws";
+import { dockerCicdModule } from "./yazilim/docker-cicd";
 import { hermeticaModule, tarotTarihiModule, cakraTarihiModule, kybalionModule, helenistikAstrolojiModule } from "./konu-modulleri";
 
 /** Ek modüller: yüklenen her kitap/kaynak için bir iç modül ve internetten bulunan eksik konular. */
 export const EXTRA_MODULES: LearningModule[] = [
   mulakatTemelModule,
   ikTestleriModule,
+  aiGelistirmeModule,
+  redisModule,
+  awsModule,
+  dockerCicdModule,
   goetiaModule,
   m777Module,
   arsVercanusModule,

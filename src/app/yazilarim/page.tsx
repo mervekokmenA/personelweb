@@ -2,9 +2,8 @@ import Link from "next/link";
 import { PenLine, FileText } from "lucide-react";
 import { prisma, hasDatabaseUrl } from "@/lib/prisma";
 import { DbSetupNotice } from "@/components/ui/db-setup-notice";
-import { DeleteButton } from "@/components/ui/delete-button";
 import { GOAL_LABELS, a4Equivalent, htmlToPlainText, pageSizeOf } from "@/lib/writing";
-import { createWriting, deleteWriting } from "./actions";
+import { createWriting } from "./actions";
 import { NewWritingButton } from "@/components/yazilarim/new-writing-button";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +55,6 @@ export default async function YazilarimPage() {
                   <Link href={`/yazilarim/${w.id}`} className="min-w-0 flex-1">
                     <h2 className="truncate text-lg font-semibold hover:underline">{w.title.trim() || "Başlıksız yazı"}</h2>
                   </Link>
-                  <DeleteButton action={deleteWriting} hidden={{ id: w.id }} label="Yazıyı sil" />
                 </div>
                 <Link href={`/yazilarim/${w.id}`} className="text-sm text-muted">
                   {snippet || "Boş yazı — açıp yazmaya başla."}

@@ -83,3 +83,17 @@ export async function deleteWriting(formData: FormData) {
   await prisma.writing.deleteMany({ where: { id } });
   revalidatePath("/yazilarim");
 }
+
+/** Yazı sayfasından silme: siler ve listeye döner. */
+export async function deleteWritingAndGo(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  if (!ID.test(id)) return;
+  try {
+    await prisma.writing.deleteMany({ where: { id } });
+  } catch (e) {
+    console.error("deleteWritingAndGo: silinemedi", e);
+    return;
+  }
+  revalidatePath("/yazilarim");
+  redirect("/yazilarim");
+}
